@@ -1,6 +1,6 @@
 # Ergebnisindex und Archivierungsstand
 
-Stand 25.11.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
+Stand 30.11.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
 nachträglichen Bewertungen; [Ablagerichtlinie](results_archiving.md).
 Serien sind die Indexeinheit, ihre Zellen/Wiederholungen bleiben im Originalbericht.
 Die Aufstellung ist keine Behauptung, dass alle jemals lokal erzeugten Ergebnisse
@@ -23,7 +23,8 @@ den erhaltenen Umgebungsabbruch 001 vom bestandenen Vorlauf 002.
 Die vollständige Ready-CI ist bestanden und PR107 übernommen. In der
 [Hauptserie Manjaro 001](#hauptserie-manjaro-001) folgten der technische
 Vorlauf, die Bindung der 80 Fälle und der später abgebrochene erste
-Signalabschnitt.
+Signalabschnitt. Für [Hauptserie Manjaro 002](#hauptserie-manjaro-002) liegt
+die lokale Nachprüfung der ersten 24 Fälle vor.
 
 **Archivierung offen:** Dauerhafte Ablage und eine geprüfte zweite Kopie sind
 hier noch nicht bestätigt. Lokal verfügbare Arbeitskopien werden nicht als
@@ -1178,6 +1179,38 @@ im gezielten Diagnosearchiv nicht enthalten. Ihre unabhängige wissenschaftliche
 Verifikation und die Hashprüfung einer dauerhaften Zweitkopie des Teilarchivs
 sind offen. Die [Regel für eine künftige Hauptserie](main_study_reference_width_v2.md)
 gilt ab einer eigenen Lauf-ID. Der ursprüngliche Abschnitt bleibt abgebrochen.
+
+### Hauptserie Manjaro 002
+
+Ausführungscommit `b13a8eef308959bffcca4cf4ffa5cc11feebf781`, [PR109](https://github.com/craexxn/ringdown-sr/pull/109).
+Das Manjaro-Terminalprotokoll vom 26.11.2026 dokumentiert acht erfolgreiche
+N103-Zehnerworker, deren Replay und Plotprüfung, die Bindung der 80 Fälle und
+den Abgleich von `main-study-manjaro-002-shared.tar.gz` mit dem Quellbestand.
+Der erste Signalabschnitt begann am 26.11. um 06:26 Uhr MEZ und endete am
+27.11. um 12:36 Uhr MEZ beim Replay des zweiten E64-Workers von
+`signal_200_4ms-ar1-15`.
+
+Die monotone Fitdauer beträgt 219,586076 s, das umgebende Intervall der
+UTC-Zeitstempel 213,447125 s. Die UTC-Dauer ist damit 6,138951 s kürzer.
+Die native Zeitprüfung brach ab, bevor ihr eigener numerischer Uhrbeleg
+gespeichert wurde. Im Zeitfenster protokollierte `systemd-timesyncd` einen
+Serverkontakt. Eine rückwärtige Uhrkorrektur ist plausibel. Ein individueller
+Zeitsprung und sein Auslöser sind im Journal nicht ausgewiesen.
+
+Das übermittelte Protokoll `lauf002-pruefung-20261130-061448.txt`
+(4.651 Bytes, SHA-256
+`c6eaaf9e4e74f82d435acf5ed0a79ca6fa310fa9a065004771d3dab3facb38a0`)
+dokumentiert die lesende Prüfung auf Manjaro mit dem ursprünglichen
+Programmstand. Nach Prüfung der gemeinsamen Voraussetzungen wurden 24 von
+24 Fallberichten mit ihren Kosten bestätigt und die gelesenen Originale
+abschließend abgeglichen. Das Protokoll enthält für jeden Fall die
+Berichtsprüfsumme. Die Originaldaten dieser 24 Fälle liegen auf dem
+Zielrechner. Fall 25 ist unvollständig, der erste Signalabschnitt hat
+den Status `aborted`, die 250-Hz-Suchen waren noch ausständig.
+Die [Fortsetzung auf Fallebene](main_study.md#fortsetzung-von-lauf-002)
+ordnet diese 24 Fälle dem ursprünglichen Versuch zu. Ein Nachweis einer
+bereits abgeschlossenen Fortsetzung oder einer geprüften externen
+Sicherung liegt mit diesem Protokoll nicht vor.
 
 ### Technische Hauptserienabnahme vom 23.11.2026
 

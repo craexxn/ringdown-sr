@@ -1,5 +1,13 @@
 # Fortsetzungsstand: Ringdown-Kontrollpfade
 
+## Fortsetzung des geprüften Fallbestands vom 30.11.2026
+
+Leitfadenphase 7. [Manjaro 002](results_index.md#hauptserie-manjaro-002)
+erreichte 24 auf dem Zielrechner nachgerechnete Fallberichte. Für die
+[Fortsetzung](main_study.md#fortsetzung-von-lauf-002) wird die
+Steuerung vom wissenschaftlichen Checkout des ursprünglichen Laufs getrennt.
+Ein wissenschaftlicher Abschluss beider Signalabschnitte steht aus.
+
 ## Hauptserie nach dem Abbruch vom 25.11.2026
 
 Leitfadenphase 7. Das Teilarchiv von Manjaro 001 ist lokal mit dem Quellbestand

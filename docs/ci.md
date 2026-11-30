@@ -100,9 +100,10 @@ jeden technischen Fall vollständig erzeugt; diese Daten und Seeds sind von
 der wissenschaftlichen Matrix getrennt. Die 1280 Hauptsuchen laufen nicht
 in CI. Neue Python-Referenzen prüfen insbesondere N103-Präfixe,
 L2-Normierung, Intervalle, Auswahl-/Ausfallregeln und Quellenbindungen.
-Der Hauptplan `docs/main_study_plan.md` und die prospektive Ergänzung
-`docs/main_study_reference_width_v2.md` sind laufzeitrelevante Ausnahmen
-vom reinen Dokumentationspfad. Der historische Planungsentwurf
+Der [Hauptplan](main_study_plan.md), die
+[Breitenregel](main_study_reference_width_v2.md) und die
+[Entscheidung zur fallweisen Fortsetzung](main_study_case_continuation.md)
+sind laufzeitrelevante Ausnahmen vom reinen Dokumentationspfad. Der historische Planungsentwurf
 `docs/main_study_protocol.md` bleibt Prosa. Die native Jobfrist beträgt
 180 Minuten. Die oben genannte Ready-CI bestätigt den Stand von PR107.
 Für die Ergänzung ist eine eigene vollständige Prüfung vorgesehen.
@@ -264,7 +265,9 @@ und `docs/noise_background_plan.md`, `docs/noise_followup_plan.md`,
 `docs/main_study_plan.md` und `docs/main_study_reference_width_v2.md`
 sind als eingefrorene Kontrollpläne
 mit festgelegter Prüfsumme an den jeweiligen Code gebunden.
-Änderungen daran erhalten trotz Markdown-Endung die volle CI. Weitere
+Die Fortsetzungssteuerung bindet die Prüfsumme von
+`docs/main_study_case_continuation.md` aus ihrem sauberen Git-Stand bei der Registrierung.
+Änderungen an diesen Dateien erhalten trotz Markdown-Endung die volle CI. Weitere
 Laufzeitdokumente müssen ebenso ausdrücklich als Ausnahme erfasst werden.
 
 Der Neustartvergleich ergänzt im bestehenden nativen Job

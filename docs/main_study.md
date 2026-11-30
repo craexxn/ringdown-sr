@@ -1,6 +1,6 @@
 # Laufweg der Hauptserie: Hintergrunddauer und freie Rekonstruktion
 
-Stand 25.11.2026, [Leitfadenphase 7](ringdown_recovery_roadmap.md).
+Stand 30.11.2026, [Leitfadenphase 7](ringdown_recovery_roadmap.md).
 Der [verbindliche Hauptplan](main_study_plan.md) und die vollständige
 [Seedtabelle](../data/main_study_seeds.json) sind vor wissenschaftlichen
 Beobachtungen in `126b39e311eceeb12102cf09e6da57deb735025b` gebunden.
@@ -17,20 +17,169 @@ Implementierungs-PR. Auf dem geprüften Stand begann der erste
 Manjaro-Lauf am 23.11.2026. Sein Abbruch ist im
 [Ergebnisindex](results_index.md#hauptserie-manjaro-001) dokumentiert.
 
-## Nächste Ausführung unter v2
+## Fortsetzung von Lauf 002
 
-Für die nächste Serie gilt die [Protokollergänzung zur Referenzbreite](main_study_reference_width_v2.md).
+Auf dem Manjaro-Rechner sind die ersten 24 Fälle des 200-Hz-Abschnitts von
+`main-study-manjaro-002` einzeln nachgerechnet. Beim 25. Fall
+`signal_200_4ms-ar1-15` scheiterte der Zeitnachweis im zweiten E64-Worker.
+Der [Ergebnisindex](results_index.md#hauptserie-manjaro-002) enthält den
+genauen Umfang des übermittelten Prüfnachweises. Die verbindliche
+[Entscheidung zur fallweisen Fortsetzung](main_study_case_continuation.md)
+legt Fallübernahme, Wiederholungsregeln und Kostenausweis fest.
+
+Der [Fortsetzungslauf](../scripts/run_main_study_resume.py) liest die
+Vorbereitung, den technischen Vorlauf, die ursprüngliche Abschnittsregistrierung
+und die Fallbelege im wissenschaftlichen Checkout von PR109. Er prüft die
+zusammenhängende Folge der abgeschlossenen Fälle in der festgelegten
+Reihenfolge. Die geplanten Eingaben, Seeds, Verlust- und Auswahlregeln stammen
+weiterhin aus `b13a8eef308959bffcca4cf4ffa5cc11feebf781`. Der erste neue
+Versuch beginnt mit dem vollständigen Fall 25. Insgesamt sind 16 Fälle bei
+200 Hz / 4 ms und danach 40 bei 250 Hz / 6 ms offen. Die erfolgreiche
+Wiederholung eines unterbrochenen Falls zählt im Vergleich einmal.
+Die Rechenkosten jedes Versuchs bleiben seiner tatsächlichen Ausführung
+zugeordnet. Im Abschnittsaufruf sind die darin ausgeführten Fälle enthalten.
+
+Für die Fortsetzung einen **separaten Checkout** der Steuerung mit dem nach
+CI freigegebenen Commit anlegen. Der wissenschaftliche Checkout von Lauf 002
+benötigt seine vorhandene `.venv`, sein Julia-Depot und das ursprüngliche
+Laufverzeichnis. Der Launcher setzt die Bibliothekspfade für den
+wissenschaftlichen Checkout, begrenzt die Ausführung auf eine CPU und
+verwendet bei `run` die bestehende Manjaro-Suspend-Sperre.
+
+Nach dem Merge von [PR110](https://github.com/craexxn/ringdown-sr/pull/110)
+den freigegebenen letzten Commit dieses PR einmal auschecken. Die letzte
+Zeile gibt den vollständigen Steuerungscommit aus. Für jeden späteren Aufruf
+desselben Fortsetzungsziels diesen Checkout auf genau diesem Commit belassen.
+
+```bash
+cd "$HOME/Projects/ringdown-main-study-run-002" &&
+git fetch --no-tags origin refs/pull/110/head &&
+git worktree add --detach "$HOME/Projects/ringdown-main-study-fortsetzung" FETCH_HEAD &&
+git -C "$HOME/Projects/ringdown-main-study-fortsetzung" rev-parse HEAD
+```
+
+Im ersten Terminal starten. Der Zielordner liegt neben dem Quelllauf im
+ignorierten `results`-Verzeichnis und nimmt die neuen Fallversuche auf.
+Der Befehl zeigt den Fortschritt und schreibt beide Ausgabekanäle mit den
+Kostenmessungen in ein eigenes, datiertes Protokoll. Dessen Pfad erscheint
+vor dem Start.
+
+```bash
+bash -c '
+set -eu
+cd "$HOME/Projects/ringdown-main-study-fortsetzung"
+ablage="$HOME/Projects/ringdown-main-study-run-002/results"
+protokoll=$(mktemp "$ablage/main-study-manjaro-002-run-$(date +%Y%m%d-%H%M%S)-XXXXXX.log")
+printf "Laufprotokoll: %s\n" "$protokoll"
+set +e
+bash scripts/resume_main_study_manjaro.sh run \
+  --source "$ablage/main-study-manjaro-002" \
+  --output "$ablage/main-study-manjaro-002-fortsetzung" 2>&1 | tee -- "$protokoll"
+codes=("${PIPESTATUS[@]}")
+(( codes[0] == 0 )) || exit "${codes[0]}"
+exit "${codes[1]}"
+'
+```
+
+Die Anzeige im zweiten Terminal aktualisiert den gespeicherten Stand alle
+zehn Sekunden. Strg+C beendet die Anzeige.
+
+```bash
+cd "$HOME/Projects/ringdown-main-study-fortsetzung" &&
+watch -n 10 -x bash scripts/resume_main_study_manjaro.sh status \
+  --source "$HOME/Projects/ringdown-main-study-run-002/results/main-study-manjaro-002" \
+  --output "$HOME/Projects/ringdown-main-study-run-002/results/main-study-manjaro-002-fortsetzung"
+```
+
+Endet ein Fortsetzungsversuch vorzeitig, zunächst die Meldung prüfen. Der
+erneute manuelle `run`-Aufruf verwendet denselben Zielordner. Er prüft wieder
+die Herkunft und die bereits abgeschlossenen Fälle. Für die Wiederholung
+eines zulässigen unterbrochenen Falls entsteht ein eigener Versuch. Ein
+Widerspruch in den Eingaben, im Replay oder in einem abgeschlossenen
+Fallbeleg sperrt die weitere Ausführung.
+
+Nach den beiden Signalabschnitten erzeugt `run` die gemeinsame Auswertung,
+Originalplots, Punktdaten und das Fortsetzungsarchiv. Die getrennte lesende
+Nachprüfung einschließlich Archivabgleich erhält ein eigenes Protokoll.
+
+```bash
+bash -c '
+set -eu
+cd "$HOME/Projects/ringdown-main-study-fortsetzung"
+ablage="$HOME/Projects/ringdown-main-study-run-002/results"
+protokoll=$(mktemp "$ablage/main-study-manjaro-002-verify-$(date +%Y%m%d-%H%M%S)-XXXXXX.log")
+printf "Prüfprotokoll: %s\n" "$protokoll"
+set +e
+bash scripts/resume_main_study_manjaro.sh verify \
+  --source "$ablage/main-study-manjaro-002" \
+  --output "$ablage/main-study-manjaro-002-fortsetzung" 2>&1 | tee -- "$protokoll"
+codes=("${PIPESTATUS[@]}")
+(( codes[0] == 0 )) || exit "${codes[0]}"
+exit "${codes[1]}"
+'
+```
+
+Der Abschlussbericht liegt im Ziel unter `final/results.json`, die Galerie
+unter `final/plots/`. Zur Archivübergabe gehören `final/continuation.zip` mit
+Fallquellen, Versuchen und Ausgaben sowie das ursprüngliche Shared-Archiv
+mit Eingaben und technischem Vorlauf. Die zugehörigen SHA-256-Dateien
+erlauben nach dem Kopieren eine Byteprüfung in den jeweiligen Ordnern.
+
+```bash
+cd "$HOME/Projects/ringdown-main-study-run-002/results/main-study-manjaro-002-fortsetzung/final" &&
+sha256sum -c continuation.zip.sha256 &&
+cd "$HOME/Projects/ringdown-main-study-run-002/results/main-study-manjaro-002/archives" &&
+sha256sum -c main-study-manjaro-002-shared.tar.gz.sha256
+```
+
+Für spätere lesende Verifikationen mit dem Startskript sind der ursprüngliche
+Quelllauf und der Fortsetzungsordner zusammen aufzubewahren.
+
+### Stromausfall bei der Archivierung
+
+Nach dem letzten Fall erstellt `run` Galerie, Punktdaten und Archiv in einem
+temporären Unterordner `.publishing-*`. Er wird nach vollständiger Prüfung als
+`final/` veröffentlicht. Bei einem harten Abbruch kann ein solcher
+Arbeitsordner mit einem teilweise geschriebenen ZIP zurückbleiben. Um den
+Speicherbedarf zu prüfen, im Fortsetzungsziel denselben Verzeichnis-Lock
+wie die Steuerung für die Dauer der Anzeige belegen.
+
+```bash
+cd "$HOME/Projects/ringdown-main-study-run-002/results/main-study-manjaro-002-fortsetzung" &&
+flock --exclusive --nonblock --conflict-exit-code 75 -- . \
+  find . -mindepth 1 -maxdepth 1 -type d -name '.publishing-*' -exec du -sh -- '{}' + &&
+df -h .
+```
+
+Exitcode 75 bedeutet, dass gerade ein Prozess den Lock hält. Die Anzeige
+später wiederholen. Bei freiem Lock erscheinen die vorhandenen Arbeitsordner
+mit ihrer Größe, danach der freie Platz des Dateisystems. Die Ordner können
+erhalten und bei Bedarf separat gesichert werden. Ein weiterer Export benötigt
+zusätzlichen freien Platz für seine Galerie und sein ZIP.
+
+Nach einem Abbruch beim Export denselben `run`-Befehl erneut starten. Er
+prüft die 80 gespeicherten Fälle und baut die Ausgabe in einem frischen
+Arbeitsordner auf. Ist `final/` bereits veröffentlicht, prüft er dessen
+Inhalte und sichert den Verzeichniseintrag. Für diesen Abschluss fallen
+keine weiteren wissenschaftlichen Suchen an.
+
+## Breitenregel und Entwicklungsprüfung von v2
+
+Für Lauf 002 gilt die [Protokollergänzung zur Referenzbreite](main_study_reference_width_v2.md).
 Ein nachgewiesener reiner Breitenfehler eines Kandidaten macht das ganze
 Viererpaket in diesem Block numerisch nicht auswertbar. Alle vier
 vorgesehenen Worker und ihre Kosten gehören in den Paketbericht. Weitere
 geplante Arme und Blöcke werden regulär bearbeitet. Andere ungeklärte
 Replayfehler oder Herkunftswidersprüche stoppen die Serie.
 
-Für v2 sind eine neue Lauf-ID, ein eigener Vorlauf mit acht erfolgreich
-beendeten Workern und eine frische Eingabebindung vorgesehen. Das
-v1-Teilarchiv dokumentiert den ersten Versuch. Der Prüfnachweis für den
-v2-Ausführungscommit und der Start der neuen wissenschaftlichen Serie stehen
-aus. Die Bash-Blöcke mit `e366f50` oder `main-study-manjaro-001` weiter unten
+Die vollständige PR109-CI bestand mit 5.008 Python-Tests, allen 35 nativen
+Fachschritten und dem Abschlussgate. Der Mergecommit
+`b13a8eef308959bffcca4cf4ffa5cc11feebf781` enthält den geprüften Baum. Unter
+diesem Stand wurden für Lauf 002 der Zielrechnervorlauf mit acht Workern,
+die Eingabebindung und das Shared-Archiv abgeschlossen.
+[CI-Lauf 45632733800](https://github.com/craexxn/ringdown-sr/actions/runs/45632733800)
+und [PR109](https://github.com/craexxn/ringdown-sr/pull/109) belegen die
+technische Abnahme. Die Bash-Blöcke mit `e366f50` oder `main-study-manjaro-001` weiter unten
 dokumentieren den ursprünglichen Laufweg.
 
 Die v2-Workerprüfung wurde auf den elf aus der archivierten nativen
