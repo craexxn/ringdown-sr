@@ -1,6 +1,12 @@
 # Leitfaden: wiederholbare Ringdown-Rekonstruktion und Übergang zu Rauschversuchen
 
-Phase 7, Stand 25.11.2026. Der erste wissenschaftliche Hauptlauf endete im
+Phase 7, Stand 30.11.2026. Für den abgebrochenen zweiten Hauptlauf liegen
+24 geprüfte Fallberichte vor. Die [Fortsetzung auf Fallebene](main_study.md#fortsetzung-von-lauf-002)
+verbindet die übernommene Fallfolge mit den neuen Fallversuchen. Der
+[Ergebnisindex](results_index.md#hauptserie-manjaro-002) dokumentiert den
+Prüfnachweis vom Manjaro-Rechner.
+
+Stand 25.11.2026. Der erste wissenschaftliche Hauptlauf endete im
 ersten Signalabschnitt beim Replay. Das Teilarchiv wurde auf Manjaro geprüft.
 Der [Ergebnisindex](results_index.md#hauptserie-manjaro-001) ordnet Originale,
 Kosten und unabhängige Diagnose zu. Die [Ergänzung zur Hauptserie](main_study_reference_width_v2.md)

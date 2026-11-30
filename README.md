@@ -5,6 +5,15 @@ Regression zur Rekonstruktion kurzer Ringdown-Signale.
 
 ## Projektstatus
 
+30.11.2026, Hauptserie v2. Für `main-study-manjaro-002` meldet das
+Manjaro-Prüfprotokoll 24 vollständig nachgerechnete Fallberichte mit Kosten.
+Der 25. Fall brach beim Zeitnachweis eines Workers ab. Die
+[Fortsetzung auf Fallebene](docs/main_study.md#fortsetzung-von-lauf-002)
+übernimmt geprüfte Fälle in die gemeinsame Auswertung. Sie verwendet für
+Fall 25 und die restlichen 55 Fälle die bereits gebundenen Eingaben und Seeds.
+Die neue wissenschaftliche Ausführung steht aus.
+[Prüfstand und Originalbelege](docs/results_index.md#hauptserie-manjaro-002)
+
 Am 25.11.2026 endete `main-study-manjaro-001` nach 25 als abgeschlossen
 protokollierten Fällen im ersten Signalabschnitt. Bei einem Kandidaten des
 E64-Arms war das Referenzintervall an 16 von 103 Messpunkten zu breit. Der
@@ -17,7 +26,7 @@ Für eine neue vollständige Hauptserie legt die
 [Protokollergänzung v2](docs/main_study_reference_width_v2.md) fest, wie ein
 nachgewiesener reiner Breitenfehler als fehlende Ausgabe des ganzen Viererpakets
 gezählt wird. Die Wiederholung verwendet dieselben vorgegebenen Daten und
-Seeds. Die wissenschaftliche Ausführung dieser Version steht aus.
+Seeds. Diese Regel gilt für den am 26.11. gestarteten Lauf 002.
 
 Historischer Implementierungsstand vom 23.11.2026. Die **Hauptserie** ist in
 [PR #107](https://github.com/craexxn/ringdown-sr/pull/107) implementiert und
