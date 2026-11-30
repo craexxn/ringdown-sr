@@ -7,6 +7,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from main_study_resume_cases import _fsync, sync_tree
+
 from ringdown_sr import assessment_publication as publication
 from ringdown_sr import assessment_sources as sources
 from ringdown_sr import main_study as study
@@ -474,9 +476,12 @@ def finalize(output, prepared, receipt, cases, ledger, guard, *, verify_only=Fal
         with tempfile.TemporaryDirectory(
             dir=output, prefix=".publishing-"
         ) as temporary:
-            stage = Path(temporary) / "final"
-            stage.mkdir()
+            stage = Path(temporary)
             unchanged = check(stage, create=True)
+            sync_tree(stage)
             stage.rename(final)
+    if not verify_only:
+        # A previous execution may have stopped between rename and parent fsync.
+        _fsync(output)
     guard.callbacks.append(lambda: unchanged(final))
     return report

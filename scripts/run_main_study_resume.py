@@ -10,7 +10,14 @@ from contextlib import ExitStack, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
-from main_study_resume_cases import _attempt_dirs, inspect_cases, run_next
+import main_study_resume_budget as budget
+from main_study_resume_cases import (
+    _attempt_dirs,
+    _fsync,
+    inspect_cases,
+    run_next,
+    sync_unsealed,
+)
 from main_study_resume_output import finalize, section_summary
 from main_study_resume_source import load_source
 
@@ -23,12 +30,20 @@ CONTROLLER = Path(__file__).resolve().parents[1]
 FORMAT = "ringdown-sr-case-continuation-1"
 CONTROL_FILES = (
     "scripts/run_main_study_resume.py",
+    "scripts/main_study_resume_budget.py",
     "scripts/main_study_resume_source.py",
     "scripts/main_study_resume_cases.py",
     "scripts/main_study_resume_output.py",
     "scripts/resume_main_study_manjaro.sh",
     "docs/main_study_case_continuation.md",
 )
+
+
+class _PhaseDeadline(publication.Deadline):
+    def begin(self, seconds):
+        # Nested evidence guards must retain the same clock across phase changes.
+        self.check()
+        super().__init__(seconds)
 
 
 def _git(root, *command):
@@ -81,6 +96,7 @@ def _atomic(root, name, document):
             os.fsync(stream.fileno())
             stream.close()
             temp.replace(path)
+            _fsync(root)
         finally:
             temp.unlink(missing_ok=True)
 
@@ -125,6 +141,15 @@ def _paths(source, output):
                 "Use a separate results directory for continuation evidence."
             )
     return source, output
+
+
+def _mkdir_durable(path):
+    """Persist each new directory entry before a worker can reserve its slot."""
+    if path.is_dir():
+        return
+    _mkdir_durable(path.parent)
+    path.mkdir(exist_ok=True)
+    _fsync(path.parent)
 
 
 def _load_imported(source, receipt):
@@ -211,9 +236,10 @@ def _status(output):
     )
 
 
-def _session(action, source, output, runtime):
+def _session(action, source, output, runtime, operation):
     write = action == "run"
-    guard = publication.Consumption(publication.Deadline(2 * study.SECTION_SECONDS))
+    deadline = _PhaseDeadline(study.VERIFY_SECONDS)
+    guard = publication.Consumption(deadline)
     guard.callbacks.append(
         lambda: sources._same(
             validate_runtime(), runtime, "Continuation runtime changed."
@@ -235,7 +261,9 @@ def _session(action, source, output, runtime):
         "Prüfe Originaleingaben, technischen Vorlauf und die abgeschlossenen Quellfälle ...",
         flush=True,
     )
-    prepared, gates, receipt = load_source(source, guard)
+    with budget.measured("original_source_replay"):
+        prepared, gates, receipt = load_source(source, guard)
+    budgets = budget.SectionBudgets(receipt["aborted_section_call"])
     ids = list(prepared.cases)
     prefix = receipt["completed_case_ids"]
     if ids[: len(prefix)] != prefix or not 0 < len(prefix) < len(ids):
@@ -255,7 +283,7 @@ def _session(action, source, output, runtime):
     if attempts.resolve() != attempts:
         raise ValueError("Redirected attempt directory.")
     if write:
-        attempts.mkdir(exist_ok=True)
+        _mkdir_durable(attempts)
     cases = _load_imported(source, receipt)
     first = study._section_ids(prepared, study.SIGNALS[0])
     gate_path = output / "section-200.json"
@@ -270,15 +298,19 @@ def _session(action, source, output, runtime):
             }
         )
 
-    prior, entries = inspect_cases(
-        attempts,
-        plan,
-        digest,
-        prepared,
-        gates,
-        guard,
-        second_signal_binding=second_binding,
-    )
+    with budget.measured("previous_attempt_replay"):
+        prior, entries = inspect_cases(
+            attempts,
+            plan,
+            digest,
+            prepared,
+            gates,
+            guard,
+            second_signal_binding=second_binding,
+            budgets=budgets,
+        )
+    if write and entries:
+        sync_unsealed(attempts / f"attempt-{entries[-1]['number']:06d}")
     cases.update({cid: (report, call) for cid, (_, report, call) in prior.items()})
     if list(cases) != ids[: len(cases)]:
         raise ValueError("Continuation contains a gap in the planned case order.")
@@ -297,6 +329,8 @@ def _session(action, source, output, runtime):
         raise ValueError("Final products conflict with an incomplete continuation.")
     for cid in ids[len(cases) :]:
         number = len(entries) + 1
+        started = budget.Measurement("case_attempt")
+        deadline.begin(budgets.reserve(prepared.cases[cid]["signal_id"]))
         guard.check()
         _progress(output, "läuft", cases, len(ids), cid, number)
         print(f"Fall {len(cases) + 1}/{len(ids)}: {cid}, Versuch {number}", flush=True)
@@ -308,6 +342,8 @@ def _session(action, source, output, runtime):
                 prepared,
                 gates,
                 guard,
+                budgets=budgets,
+                started=started,
                 number=number,
                 previous_inventory_sha256=entries[-1]["inventory_sha256"]
                 if entries
@@ -317,10 +353,15 @@ def _session(action, source, output, runtime):
             _progress(output, "abgebrochen", cases, len(ids), cid, number)
             raise
         cases[cid] = (report, call)
+        operation.cpu_complete &= call["cpu_measurement_complete"]
         entries.append(entry)
         if len(cases) == len(first):
-            guard.check()
-            _first_section(output, prepared, cases, digest, guard, create=True)
+            deadline.begin(study.VERIFY_SECONDS)
+            with budget.measured("first_section_closeout"):
+                guard.check()
+                _first_section(output, prepared, cases, digest, guard, create=True)
+    if write:
+        deadline.begin(study.VERIFY_SECONDS)
     ledger = {
         "format": FORMAT + "-costs",
         "original_section_call": receipt["aborted_section_call"],
@@ -328,6 +369,7 @@ def _session(action, source, output, runtime):
         "reused_case_ids": prefix,
         "new_case_ids": plan,
         "attempts": entries,
+        "section_budgets": budgets.report(),
         "aborted_attempts": [e for e in entries if e["outcome"] != "completed"],
         "scope": "Case timings and known incomplete attempts. Original section timing includes its case costs. Attempts include partial worker costs. Nested costs must not be added.",
     }
@@ -340,10 +382,13 @@ def _session(action, source, output, runtime):
     guard.check()
     if write:
         _progress(output, "Abschlussprüfung und Archivierung", cases, len(ids))
-    result = finalize(
-        output, prepared, receipt, cases, ledger, guard, verify_only=not write
-    )
-    guard.check()
+    with budget.measured(
+        "publication_verification" if not write else "final_publication"
+    ):
+        result = finalize(
+            output, prepared, receipt, cases, ledger, guard, verify_only=not write
+        )
+        guard.check()
     if write:
         _progress(output, "abgeschlossen", cases, len(ids))
     print(
@@ -364,10 +409,11 @@ def execute(action, source, output):
     with ExitStack() as stack:
         stack.enter_context(_locked(source, exclusive=write))
         if write:
-            output.mkdir(parents=True, exist_ok=True)
+            _mkdir_durable(output)
         stack.enter_context(_locked(output, exclusive=write))
         study._install_handlers(stack)
-        return _session(action, source, output, runtime)
+        with budget.measured("continuation_" + action) as operation:
+            return _session(action, source, output, runtime, operation)
 
 
 def main():

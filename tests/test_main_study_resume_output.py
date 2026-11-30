@@ -151,10 +151,45 @@ def test_late_staged_result_change_prevents_release(continued):
     run = continued
 
     def change_staged():
-        [result] = run.output.glob(".publishing-*/final/results.json")
+        [result] = run.output.glob(".publishing-*/results.json")
         result.write_text("{}")
 
     run.args[-1].callbacks.append(change_staged)
     with pytest.raises(ValueError, match="changed during verification"):
         run.module.finalize(*run.args)
     assert not (run.output / "final").exists()
+
+
+def test_staged_files_synced_before_rename_and_parent_afterwards(
+    continued, monkeypatch
+):
+    run = continued
+    final = run.output / "final"
+    events = []
+    sync_tree = run.module.sync_tree
+    sync_directory = run.module._fsync
+
+    def flush_stage(path):
+        assert path.parent == run.output and not final.exists()
+        assert (path / run.module.ARCHIVE).is_file()
+        assert (path / "plots" / "index.html").is_file()
+        assert (path / (run.module.ARCHIVE + ".sha256")).is_file()
+        sync_tree(path)
+        events.append("synced_stage")
+
+    def flush_output(path):
+        assert path == run.output and final.is_dir()
+        if events == ["synced_stage"]:
+            events.append("interrupted_parent_sync")
+            raise InterruptedError("interrupted before output directory sync")
+        sync_directory(path)
+        events.append("synced_output")
+
+    monkeypatch.setattr(run.module, "sync_tree", flush_stage)
+    monkeypatch.setattr(run.module, "_fsync", flush_output)
+    with pytest.raises(InterruptedError, match="before output directory sync"):
+        run.module.finalize(*run.args)
+    run.module.finalize(*run.args, verify_only=True)
+    assert events == ["synced_stage", "interrupted_parent_sync"]
+    run.module.finalize(*run.args)
+    assert events == ["synced_stage", "interrupted_parent_sync", "synced_output"]

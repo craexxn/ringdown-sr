@@ -46,24 +46,39 @@ Laufverzeichnis. Der Launcher setzt die Bibliothekspfade für den
 wissenschaftlichen Checkout, begrenzt die Ausführung auf eine CPU und
 verwendet bei `run` die bestehende Manjaro-Suspend-Sperre.
 
-Nach Übernahme der geprüften Steuerung in `main` den neuen Checkout einmal
-aus dem bestehenden Projekt anlegen. `FETCH_HEAD` bezeichnet den in diesem
-Schritt abgerufenen Commit.
+Nach dem Merge von [PR110](https://github.com/craexxn/ringdown-sr/pull/110)
+den freigegebenen letzten Commit dieses PR einmal auschecken. Die letzte
+Zeile gibt den vollständigen Steuerungscommit aus. Für jeden späteren Aufruf
+desselben Fortsetzungsziels diesen Checkout auf genau diesem Commit belassen.
 
 ```bash
 cd "$HOME/Projects/ringdown-main-study-run-002" &&
-git fetch origin main &&
-git worktree add --detach "$HOME/Projects/ringdown-main-study-fortsetzung" FETCH_HEAD
+git fetch --no-tags origin refs/pull/110/head &&
+git worktree add --detach "$HOME/Projects/ringdown-main-study-fortsetzung" FETCH_HEAD &&
+git -C "$HOME/Projects/ringdown-main-study-fortsetzung" rev-parse HEAD
 ```
 
 Im ersten Terminal starten. Der Zielordner liegt neben dem Quelllauf im
 ignorierten `results`-Verzeichnis und nimmt die neuen Fallversuche auf.
+Der Befehl zeigt den Fortschritt und schreibt beide Ausgabekanäle mit den
+Kostenmessungen in ein eigenes, datiertes Protokoll. Dessen Pfad erscheint
+vor dem Start.
 
 ```bash
-cd "$HOME/Projects/ringdown-main-study-fortsetzung" &&
+bash -c '
+set -eu
+cd "$HOME/Projects/ringdown-main-study-fortsetzung"
+ablage="$HOME/Projects/ringdown-main-study-run-002/results"
+protokoll=$(mktemp "$ablage/main-study-manjaro-002-run-$(date +%Y%m%d-%H%M%S)-XXXXXX.log")
+printf "Laufprotokoll: %s\n" "$protokoll"
+set +e
 bash scripts/resume_main_study_manjaro.sh run \
-  --source "$HOME/Projects/ringdown-main-study-run-002/results/main-study-manjaro-002" \
-  --output "$HOME/Projects/ringdown-main-study-run-002/results/main-study-manjaro-002-fortsetzung"
+  --source "$ablage/main-study-manjaro-002" \
+  --output "$ablage/main-study-manjaro-002-fortsetzung" 2>&1 | tee -- "$protokoll"
+codes=("${PIPESTATUS[@]}")
+(( codes[0] == 0 )) || exit "${codes[0]}"
+exit "${codes[1]}"
+'
 ```
 
 Die Anzeige im zweiten Terminal aktualisiert den gespeicherten Stand alle
@@ -85,13 +100,23 @@ Fallbeleg sperrt die weitere Ausführung.
 
 Nach den beiden Signalabschnitten erzeugt `run` die gemeinsame Auswertung,
 Originalplots, Punktdaten und das Fortsetzungsarchiv. Die getrennte lesende
-Nachprüfung einschließlich Archivabgleich erfolgt im Steuerungscheckout.
+Nachprüfung einschließlich Archivabgleich erhält ein eigenes Protokoll.
 
 ```bash
-cd "$HOME/Projects/ringdown-main-study-fortsetzung" &&
+bash -c '
+set -eu
+cd "$HOME/Projects/ringdown-main-study-fortsetzung"
+ablage="$HOME/Projects/ringdown-main-study-run-002/results"
+protokoll=$(mktemp "$ablage/main-study-manjaro-002-verify-$(date +%Y%m%d-%H%M%S)-XXXXXX.log")
+printf "Prüfprotokoll: %s\n" "$protokoll"
+set +e
 bash scripts/resume_main_study_manjaro.sh verify \
-  --source "$HOME/Projects/ringdown-main-study-run-002/results/main-study-manjaro-002" \
-  --output "$HOME/Projects/ringdown-main-study-run-002/results/main-study-manjaro-002-fortsetzung"
+  --source "$ablage/main-study-manjaro-002" \
+  --output "$ablage/main-study-manjaro-002-fortsetzung" 2>&1 | tee -- "$protokoll"
+codes=("${PIPESTATUS[@]}")
+(( codes[0] == 0 )) || exit "${codes[0]}"
+exit "${codes[1]}"
+'
 ```
 
 Der Abschlussbericht liegt im Ziel unter `final/results.json`, die Galerie
@@ -109,6 +134,34 @@ sha256sum -c main-study-manjaro-002-shared.tar.gz.sha256
 
 Für spätere lesende Verifikationen mit dem Startskript sind der ursprüngliche
 Quelllauf und der Fortsetzungsordner zusammen aufzubewahren.
+
+### Stromausfall bei der Archivierung
+
+Nach dem letzten Fall erstellt `run` Galerie, Punktdaten und Archiv in einem
+temporären Unterordner `.publishing-*`. Er wird nach vollständiger Prüfung als
+`final/` veröffentlicht. Bei einem harten Abbruch kann ein solcher
+Arbeitsordner mit einem teilweise geschriebenen ZIP zurückbleiben. Um den
+Speicherbedarf zu prüfen, im Fortsetzungsziel denselben Verzeichnis-Lock
+wie die Steuerung für die Dauer der Anzeige belegen.
+
+```bash
+cd "$HOME/Projects/ringdown-main-study-run-002/results/main-study-manjaro-002-fortsetzung" &&
+flock --exclusive --nonblock --conflict-exit-code 75 -- . \
+  find . -mindepth 1 -maxdepth 1 -type d -name '.publishing-*' -exec du -sh -- '{}' + &&
+df -h .
+```
+
+Exitcode 75 bedeutet, dass gerade ein Prozess den Lock hält. Die Anzeige
+später wiederholen. Bei freiem Lock erscheinen die vorhandenen Arbeitsordner
+mit ihrer Größe, danach der freie Platz des Dateisystems. Die Ordner können
+erhalten und bei Bedarf separat gesichert werden. Ein weiterer Export benötigt
+zusätzlichen freien Platz für seine Galerie und sein ZIP.
+
+Nach einem Abbruch beim Export denselben `run`-Befehl erneut starten. Er
+prüft die 80 gespeicherten Fälle und baut die Ausgabe in einem frischen
+Arbeitsordner auf. Ist `final/` bereits veröffentlicht, prüft er dessen
+Inhalte und sichert den Verzeichniseintrag. Für diesen Abschluss fallen
+keine weiteren wissenschaftlichen Suchen an.
 
 ## Breitenregel und Entwicklungsprüfung von v2
 

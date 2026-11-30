@@ -87,14 +87,24 @@ def clock_case(boundary, tmp_path, source, monkeypatch):
     monkeypatch.setattr(profile, "run_member", clock_failure)
     with pytest.raises(ValueError, match="Unclassified worker failure"):
         study._run_case(boundary.prepared, case_id, {}, root)
-    return root, case_id, boundary.prepared
+    worker = root / "symbolic/ordinary/member-01"
+    gates = {
+        "numerical_environment": profile.numerical_environment(
+            profile.read(worker, "metadata.json"),
+            native_records.native_runtime(),
+            completed=False,
+        )
+    }
+    return root, case_id, boundary.prepared, gates
 
 
 def test_clock_abort_replays_preparation_and_freezes_original_bytes(clock_case, source):
-    root, case_id, prepared = clock_case
+    root, case_id, prepared, gates = clock_case
     before = study._tree_hashes(root)
     consumed = guard()
-    evidence = source.validate_clock_abort(root, case_id, prepared, consumed)
+    evidence = source.validate_clock_abort(
+        root, case_id, prepared, consumed, gates=gates
+    )
     assert evidence["case_id"] == case_id and evidence["arm"] == "ordinary"
     assert evidence["member"] == 1 and evidence["fit_wall_seconds"] == 0.001
     assert evidence["case_call"]["status"] == "aborted"
@@ -107,10 +117,23 @@ def test_clock_abort_replays_preparation_and_freezes_original_bytes(clock_case, 
 
 
 @pytest.mark.parametrize(
-    "change", ["clock", "log", "width", "invocation", "planned", "cost", "binding"]
+    "change",
+    [
+        "clock",
+        "log",
+        "width",
+        "invocation",
+        "planned",
+        "cost",
+        "binding",
+        "other_cpu",
+        "backend_options.json",
+        "search_state.jls",
+        "search_options.jls",
+    ],
 )
 def test_only_corroborated_clock_abort_is_eligible(clock_case, source, change):
-    root, case_id, prepared = clock_case
+    root, case_id, prepared, gates = clock_case
     package = root / "symbolic/ordinary"
     worker = package / "member-01"
     if change == "clock":
@@ -130,7 +153,14 @@ def test_only_corroborated_clock_abort_is_eligible(clock_case, source, change):
     elif change == "cost":
         path = study._call_path(root)
         _write_json(path, {**sources.read_json(path.read_bytes()), "wall_seconds": 0.0})
-    else:
+    elif change == "binding":
         _write_json(package / "prepared_bindings.json", {})
+    elif change == "other_cpu":
+        runtime = profile.read(worker, "native_runtime.json")
+        runtime["cpu_models"] = ["different valid model"]
+        profile.native.validate_runtime(runtime)
+        _write_json(worker / "native_runtime.json", runtime)
+    else:
+        (worker / change).write_bytes(b"later replay output")
     with pytest.raises(ValueError):
-        source.validate_clock_abort(root, case_id, prepared, guard())
+        source.validate_clock_abort(root, case_id, prepared, guard(), gates=gates)

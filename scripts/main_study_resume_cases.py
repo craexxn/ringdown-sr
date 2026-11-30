@@ -3,9 +3,12 @@
 import math
 import os
 import re
+import stat
 import tempfile
 from pathlib import Path
 from uuid import UUID
+
+from main_study_resume_budget import Measurement, check_reservation, check_timing
 
 from ringdown_sr import assessment_publication as publication
 from ringdown_sr import assessment_sources as sources
@@ -29,11 +32,36 @@ def _digest(value):
 
 
 def _fsync(path):
-    fd = os.open(path, os.O_RDONLY)
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         os.fsync(fd)
     finally:
         os.close(fd)
+
+
+def sync_tree(root):
+    """Persist each regular file, then each containing directory, through root."""
+    if root.absolute() != root.resolve() or not root.is_dir():
+        raise ValueError("Expected a regular directory to persist.")
+    for path in root.iterdir():
+        mode = path.lstat().st_mode
+        if stat.S_ISDIR(mode):
+            sync_tree(path)
+        elif stat.S_ISREG(mode):
+            _fsync(path)
+        else:
+            raise ValueError(f"Cannot persist non-regular evidence: {path}")
+    _fsync(root)
+
+
+def sync_unsealed(directory):
+    """Write-side barrier when a later receipt depends on a recovered attempt."""
+    if (directory / "end.json").is_file():
+        # An interruption may have occurred just after linking the durable seal.
+        _fsync(directory)
+    else:
+        sync_tree(directory)
+    _fsync(directory.parent)
 
 
 def _names(directory):
@@ -67,6 +95,8 @@ def _intent(directory, case_id, number, registration, previous, guard):
     boot = raw.get("boot_id")
     if not isinstance(boot, str) or str(UUID(boot)) != boot:
         raise ValueError("Invalid attempt boot identity.")
+    reservation = raw.get("reserved_wall_seconds")
+    check_reservation(reservation)
     expected = {
         "format": FORMAT,
         "number": number,
@@ -74,9 +104,28 @@ def _intent(directory, case_id, number, registration, previous, guard):
         "boot_id": boot,
         "registration_sha256": registration,
         "previous_inventory_sha256": previous,
+        "reserved_wall_seconds": reservation,
     }
     sources._same(raw, expected, "Continuation attempt order or registration differs.")
     return raw
+
+
+def _validate_controller_cost(end, reservation, call):
+    timing = end["controller_timing"]
+    check_timing(timing)
+    complete = end["error"] is None
+    if timing["status"] != ("completed" if complete else "aborted"):
+        raise ValueError("Attempt timing contradicts its terminal state.")
+    if timing["wall_seconds"] > reservation:
+        raise ValueError("Attempt exceeded its reserved wall time.")
+    if call is not None:
+        study._included_costs(timing, [call])
+    if timing["cpu_measurement_complete"] != bool(
+        complete and call and call["cpu_measurement_complete"]
+    ):
+        raise ValueError(
+            "Attempt CPU completeness differs from the inclusive scientific call."
+        )
 
 
 def _partial_evidence(root, guard, *, clock=False):
@@ -178,7 +227,7 @@ def _inspect(directory, prepared, gates, intent, guard):
     checked = publication.Consumption(guard.clock)
     end = study._json(directory / "end.json", checked) if "end.json" in hashes else None
     if end is not None:
-        if set(end) != {"raw_files_sha256", "error"} or end[
+        if set(end) != {"raw_files_sha256", "error", "controller_timing"} or end[
             "raw_files_sha256"
         ] != _digest({key: val for key, val in hashes.items() if key != "end.json"}):
             raise ValueError("Sealed attempt originals changed.")
@@ -186,6 +235,8 @@ def _inspect(directory, prepared, gates, intent, guard):
             raise ValueError("Invalid attempt terminal error.")
     call = study._json(call_path, checked) if call_path.name in hashes else None
     saved_error = end["error"] if end is not None else None
+    if end is not None:
+        _validate_controller_cost(end, intent["reserved_wall_seconds"], call)
     completed = None
     partial = []
     if call is not None and call.get("status") == "completed":
@@ -227,7 +278,7 @@ def _inspect(directory, prepared, gates, intent, guard):
                 raise ValueError("Clock abort lacks original case accounting.")
             from main_study_resume_source import validate_clock_abort
 
-            validate_clock_abort(root, cid, prepared, checked)
+            validate_clock_abort(root, cid, prepared, checked, gates=gates)
             outcome = "clock_abort"
         elif reason in SIGNALS:
             outcome = "interrupted"
@@ -247,6 +298,8 @@ def _inspect(directory, prepared, gates, intent, guard):
         "reason": reason,
         "case_call": call,
         "partial_costs": partial,
+        "reserved_wall_seconds": intent["reserved_wall_seconds"],
+        "controller_timing": end["controller_timing"] if end is not None else None,
         "inventory_sha256": _digest(hashes),
     }
 
@@ -260,6 +313,7 @@ def inspect_cases(
     guard,
     *,
     second_signal_binding=None,
+    budgets=None,
 ):
     """Read all existing attempts in fixed case order; do not create or repair files."""
     completed, entries = {}, []
@@ -276,6 +330,8 @@ def inspect_cases(
             bound = second_signal_binding(cid)
         intent = _intent(directory, cid, number, bound, previous, guard)
         result, entry = _inspect(directory, prepared, gates, intent, guard)
+        if budgets is not None:
+            budgets.debit(prepared.cases[cid]["signal_id"], entry)
         if result is not None:
             completed[cid] = result
         entries.append(entry)
@@ -283,16 +339,29 @@ def inspect_cases(
     return completed, entries
 
 
-def _seal(directory, error):
+def _seal(directory, error, started, *, expected=None, cpu_complete=False):
+    # The pinned runner closes its files without fsync. Their data and directory
+    # entries must reach disk before the receipt that authenticates them.
+    if expected is None:
+        sync_tree(directory)
     hashes = study._tree_hashes(directory)
+    raw_digest = _digest(hashes)
+    if expected is not None and raw_digest != expected:
+        raise ValueError("Raw case evidence changed after replay.")
     with tempfile.TemporaryDirectory(prefix=".stage-", dir=directory.parent) as staging:
         terminal = Path(staging) / "end.json"
-        study._write_exclusive(
-            terminal, {"raw_files_sha256": _digest(hashes), "error": error}
-        )
+        end = {
+            "raw_files_sha256": raw_digest,
+            "error": error,
+            "controller_timing": started.record(
+                complete=error is None, cpu_complete=cpu_complete
+            ),
+        }
+        study._write_exclusive(terminal, end)
         _fsync(terminal)
         os.link(terminal, directory / "end.json")
         _fsync(directory)
+    return end, {**hashes, "end.json": _digest(end)}
 
 
 def run_next(
@@ -305,20 +374,33 @@ def run_next(
     *,
     number,
     previous_inventory_sha256=None,
+    budgets=None,
+    started=None,
 ):
     """Reserve and run exactly one new attempt; any exception stops this invocation."""
+    if started is None:
+        started = Measurement("case_attempt")
     directories = _attempt_dirs(attempts)
     if len(directories) + 1 != number or (previous_inventory_sha256 is None) != (
         number == 1
     ):
         raise ValueError("Fresh attempt slot disagrees with the verified sequence.")
-    if (
-        directories
-        and _digest(study._tree_hashes(directories[-1])) != previous_inventory_sha256
-    ):
-        raise ValueError("Attempt predecessor changed before execution.")
+    if directories:
+        previous = directories[-1]
+        sync_unsealed(previous)
+        if _digest(study._tree_hashes(previous)) != previous_inventory_sha256:
+            raise ValueError("Attempt predecessor changed before execution.")
     if case_id not in prepared.cases or not re.fullmatch(r"[a-zA-Z0-9_-]+", case_id):
         raise ValueError("Invalid continuation case.")
+    sid = prepared.cases[case_id]["signal_id"]
+    reservation = (
+        budgets.reserve(sid)
+        if budgets is not None
+        else study.CASE_SECONDS + study.VERIFY_SECONDS
+    )
+    check_reservation(reservation)
+    if started.elapsed + study.CASE_SECONDS > reservation:
+        raise TimeoutError("Insufficient registered section time for a full case.")
     directory = attempts / f"attempt-{number:06d}"
     intent = {
         "format": FORMAT,
@@ -327,6 +409,7 @@ def run_next(
         "boot_id": _boot_id(),
         "registration_sha256": registration_sha256,
         "previous_inventory_sha256": previous_inventory_sha256,
+        "reserved_wall_seconds": reservation,
     }
     with tempfile.TemporaryDirectory(prefix=".stage-", dir=attempts) as staging:
         stage = Path(staging)
@@ -336,17 +419,44 @@ def run_next(
         stage.rename(directory)
         # Persist the attempt identity before entering the original scientific code.
         _fsync(attempts)
+    science_returned = False
     try:
+        if started.elapsed + study.CASE_SECONDS > reservation:
+            raise TimeoutError("Insufficient registered section time for a full case.")
         study._run_case(prepared, case_id, gates, directory / case_id)
-    except BaseException as exc:
-        study._retain_failure(
-            exc,
-            lambda exc=exc: _seal(directory, f"{type(exc).__name__}: {exc}"),
-            "continuation attempt seal",
+        science_returned = True
+        sync_tree(directory)
+        completed, entry = _inspect(
+            directory, prepared, gates, intent, publication.Consumption(guard.clock)
         )
+        if completed is None:
+            raise ValueError("Fresh case returned without a verified completion.")
+        end, sealed = _seal(
+            directory,
+            None,
+            started,
+            expected=entry["inventory_sha256"],
+            cpu_complete=completed[2]["cpu_measurement_complete"],
+        )
+    except BaseException as exc:
+        reason = f"{type(exc).__name__}: {exc}"
+        if science_returned and reason in SIGNALS:
+            # Native completion is still available for an independent replay.
+            # An interrupted closeout cannot certify an ending time.
+            raise
+        if not (directory / "end.json").exists():
+            study._retain_failure(
+                exc,
+                lambda: _seal(directory, reason, started),
+                "continuation attempt seal",
+            )
         raise
-    _seal(directory, None)
-    completed, entry = _inspect(directory, prepared, gates, intent, guard)
-    if completed is None:
-        raise ValueError("Fresh case returned without a verified completion.")
+    _validate_controller_cost(end, reservation, completed[2])
+    if sealed != study._hold_tree(directory, guard):
+        raise ValueError("Sealed continuation evidence changed.")
+    entry.update(
+        controller_timing=end["controller_timing"], inventory_sha256=_digest(sealed)
+    )
+    if budgets is not None:
+        budgets.debit(sid, entry)
     return *completed, entry

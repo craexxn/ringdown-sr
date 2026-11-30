@@ -103,6 +103,9 @@ def _check_worker(worker, request, manifest, guard):
     forbidden = [
         "search_clock.json",
         "native_verification.json",
+        "backend_options.json",
+        "search_state.jls",
+        "search_options.jls",
         "result.json",
         "outcome.json",
         "checksums.json",
@@ -119,7 +122,7 @@ def _check_worker(worker, request, manifest, guard):
     )
     runtime = study._json(worker / "native_runtime.json", guard)
     profile.native.validate_runtime(runtime)
-    profile.numerical_environment(metadata, runtime, completed=False)
+    environment = profile.numerical_environment(metadata, runtime, completed=False)
     sources._same(
         study._json(worker / "backend_sources.json", guard),
         profile.native.configuration()["reviewed_backend_sources"],
@@ -128,10 +131,13 @@ def _check_worker(worker, request, manifest, guard):
     fit = metadata.get("fit_wall_seconds")
     if type(fit) is not float or not math.isfinite(fit) or fit < 0:
         raise ValueError("Missing original interrupted fit time.")
-    return fit
+    return {
+        "numerical_environment": environment,
+        "costs": {"adapter_call_wall_seconds": fit},
+    }
 
 
-def validate_clock_abort(case_root, case_id, prepared, guard):
+def validate_clock_abort(case_root, case_id, prepared, guard, *, gates):
     """Bind a failed whole case to the unique original clock failure before retry."""
     case_root = _identity(case_root)
     hashes = study._hold_tree(case_root, guard)
@@ -164,10 +170,10 @@ def validate_clock_abort(case_root, case_id, prepared, guard):
         raise ValueError(
             "Interrupted arm trees differ from the registered execution order."
         )
-    previous_costs = []
+    started = []
     for arm in order[: len(present) - 1]:
         package, _, _ = study._package(case_root, prepared, case, arm, local)
-        previous_costs.append(package)
+        started.append(package)
     arm = order[len(present) - 1]
     package = symbolic / arm
     state = study._json(package / "run_state.json", local)
@@ -233,9 +239,10 @@ def validate_clock_abort(case_root, case_id, prepared, guard):
         ):
             raise ValueError("Original member differs from its registered v2 slot.")
         if i < index:
-            previous_costs.append(profile.verify_member(worker))
+            started.append(profile.verify_member(worker))
         elif i == index:
-            fit = _check_worker(worker, request, manifest, local)
+            failed = _check_worker(worker, request, manifest, local)
+            started.append(failed)
         else:
             _inventory(
                 worker,
@@ -246,11 +253,14 @@ def validate_clock_abort(case_root, case_id, prepared, guard):
                 worker / "metadata_initial.json", local
             ):
                 raise ValueError("A planned worker was already started.")
-    study._included_costs(
-        case_call,
-        previous_costs + [{"costs": {"adapter_call_wall_seconds": fit}}],
-        package=True,
-    )
+    for record in started:
+        if record["numerical_environment"] is not None:
+            sources._same(
+                record["numerical_environment"],
+                gates["numerical_environment"],
+                "Clock-aborted case differs from its verified technical environment.",
+            )
+    study._included_costs(case_call, started, package=True)
     local.check()
     return {
         "case_id": case_id,
@@ -258,7 +268,7 @@ def validate_clock_abort(case_root, case_id, prepared, guard):
         "member": index + 1,
         "case_tree_sha256": sources.sha256(sources.json_bytes(hashes)),
         "case_call": case_call,
-        "fit_wall_seconds": fit,
+        "fit_wall_seconds": failed["costs"]["adapter_call_wall_seconds"],
     }
 
 
@@ -321,7 +331,7 @@ def load_source(root, guard):
         study._call_path(section), "section", signal_id, None, prefix, guard
     )
     failed = validate_clock_abort(
-        section / "cases" / FAILED_CASE, FAILED_CASE, prepared, guard
+        section / "cases" / FAILED_CASE, FAILED_CASE, prepared, guard, gates=gates
     )
     if (failed["arm"], failed["member"], failed["fit_wall_seconds"]) != (
         "estimated_64s",

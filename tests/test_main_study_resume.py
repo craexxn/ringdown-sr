@@ -71,8 +71,9 @@ def prepare_interrupted_source(root, setup, monkeypatch):
     )
     monkeypatch.setattr(source, "SOURCE_COMMIT", setup.software["software_commit"])
 
-    def check_native_failure(case_root, cid, prepared, guard):
+    def check_native_failure(case_root, cid, prepared, guard, *, gates):
         assert prepared is setup.prepared and cid == source.FAILED_CASE
+        assert gates["numerical_environment"] == setup.environment
         assert (
             study._read(case_root / "symbolic/estimated_64s/worker.log", guard)
             == source.CLOCK_ERROR.encode()
@@ -143,6 +144,8 @@ def test_resume_keeps_prefix_costs_and_starts_a_fresh_case_after_another_interru
 
     checkpoint = destination / "section-200.json"
     old_checkpoint = checkpoint.read_bytes()
+    summary = sources.read_json(old_checkpoint)["summary"]
+    assert summary["included_search_calls"] == 640 and "new_search_calls" not in summary
     registration_sha = sources.sha256((destination / "registration.json").read_bytes())
     second_sha = sources.sha256(
         sources.json_bytes(
@@ -159,9 +162,11 @@ def test_resume_keeps_prefix_costs_and_starts_a_fresh_case_after_another_interru
     ]
     old_attempts = study._tree_hashes(destination / "attempts")
     before_status = study._tree_hashes(destination)
+    capsys.readouterr()
     controller.execute("status", original, destination)
     status = capsys.readouterr().out
-    assert "40/80" in status and ids[40] in status and "Versuch 17" in status
+    assert "abgebrochen" in status and "40/80" in status
+    assert ids[40] in status and "Versuch 17" in status
     with pytest.raises(ValueError, match="incomplete"):
         controller.execute("verify", original, destination)
     assert study._tree_hashes(destination) == before_status
@@ -191,6 +196,20 @@ def test_resume_keeps_prefix_costs_and_starts_a_fresh_case_after_another_interru
     assert failure["case_call"]["wall_seconds"] > 0
     assert ledger["original_section_call"]["new_case_ids"] == ids[:24]
     assert ledger["original_aborted_case_call"]["case_id"] == ids[24]
+    for i, signal in enumerate(study.SIGNALS):
+        costs = ledger["section_budgets"][signal]
+        original_wall = 0.0 if i else ledger["original_section_call"]["wall_seconds"]
+        attempt_wall = sum(
+            item["controller_timing"]["wall_seconds"]
+            for item in ledger["attempts"]
+            if boundary.prepared.cases[item["case_id"]]["signal_id"] == signal
+        )
+        assert costs["original_section_wall_seconds"] == original_wall
+        assert costs["measured_attempt_wall_seconds"] == pytest.approx(attempt_wall)
+        assert costs["unmeasured_attempt_reserved_seconds"] == 0
+        assert costs["remaining_attempt_budget_seconds"] == pytest.approx(
+            study.SECTION_SECONDS - study.VERIFY_SECONDS - original_wall - attempt_wall
+        )
 
     completed_bytes = study._tree_hashes(destination)
     controller.execute("verify", original, destination)
@@ -220,6 +239,101 @@ def test_resume_keeps_prefix_costs_and_starts_a_fresh_case_after_another_interru
         controller.execute("verify", original, destination)
     assert study._tree_hashes(destination) == completed_bytes
     assert len(boundary.events) == 56 * 16 + 4
+
+
+def test_registration_and_checkpoint_are_synced_in_publication_order(
+    tmp_path, controller, monkeypatch
+):
+    destination = tmp_path / "new" / "continuation"
+    events = []
+    sync_directory = controller._fsync
+    sync_file = os.fsync
+
+    def observe_directory(path):
+        sync_directory(path)
+        events.append(("dir", path, sorted(p.name for p in path.iterdir())))
+
+    def observe_file(fd):
+        target = Path(os.readlink(f"/proc/self/fd/{fd}"))
+        sync_file(fd)
+        if target.is_file():
+            assert target.parent == destination and target.name.startswith(".writing-")
+            events.append(("file", target.read_bytes()))
+
+    monkeypatch.setattr(controller, "_fsync", observe_directory)
+    monkeypatch.setattr(os, "fsync", observe_file)
+    controller._mkdir_durable(destination)
+    controller._atomic(destination, "registration.json", {"evidence": "source"})
+    controller._mkdir_durable(destination / "attempts")
+    controller._atomic(destination, "section-200.json", {"evidence": "first section"})
+    assert events == [
+        ("dir", tmp_path, ["new"]),
+        ("dir", tmp_path / "new", ["continuation"]),
+        ("file", sources.json_bytes({"evidence": "source"})),
+        ("dir", destination, ["registration.json"]),
+        ("dir", destination, ["attempts", "registration.json"]),
+        ("file", sources.json_bytes({"evidence": "first section"})),
+        ("dir", destination, ["attempts", "registration.json", "section-200.json"]),
+    ]
+
+
+def test_interrupted_250_attempt_cannot_borrow_the_first_signals_unused_time(
+    boundary, controller, monkeypatch, tmp_path, tmp_path_factory
+):
+    budget = importlib.import_module("main_study_resume_budget")
+    # The fixed closeout reserve leaves 1000 s spare beyond one whole case.
+    monkeypatch.setattr(study, "CASE_SECONDS", 10000)
+    monkeypatch.setattr(study, "VERIFY_SECONDS", 1000)
+    monkeypatch.setattr(study, "SECTION_SECONDS", 12000)
+    original = tmp_path
+    destination = tmp_path_factory.mktemp("small-section-budget") / "continuation"
+    ids = prepare_interrupted_source(original, boundary, monkeypatch)
+    boundary.events.clear()
+    dispatch = study.search.run_confirmed_package
+    record = budget.Measurement.record
+    first_durations = []
+    second_durations = []
+    interrupted = False
+
+    def interrupt(*args, output, **kwargs):
+        nonlocal interrupted
+        if output.parent.parent.name == ids[40] and output.name == "known_covariance":
+            interrupted = True
+            raise InterruptedError("Main study interrupted by signal 15")
+        return dispatch(*args, output=output, **kwargs)
+
+    def measured(meter, complete=True, *, cpu_complete=None):
+        actual = record(meter, complete, cpu_complete=cpu_complete)
+        if actual["scope"] == "case_attempt":
+            if interrupted:
+                actual["wall_seconds"] += 1800
+                second_durations.append(actual["wall_seconds"])
+            else:
+                first_durations.append(actual["wall_seconds"])
+        return actual
+
+    monkeypatch.setattr(study.search, "run_confirmed_package", interrupt)
+    monkeypatch.setattr(budget.Measurement, "record", measured)
+    with pytest.raises(InterruptedError, match="signal 15"):
+        controller.execute("run", original, destination)
+    assert len(second_durations) == 1 and second_durations[0] >= 1800
+    original_call = native_boundary.read(original / (study.SIGNALS[0] + "-call.json"))
+    assert len(first_durations) == 16
+    assert original_call["wall_seconds"] + sum(first_durations) < 1000
+    calls = boundary.events.copy()
+    assert len(calls) == 16 * 16 + 4
+    assert [cid for cid, _, _ in calls[-4:]] == [ids[40]] * 4
+    attempts = study._tree_hashes(destination / "attempts")
+
+    with pytest.raises(TimeoutError, match=f"section budget.*{study.SIGNALS[1]}"):
+        controller.execute("run", original, destination)
+    assert boundary.events == calls
+    assert study._tree_hashes(destination / "attempts") == attempts
+    before_verification = study._tree_hashes(destination)
+    with pytest.raises(ValueError, match="incomplete"):
+        controller.execute("verify", original, destination)
+    assert study._tree_hashes(destination) == before_verification
+    assert boundary.events == calls
 
 
 def test_source_and_output_locks_exclude_other_invocations_but_allow_status(

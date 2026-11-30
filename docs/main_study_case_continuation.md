@@ -47,12 +47,38 @@ manueller Aufruf erforderlich.
 
 ## Kosten und Nachprüfung
 
+Jeder Signalabschnitt hat weiterhin eine eigene Obergrenze von
+1.334.400 s. Bei 200 Hz wird die gesamte gemessene Dauer des ursprünglichen
+abgebrochenen Abschnitts angerechnet. Bei 250 Hz beginnt die Belastung bei
+null. Für den Abschluss bleiben je Abschnitt 14.400 s reserviert. Ein
+neuer Versuch darf nur beginnen, wenn darüber hinaus das volle Fallbudget
+von 33.000 s verfügbar ist. Seine vorab gebundene Reservierung für Fall
+und Steuerung beträgt höchstens 47.400 s und passt in die verbleibende Zeit
+dieses Abschnitts. Die beiden Abschnitte können keine Zeit übertragen.
+
+Ein abgeschlossener Zeitbeleg belastet das Budget mit der gemessenen
+monotonen Versuchsdauer einschließlich Steuerung bis zur Messgrenze.
+Fehlt dieser Beleg bei einem prüfbaren Versuch, etwa nach einem
+Systemneustart, wird die gesamte reservierte Zeit belastet. Die tatsächlich
+verbrauchte Zeit ist dann nur so weit bekannt,
+wie sie in erhaltenen Teilmessungen belegt ist. Die anfängliche lesende
+Nachrechnung und ein eigener `verify`-Aufruf haben jeweils eine Grenze von
+14.400 s.
+
 Die Kosten beendeter Fälle, gemessene Kosten verworfener Versuche und der
 abgebrochene ursprüngliche Abschnittsaufruf sind anhand ihres jeweiligen
 Messumfangs auszuweisen. Die Abschnittsmessung enthält die darin
 ausgeführten Fälle. Ein Bericht darf deren Zeiten nur einmal in dieselbe
 Summe einrechnen. Bei unvollständiger CPU-Erfassung oder fehlender
 Abschlussmessung bleiben diese Grenzen sichtbar.
+
+Die Steuerung gibt Messungen für ihre Aufrufe und Arbeitsschritte als
+JSON-Zeilen im Terminal aus. `scope` bezeichnet den Messbereich,
+`wall_seconds` die monotone Dauer, `cpu_user_seconds` und
+`cpu_system_seconds` die erfassten CPU-Anteile. Die Aufrufdauer umfasst
+die darin ausgeführten Replays, Fallversuche und die Abschlussprüfung
+beziehungsweise Publikation. Diese verschachtelten Zeiten sind bei
+derselben Gesamtsumme nur einmal zu berücksichtigen.
 
 Die lesende Abschlussprüfung verbindet die ursprünglichen Fallverzeichnisse
 mit den neuen Versuchen, Abschnittsbelegen und veröffentlichten Ausgaben.
