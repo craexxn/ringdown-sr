@@ -16,6 +16,7 @@ from main_study_resume_cases import (
     _names,
     _partial_evidence,
     sync_tree,
+    sync_unsealed,
 )
 
 from ringdown_sr import assessment_publication as publication
@@ -91,13 +92,8 @@ def _boot(value):
 
 def _released(path):
     completion = path / "completion"
-    state = path / "run_state.json"
     return (
-        state.is_file()
-        and sources.read_json(state.read_bytes()).get("status") == "completed"
-    ) or (
-        completion.is_dir()
-        and not (completion / publication.LOCK).exists()
+        not (completion / publication.LOCK).exists()
         and (completion / publication.REPORT).is_file()
     )
 
@@ -174,6 +170,19 @@ def _inspect(attempt, expected, evaluate, clock):
             )
         outcome = "completed"
     else:
+        # The pinned search records its completed worker state while the
+        # publication lock still protects an unpublished package. If a
+        # purportedly closed package has neither lock nor report, the worker
+        # state alone cannot distinguish interrupted work from lost evidence.
+        state = path / "run_state.json"
+        if (
+            state.is_file()
+            and study._json(state, guard).get("status") == "completed"
+            and not (path / "completion" / publication.LOCK).exists()
+        ):
+            raise ValueError(
+                "Completed worker state lacks native publication evidence."
+            )
         partial = _partial_evidence(attempt, guard)
         if outcome == "interrupted" and reason in SIGNALS:
             pass
@@ -255,6 +264,11 @@ def process_slot(slot_root, binding, condition, evaluate, *, write, clock):
                 raise ValueError("Historical attempt lost its terminal receipt.")
             _seal(attempt, entry["outcome"], entry["reason"], assessment)
             assessment, entry = _inspect(attempt, expected(), evaluate, clock)
+        elif write:
+            # A prior process may have stopped between linking end.json and
+            # fsyncing the containing directory. Persist that receipt before
+            # any successor intent or final publication can depend upon it.
+            sync_unsealed(attempt)
         ledger.append(entry)
         if assessment is not None:
             if index != len(directories) - 1:

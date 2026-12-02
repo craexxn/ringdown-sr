@@ -298,7 +298,17 @@ def test_plan_then_interrupted_run_and_complete_readonly_replay(mini, capsys):
     assert len(report["new_attempts"]) == 16
     assert sum(len(v) for v in report["new_attempts"].values()) == 17
     assert (mini.output / "final/matrix-supplement.zip").is_file()
+    status_path = mini.output / "status.json"
+    stale = {
+        "phase": "Galerie und Archiv werden geprüft",
+        "slots_checked": 20,
+        "planned": 20,
+    }
+    status_path.write_bytes(sources.json_bytes(stale))
+    assert mini.execute("verify") == report
+    assert sources.read_json(status_path.read_bytes()) == stale
     assert mini.execute("run") == report
+    assert sources.read_json(status_path.read_bytes())["phase"] == "abgeschlossen"
     complete = _inventory(mini.output)
     assert mini.execute("verify") == report
     mini.execute("status")

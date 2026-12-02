@@ -3,6 +3,7 @@
 import os
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +21,7 @@ from ringdown_sr import iteration_time as costs
 from ringdown_sr import main_study as study
 
 FORMAT = "ringdown-sr-matrix-supplement-technical-1"
+ATTEMPT_PREFIX = ".technical-attempt-"
 
 
 def _digest(document):
@@ -164,6 +166,19 @@ def _receipt(root, slots, software, gates, plan, guard):
     }
 
 
+@contextmanager
+def _attempt(parent):
+    root = Path(tempfile.mkdtemp(prefix=ATTEMPT_PREFIX, dir=parent))
+    try:
+        # A crash during a native search must leave a durable reservation.
+        _fsync(parent)
+        yield root
+    except BaseException as error:
+        if root.exists():
+            error.add_note(f"Technical attempt retained for diagnosis: {root}")
+        raise
+
+
 def preflight(source, output, plan, gates, *, verify_only=False):
     """Verify an existing gate read-only, or atomically publish four successful new probes."""
     source, output = Path(source).absolute(), Path(output).absolute()
@@ -179,6 +194,14 @@ def preflight(source, output, plan, gates, *, verify_only=False):
     )
     guard = publication.Consumption(publication.Deadline(limit))
     with _locked(source / "technical", exclusive=not verify_only):
+        attempts = sorted(
+            str(p) for p in output.parent.iterdir() if p.name.startswith(ATTEMPT_PREFIX)
+        )
+        if attempts:
+            raise ValueError(
+                "Unresolved technical attempt evidence; inspect the retained paths "
+                "before retrying: " + ", ".join(attempts)
+            )
         existing = output.exists()
         if verify_only and not existing:
             raise ValueError("Missing supplementary technical preflight.")
@@ -200,9 +223,7 @@ def preflight(source, output, plan, gates, *, verify_only=False):
                 _fsync(output.parent)
             return receipt
         publication.validate_output(output)
-        # A failed or interrupted native probe retains its files in the staged attempt.
-        root = Path(tempfile.mkdtemp(prefix=".technical-attempt-", dir=output.parent))
-        with guard.clock.active():
+        with _attempt(output.parent) as root, guard.clock.active():
             _run(root, slots, software, guard)
             receipt = _receipt(root, slots, software, gates, plan, guard)
             study._write_exclusive(root / "receipt.json", receipt)

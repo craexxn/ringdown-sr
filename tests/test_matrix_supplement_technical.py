@@ -194,6 +194,52 @@ def test_mismatched_native_record_prevents_publication(probe, change):
     assert list(probe.output.parent.glob(".technical-attempt-*/workers"))
 
 
+def test_interrupted_attempt_blocks_verification_and_new_searches(probe, monkeypatch):
+    p = probe
+    run_member = p.module.profile.run_member
+    fsync = p.module._fsync
+    synced = []
+
+    def remember_sync(path):
+        fsync(path)
+        synced.append(path)
+
+    def interrupted(member, *, deadline):
+        assert p.output.parent in synced
+        run_member(member, deadline=deadline)
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as m:
+        m.setattr(p.module, "_fsync", remember_sync)
+        m.setattr(p.module.profile, "run_member", interrupted)
+        with pytest.raises(KeyboardInterrupt) as first:
+            p.module.preflight(*p.args)
+    (attempt,) = p.output.parent.glob(".technical-attempt-*")
+    assert str(attempt) in first.value.__notes__[0]
+    evidence = study._tree_hashes(attempt)
+    for verify_only in (True, False):
+        with pytest.raises(ValueError, match="Unresolved technical attempt") as retry:
+            p.module.preflight(*p.args, verify_only=verify_only)
+        assert str(attempt) in str(retry.value)
+    assert len(p.calls) == 1
+    assert list(p.output.parent.glob(".technical-attempt-*")) == [attempt]
+    assert not p.output.exists() and study._tree_hashes(attempt) == evidence
+
+
+def test_completed_gate_cannot_hide_other_retained_attempts(probe):
+    probe.module.preflight(*probe.args)
+    paths = [
+        probe.output.parent / ".technical-attempt-earlier",
+        probe.output.parent / ".technical-attempt-dangling",
+    ]
+    paths[0].mkdir()
+    paths[1].symlink_to("missing")
+    with pytest.raises(ValueError, match="Unresolved technical attempt") as error:
+        probe.module.preflight(*probe.args, verify_only=True)
+    assert all(str(path) in str(error.value) for path in paths)
+    assert len(probe.calls) == 4
+
+
 def test_missing_gate_and_changed_original_rejected_without_writing(probe):
     with pytest.raises(ValueError, match="Missing supplementary technical"):
         probe.module.preflight(*probe.args, verify_only=True)

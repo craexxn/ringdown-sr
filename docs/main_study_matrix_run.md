@@ -82,9 +82,13 @@ im Block `for schritt in verify; do`.
 
 Bei einer Unterbrechung den zuletzt protokollierten Fehler lesen.
 Derselbe `run`-Aufruf prüft belegte Versuche wieder. Er übernimmt
-abgeschlossene, erneut nachweisbare Pakete und dokumentiert zulässige
-Wiederholungen in eigenen Versuchsverzeichnissen. Zu ungeklärten Fehlern
-oder abweichenden Quellen die vorhandenen Belege für die Diagnose aufbewahren.
+abgeschlossene, erneut nachweisbare Pakete. Nach belegtem SIGINT, SIGTERM
+oder Rechnerneustart kann er das unterbrochene wissenschaftliche Paket
+in einem neuen Versuchsverzeichnis wiederholen. Die bekannten Teilkosten
+des früheren Versuchs bleiben im Bericht. Bei einem ungeklärten Workerfehler,
+einem abgebrochenen technischen Vorlauf oder abweichenden Quellen stoppt
+der Controller. Den letzten Fehler und die genannten Pfade für die Diagnose
+aufbewahren.
 
 ### Vorbereitung bei Bedarf einzeln ausführen
 

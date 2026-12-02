@@ -107,7 +107,12 @@ def test_complete_interactions_are_paired_by_block_with_independent_bounds(
     out = report.summarize(prepared, records)
     assert (out["blocks"], out["packages"]) == (80, 800)
     assert out["cost_by_origin"]["main_002"]["planned_search_calls"] == 640
-    assert out["cost_by_origin"]["fresh"]["actual_search_calls"] == 2560
+    assert out["cost_by_origin"]["fresh"]["included_search_calls"] == 2560
+    accounting = out["search_call_accounting"]
+    assert accounting["included_scope"] == "once_per_final_verified_package_by_origin"
+    assert accounting["all_attempts_search_calls"] is None
+    assert accounting["supplement_attempt_ledger_field"] == "new_attempts"
+    assert accounting["attempt_partial_costs_field"] == "partial_costs"
     assert len(out["primary_contrasts"]) == 2
     for sid in assessment.SIGNALS:
         ar = out["signals"][sid]["models"]["ar1"]
@@ -164,7 +169,23 @@ def test_missing_endpoint_retains_pattern_identity_costs_and_all_denominators(
     assert group["conditions"][report.HIGHER_NOISE][report.SHORT][
         "package_status_counts"
     ] == {"success": 29, "failed": 1}
-    assert out["cost_by_origin"]["fresh"]["actual_search_calls"] == 2560
+    assert out["cost_by_origin"]["fresh"]["included_search_calls"] == 2560
+
+
+def test_skipped_package_reduces_included_searches_without_inferring_total_attempts(
+    report, complete
+):
+    prepared, records = complete
+    first = spec()
+    key = (first["id"], report.HIGHER_NOISE, report.SHORT)
+    records[key] = slot(report, first, key[1], key[2], "not_run")
+    result = report.summarize(prepared, records)
+    fresh = result["cost_by_origin"]["fresh"]
+    assert (fresh["included_search_calls"], fresh["planned_search_calls"]) == (
+        2556,
+        2560,
+    )
+    assert result["search_call_accounting"]["all_attempts_search_calls"] is None
 
 
 @pytest.mark.parametrize("change", ["missing", "third_level", "origin", "swapped"])
@@ -238,6 +259,9 @@ def test_matrix_index_lists_all_cases_and_binds_overview_images(
     result = report.export_index(tmp_path, prepared, records)
     page = (tmp_path / "index.html").read_text()
     assert page.count(".formula.txt") == 800
+    assert "640 Suchaufrufe aus Lauf 002 und 2560 aus der Ergänzungsserie" in page
+    assert 'href="../results.json"' in page and "new_attempts" in page
+    assert "Gesamtzahl kann unbekannt bleiben" in page
     assert (
         "signal_250_6ms" in page
         and "E / 512 s" in page
@@ -248,3 +272,59 @@ def test_matrix_index_lists_all_cases_and_binds_overview_images(
     first.write_bytes(b"edited")
     with pytest.raises(ValueError, match="differ"):
         report.export_index(tmp_path, prepared, records, verify_only=True)
+
+
+@pytest.mark.parametrize("magnitude", [1e308, math.nextafter(0, 1)])
+def test_extreme_linear_scales_render_all_finite_values_in_both_figures(
+    report, magnitude
+):
+    values = [-magnitude, magnitude]
+    rows = [
+        {
+            "grid": "training",
+            "time_s": index / 4096,
+            "truth": value,
+            "observed": value,
+            "prediction": value,
+            "residual_over_amplitude": value,
+        }
+        for index, value in enumerate(values)
+    ]
+    blocks = [
+        {"block": index + 1, "value": value} for index, value in enumerate(values)
+    ]
+    exponent = math.frexp(magnitude)[1] - 1
+    divisor = math.ldexp(1.0, exponent)
+    for fig in (report._figure(rows, "Test"), report._overview(blocks, "Test")):
+        for axis in fig.axes:
+            assert axis.get_yscale() == "linear"
+            assert axis.get_ylabel().endswith(f" / 2^{exponent}")
+            lower, upper = axis.get_ylim()
+            assert lower <= -magnitude / divisor <= magnitude / divisor <= upper
+        images = report.graphics._images(fig)
+        assert images["png"].startswith(b"\x89PNG") and b"<svg" in images["svg"]
+    assert (
+        [row["prediction"] for row in rows]
+        == [row["value"] for row in blocks]
+        == values
+    )
+
+
+def test_near_and_extreme_scales_are_selected_per_axis(report):
+    rows = [
+        {
+            "grid": "training",
+            "time_s": 0.0,
+            "observed": 1.0,
+            "prediction": 0.25,
+            "truth": 1.0,
+            "residual_over_amplitude": 1e308,
+        }
+    ]
+    figure = report._figure(rows, "Test")
+    try:
+        top, bottom = figure.axes
+        assert top.get_ylabel() == "Signalwert (dimensionslos)"
+        assert bottom.get_ylabel().endswith(" / 2^1023")
+    finally:
+        figure.clear()

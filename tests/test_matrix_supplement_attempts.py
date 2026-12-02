@@ -45,6 +45,9 @@ def slot(tmp_path, monkeypatch):
                 raise item.error
             (path / "completion").mkdir()
             (path / "completion" / "raw_checksums.json").write_text("worker data")
+            study._write_exclusive(
+                path / "completion" / pub.REPORT, {"status": "completed"}
+            )
             study._write_exclusive(path / "run_state.json", {"status": "completed"})
         else:
             item.checks += 1
@@ -161,6 +164,117 @@ def test_abort_after_release_recovers_only_a_verified_outcome(slot):
     record, entries = slot.process(True)
     assert slot.calls == 1 and entries[0]["controller_timing"] is None
     assert slot.process(False) == (record, entries)
+
+
+@pytest.mark.parametrize("old_boot", [False, True])
+@pytest.mark.parametrize("pending_report", [False, True])
+def test_locked_worker_completion_can_restart_after_operational_interrupt(
+    slot, monkeypatch, old_boot, pending_report
+):
+    evaluate = slot.evaluate
+
+    def interrupt_during_publication(path, *, run):
+        assert run
+        slot.calls += 1
+        completion = path / "completion"
+        completion.mkdir(parents=True)
+        (completion / pub.LOCK).write_text("Publication has not completed.\n")
+        study._write_exclusive(
+            path / "run_state.json",
+            {"status": "completed", "members": ["completed"] * 4},
+        )
+        # Any completed worker costs on the new duration arm remain visible.
+        worker = path / "member-04"
+        worker.mkdir()
+        study._write_exclusive(
+            worker / "metadata.json", {"phase": "success", "fit_wall_seconds": 4.5}
+        )
+        if pending_report:
+            # publish() renames PENDING to REPORT *before* dropping the lock.
+            study._write_exclusive(completion / pub.REPORT, {"status": "completed"})
+        raise InterruptedError("Confirmed package interrupted by signal 2")
+
+    slot.evaluate = interrupt_during_publication
+    with pytest.raises(InterruptedError):
+        slot.process(True)
+    if old_boot:
+        (slot.first / "end.json").unlink()
+        monkeypatch.setattr(
+            slot.module, "_boot_id", lambda: "6245c67f-2cbc-4cda-9a05-578bf189e23a"
+        )
+    slot.evaluate = evaluate
+    _, entries = slot.process(True)
+    assert [r["outcome"] for r in entries] == [
+        "unclean_shutdown" if old_boot else "interrupted",
+        "completed",
+    ]
+    assert (
+        entries[0]["partial_costs"][0]["worker"] == "symbolic/estimated_512s/member-04"
+    )
+    assert entries[0]["partial_costs"][0]["fit_wall_seconds"] == 4.5
+    assert slot.calls == 2
+
+
+def test_damaged_unlocked_completion_cannot_be_retried_as_hard_shutdown(
+    slot, monkeypatch
+):
+    slot.process(True)
+    report = slot.leaf / "completion" / pub.REPORT
+    report.unlink()
+    with pytest.raises(ValueError, match="Sealed attempt inventory"):
+        slot.process(True)
+    (slot.first / "end.json").unlink()
+    monkeypatch.setattr(
+        slot.module, "_boot_id", lambda: "6245c67f-2cbc-4cda-9a05-578bf189e23a"
+    )
+    with pytest.raises(ValueError, match="lacks native publication"):
+        slot.process(True)
+    assert slot.calls == 1
+
+
+@pytest.mark.parametrize("was_interrupted", [False, True])
+def test_interrupted_seal_is_durable_on_next_write_before_reuse(
+    slot, monkeypatch, was_interrupted
+):
+    if was_interrupted:
+        slot.error = InterruptedError("Confirmed package interrupted by signal 15")
+    fsync = slot.module._fsync
+
+    def fail_after_link(path):
+        if path == slot.first and (path / "end.json").exists():
+            raise KeyboardInterrupt
+        fsync(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(slot.module, "_fsync", fail_after_link)
+        with pytest.raises(InterruptedError if was_interrupted else KeyboardInterrupt):
+            slot.process(True)
+    assert (slot.first / "end.json").is_file()
+    events = []
+    import main_study_resume_cases
+
+    def observed_fsync(path):
+        fsync(path)
+        events.append(path)
+
+    monkeypatch.setattr(main_study_resume_cases, "_fsync", observed_fsync)
+    if was_interrupted:
+        with pytest.raises(ValueError, match="incomplete"):
+            slot.process(False)
+    else:
+        slot.process(False)
+    assert events == []
+    slot.error = None
+    install = slot.module._install
+
+    def check_before_new_attempt(*args):
+        assert slot.first in events and slot.first.parent in events
+        return install(*args)
+
+    monkeypatch.setattr(slot.module, "_install", check_before_new_attempt)
+    _, ledger = slot.process(True)
+    assert slot.first in events and slot.first.parent in events
+    assert len(ledger) == (2 if was_interrupted else 1)
 
 
 def test_changed_files_redirects_and_unknown_slots_fail_closed(slot, tmp_path):

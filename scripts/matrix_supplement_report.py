@@ -189,7 +189,7 @@ def summarize(prepared, records):
         costs[origin] = {
             "planned_packages": len(group),
             "planned_search_calls": 4 * len(group),
-            "actual_search_calls": sum(r["search_calls"] for r in group),
+            "included_search_calls": sum(r["search_calls"] for r in group),
             "original_package_costs": assessment.followup._cost_summary(group),
         }
     return {
@@ -202,6 +202,13 @@ def summarize(prepared, records):
             for sid in assessment.SIGNALS
         ],
         "cost_by_origin": costs,
+        "search_call_accounting": {
+            "included_scope": "once_per_final_verified_package_by_origin",
+            "all_attempts_search_calls": None,
+            "all_attempts_status": "not_derivable_from_final_package_counts_alone",
+            "supplement_attempt_ledger_field": "new_attempts",
+            "attempt_partial_costs_field": "partial_costs",
+        },
         "cost_scope": "Original package measurements, nested within the source run's other measurements.",
         "pooled": False,
     }
@@ -265,16 +272,34 @@ def _equation(record):
     return record["original_candidate"]["display_equation"]
 
 
+def _plot_scale(values):
+    """Keep linear rendering arithmetic finite without changing the saved values."""
+    maximum = max((abs(v) for v in values if v is not None), default=0.0)
+    if maximum == 0 or 1e-100 <= maximum <= 1e100:
+        return 1.0, ""
+    exponent = math.frexp(maximum)[1] - 1
+    return math.ldexp(1.0, exponent), f" / 2^{exponent}"
+
+
 def _figure(rows, title):
     fig = graphics._figure((11, 7))
     signal, residual = fig.subplots(2, 1, sharex=True)
+    signal_scale, signal_suffix = _plot_scale(
+        r[key] for r in rows for key in ("prediction", "observed", "truth")
+    )
+    residual_scale, residual_suffix = _plot_scale(
+        r["residual_over_amplitude"] for r in rows
+    )
     for role, (_, _, label, color, marker) in plots.ROLES.items():
         points = [row for row in rows if row["grid"] == role]
         times = [r["time_s"] for r in points]
-        for ax, key in ((signal, "prediction"), (residual, "residual_over_amplitude")):
+        for ax, key, scale in (
+            (signal, "prediction", signal_scale),
+            (residual, "residual_over_amplitude", residual_scale),
+        ):
             ax.scatter(
                 times,
-                [r[key] if r[key] is not None else np.nan for r in points],
+                [r[key] / scale if r[key] is not None else np.nan for r in points],
                 s=9,
                 marker=marker,
                 c=color,
@@ -291,7 +316,7 @@ def _figure(rows, title):
                     c="red",
                     label=f"{role} fehlend ({len(missing)})",
                 )
-    truth = sorted((r["time_s"], r["truth"]) for r in rows)
+    truth = sorted((r["time_s"], r["truth"] / signal_scale) for r in rows)
     signal.plot(
         *zip(*truth, strict=True),
         color="darkgreen",
@@ -301,7 +326,7 @@ def _figure(rows, title):
     sample = [r for r in rows if r["observed"] is not None]
     signal.scatter(
         [r["time_s"] for r in sample],
-        [r["observed"] for r in sample],
+        [r["observed"] / signal_scale for r in sample],
         marker="x",
         s=14,
         c="grey",
@@ -311,8 +336,8 @@ def _figure(rows, title):
         ax.legend(loc="best", fontsize=7)
         ax.grid(alpha=0.25)
     residual.axhline(0, color="grey", linewidth=0.7)
-    signal.set_ylabel("Signalwert (dimensionslos)")
-    residual.set_ylabel("Fehler relativ zu |A|")
+    signal.set_ylabel("Signalwert (dimensionslos)" + signal_suffix)
+    residual.set_ylabel("Fehler relativ zu |A|" + residual_suffix)
     residual.set_xlabel("Zeit (s)")
     fig.suptitle(title)
     fig.tight_layout()
@@ -386,6 +411,7 @@ def export_case_plots(
 def _overview(points, title):
     figure = graphics._figure((10, 4))
     ax = figure.subplots()
+    scale, suffix = _plot_scale(row["value"] for row in points)
     for row in points:
         if row["value"] is None:
             ax.scatter(
@@ -396,10 +422,10 @@ def _overview(points, title):
                 transform=ax.get_xaxis_transform(),
             )
         else:
-            ax.scatter(row["block"], row["value"], color="#2166ac", s=20)
+            ax.scatter(row["block"], row["value"] / scale, color="#2166ac", s=20)
     ax.axhline(0, color="grey", linewidth=0.8)
     ax.set_xlabel("Gepaarter Block (rotes Kreuz bei fehlender Differenz)")
-    ax.set_ylabel("Differenz der Dauereffekte im relativen L2-Fehler")
+    ax.set_ylabel("Differenz der Dauereffekte im relativen L2-Fehler" + suffix)
     ax.set_title(title)
     figure.tight_layout()
     return figure
@@ -412,6 +438,14 @@ def export_index(output, prepared, records, *, verify_only=False):
     page = [
         '<!doctype html><html lang="de"><meta charset="utf-8"><title>Ergänzungsserie</title>',
         "<h1>Hintergrunddauer und Rauschpegel</h1>",
+        (
+            f"<p>Die einbezogenen Pakete enthalten "
+            f"{report['cost_by_origin']['main_002']['included_search_calls']} Suchaufrufe aus Lauf 002 "
+            f"und {report['cost_by_origin']['fresh']['included_search_calls']} aus der Ergänzungsserie. "
+            "Abgebrochene Versuche können weitere Aufrufe enthalten. Deren Gesamtzahl kann unbekannt bleiben. "
+            'Der <a href="../results.json">Ergebnisbericht</a> führt die gemessenen Teilkosten der '
+            "Ergänzungsversuche unter <code>new_attempts</code>.</p>"
+        ),
         (
             "<p>Der Dauereffekt ist die Differenz im relativen L2-Fehler zwischen 4096 und 64 s. "
             "Die folgenden Abbildungen zeigen den Dauereffekt bei höherem Rauschen abzüglich "

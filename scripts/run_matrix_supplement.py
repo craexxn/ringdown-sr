@@ -380,7 +380,9 @@ def _session(action, source, output, continuation, original_controller, operatio
     with measured("matrix_publication_replay"):
         result = publish(output, report, gallery, verify_only=not write, guard=guard)
     guard.check()
-    if write:
+    if action == "run":
+        # Also seal the status after recovering a fully published archive.
+        # Atomic replacement flushes the parent containing both entries.
         _atomic(
             output,
             "status.json",
