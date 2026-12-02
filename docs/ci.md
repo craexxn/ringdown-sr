@@ -101,8 +101,9 @@ der wissenschaftlichen Matrix getrennt. Die 1280 Hauptsuchen laufen nicht
 in CI. Neue Python-Referenzen prüfen insbesondere N103-Präfixe,
 L2-Normierung, Intervalle, Auswahl-/Ausfallregeln und Quellenbindungen.
 Der [Hauptplan](main_study_plan.md), die
-[Breitenregel](main_study_reference_width_v2.md) und die
+[Breitenregel](main_study_reference_width_v2.md), die
 [Entscheidung zur fallweisen Fortsetzung](main_study_case_continuation.md)
+und die [Ergänzung für drei Dauern und zwei Leistungspegel](main_study_matrix_supplement.md)
 sind laufzeitrelevante Ausnahmen vom reinen Dokumentationspfad. Der historische Planungsentwurf
 `docs/main_study_protocol.md` bleibt Prosa. Die native Jobfrist beträgt
 180 Minuten. Die oben genannte Ready-CI bestätigt den Stand von PR107.
@@ -262,7 +263,8 @@ und `docs/time_coordinate_plan.md`, `docs/restart_budget_plan.md`,
 `docs/restart_budget_confirmation_plan.md`, `docs/noise_pilot_plan.md`
 und `docs/noise_background_plan.md`, `docs/noise_followup_plan.md`,
 `docs/white_loss_scaling_plan.md`, `docs/offgrid_selection_plan.md`,
-`docs/main_study_plan.md` und `docs/main_study_reference_width_v2.md`
+`docs/main_study_plan.md`, `docs/main_study_reference_width_v2.md`
+und `docs/main_study_matrix_supplement.md`
 sind als eingefrorene Kontrollpläne
 mit festgelegter Prüfsumme an den jeweiligen Code gebunden.
 Die Fortsetzungssteuerung bindet die Prüfsumme von

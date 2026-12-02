@@ -1,6 +1,14 @@
 # Leitfaden: wiederholbare Ringdown-Rekonstruktion und Übergang zu Rauschversuchen
 
-Phase 7, Stand 30.11.2026. Für den abgebrochenen zweiten Hauptlauf liegen
+Phase 7, Stand 02.12.2026. Die [Matrixergänzung](main_study_matrix_supplement.md)
+kombiniert drei Hintergrunddauern mit zwei gemeinsamen Leistungspegeln.
+Ihr [Laufweg](main_study_matrix_run.md) verbindet nach der Verifikation von
+Lauf 002 genau 160 übernommene Paketausgaben mit bis zu 640 neuen
+Viererpaketen. Der Vergleich der beiden Pegel und die ursprünglichen
+Primärkontraste erhalten getrennte Auswertungen.
+Für die wissenschaftliche Ergänzung liegt noch kein Laufnachweis vor.
+
+Stand 30.11.2026. Für den abgebrochenen zweiten Hauptlauf liegen
 24 geprüfte Fallberichte vor. Die [Fortsetzung auf Fallebene](main_study.md#fortsetzung-von-lauf-002)
 verbindet die übernommene Fallfolge mit den neuen Fallversuchen. Der
 [Ergebnisindex](results_index.md#hauptserie-manjaro-002) dokumentiert den
