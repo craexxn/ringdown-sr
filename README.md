@@ -13,6 +13,9 @@ Unter AR(1) schätzten 4096 s Hintergrund die Kovarianz in allen 60 Blöcken
 genauer als 64 s. Für den Rekonstruktionsfehler ergab sich kein verlässlicher
 Vorteil. Bei 200 Hz fehlen zwei Vergleichspaare, bei 250 Hz bestimmt
 eine extreme Abweichung zwischen den Messpunkten den Mittelwert.
+Eine nachträgliche Intervallprüfung schließt alle 284 ursprünglich ungeklärten
+Formeln als exakte einzelne Ringdowns aus. 17 dieser Formeln enthalten einen
+ausdrücklich erkennbaren gedämpften Kosinus mit zusätzlichen Termen.
 [Auswertung der Hauptserie](docs/main_study_results_manjaro_002.md) ·
 [Prüfstand und Originalbelege](docs/results_index.md#hauptserie-manjaro-002)
 

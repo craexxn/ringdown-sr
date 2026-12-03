@@ -55,6 +55,51 @@ Die folgenden Mediane beschreiben die verfügbaren Fehler eines Arms. Die Vergle
 
 Von 320 geplanten Paketen haben 268 eine Formel mit bewiesener vollständiger Definition auf dem geschlossenen Analyseintervall. Für 45 der 316 ausgewählten Formeln blieb der Domainstatus ungeklärt, zwei hatten eine nicht hebbare Singularität, eine eine hebbare Lücke. Die formale Prüfung der Ringdownfamilie widerlegte die Zugehörigkeit für 32 Originalformeln, 284 blieben unentschieden. Für die vier Pakete ohne Formel entfiel die Strukturprüfung. Somit liegt kein positiver Familiennachweis vor. Eine physikalische Identifikation von Frequenz und Dämpfungszeit wurde für diesen Lauf nicht vorgenommen.
 
+## Nachträgliche Zuordnung der 284 ursprünglich ungeklärten Formeln
+
+Die ursprünglich als `unresolved` gespeicherten **284 vollständigen Originalformeln lassen sich sämtlich als Nichtmitglieder der exakten Einmoden-Ringdownfamilie nachweisen**. Zusammen mit den 32 bereits im Hauptlauf bewiesenen Ausschlüssen ergibt das 316 Nichtmitglieder unter 316 ausgewählten Formeln. Vier weitere Pakete hatten keine Formel und bleiben unbewertet. Diese nachträgliche Einzelprüfung verwendet die gespeicherten Originalbäume. Die Auswahl der Formeln und die primären Kurvenfehler stammen weiterhin aus dem ursprünglichen Versuchsplan. [Ursprüngliche Definition der Familie](supplemental_structure.md#ziel-und-unveränderte-datenrollen) · [Bewertungsplan für Lauf 002](main_study_plan.md#bewertung-primärkontraste-und-unsicherheit)
+
+### Warum die erste Prüfung offenblieb
+
+| Erster Prüfgrund laut Originalbericht | 200 Hz | 250 Hz | Gesamt |
+| --- | ---: | ---: | ---: |
+| Ein Argument ließ sich nicht in die benötigte affine Form `c + d·t` bringen | 84 | 74 | 158 |
+| Der Prüfer hatte für einen Faktor nach der algebraischen Umformung keine Regel | 23 | 23 | 46 |
+| Ein Produkt mehrerer trigonometrischer Faktoren wurde nicht aufgelöst | 13 | 28 | 41 |
+| Nach der Umformung standen mehrere Moden im Ausdruck, deren Zusammenfallen oder Auslöschung offenblieb | 9 | 14 | 23 |
+| Die vorausgesetzte nichtleere, dichte Originaldomain war nicht nachgewiesen | 10 | 6 | 16 |
+| **Ursprünglich ungeklärt** | **139** | **145** | **284** |
+
+Die Tabelle zählt pro Formel den dokumentierten Grund. Bei den ersten 268 war die Formel auf dem gesamten Analyseintervall nachweislich definiert. Bei den übrigen 16 waren Fragen zum Definitionsbereich offen. Die ursprünglichen 32 Ausschlüsse beruhten auf nachgewiesenen Definitionslücken. Sie werden einmal gezählt. Der neue Test beurteilt die Familienzugehörigkeit, die alten Domainbefunde behalten ihren eigenen Prüfstatus.
+
+### Ein Ausschluss unabhängig von der Schreibweise
+
+Zur Zielfamilie gehören Funktionen `g(t) = exp(−γt)·(a cos(ωt) + b sin(ωt))` mit positiver Dämpfung und Frequenz sowie nichtverschwindender Amplitude. Phase, Amplitude, Dämpfungsrate und Frequenz dürfen variieren. Die Definition enthält keinen zusätzlichen konstanten Offset. Für fünf äquidistante Zeiten mit Schrittweite `h` setze `y_j = g(t₀ + jh)` und `r = exp(−γh)`. Aus den Additionstheoremen für Sinus und Kosinus folgt für jedes solche Signal
+
+```text
+y_(j+2) = 2 r cos(ωh) y_(j+1) − r² y_j.
+```
+
+Damit ist in der folgenden Matrix die dritte Spalte eine feste Linearkombination der beiden anderen. Ihre Determinante muss exakt null sein.
+
+```text
+| y₀  y₁  y₂ |
+| y₁  y₂  y₃ |
+| y₂  y₃  y₄ |
+```
+
+Für alle 284 Bäume wurden dieselben fünf Zeiten `(1 + 32j)/8192` Sekunden mit `j = 0,…,4` im Inneren des 25-ms-Fensters verwendet. Jeder Baum beschreibt hier die reelle Formel mit den exakten Werten seiner gespeicherten Binärkonstanten. Die erste Rechnung schließt jede Funktionsauswertung ein, verwendet rationale Intervalloperationen und für Elementarfunktionen gerichtete MPFR-Rundung bei 128 Bit. Nur wenn das resultierende Determinantenintervall null ausschließt, ist die Identität widerlegt. Ein Intervall mit null würde die Frage offenlassen. Gemessene Signalwerte und ein an die Daten angepasster Parametersatz gehen in diesen Ausschluss nicht ein.
+
+**284 von 284** Determinantenintervallen schließen null aus. Eine zweite Implementierung mit MPFI bei 256 Bit prüfte dieselben Originalbäume. Alle 1420 Paare von Werteintervallen sowie alle 284 Paare von Determinantenintervallen überlappen, die Vorzeichen stimmen überein. Außerdem lieferte eine zweite Anordnung aus neun Zeitpunkten für alle 284 Formeln einen eigenständigen Ausschluss. Für `M_ij = g(u_i+v_j)` mit `u = (0,32,90)/8192 s` und `v = (3,37,77)/8192 s` folgt der Rang von höchstens zwei ebenfalls aus den Additionstheoremen. Ein echter gedämpfter Ringdown mit Sinus- und Kosinusanteil diente als Kontrolle. Bei ihm enthielt das errechnete Intervall null. Für die Kontrollfunktion `g(t) = t²` reproduzierte die erste Rechnung die exakte Determinante `−8h⁶`. Die Einzelzertifikate und Prüfskripte sind im [Ergebnisindex](results_index.md#hauptserie-manjaro-002) identifiziert.
+
+### Welche Formeln dem physikalischen Signal dennoch nahekommen
+
+Unter den 284 zuvor offenen Formeln hatten 17 einen ausdrücklich geschriebenen Summanden der Form `exp(c·t)·cos(d·t)` mit `c < 0`, `d ≠ 0` und weitere Terme. Sie verteilen sich auf sieben Ausgaben bei 200 Hz und zehn bei 250 Hz. Zwei der bereits früher ausgeschlossenen Formeln enthielten diesen Summanden ebenfalls. So ergeben sich die 19 Treffer unter allen 316 Auswahlen. Die Zählung folgt nur den Additionen und Subtraktionen von der Baumwurzel. Sie berücksichtigt vertauschte Faktoren sowie `t` geteilt durch eine Konstante. Andere Schreibweisen, etwa eine ausgeklammerte Hüllkurve oder ein Sinus mit Phasenverschiebung, können ebenfalls ringdownähnlich sein.
+
+Für die 17 vollständigen Formeln betrug der mediane relative L2-Fehler am ursprünglichen Hauptraster **9,65 %**, für die übrigen 267 ursprünglich offenen Formeln **11,95 %**. Die zusätzlichen Terme der 17 erreichten dort im Median **8,41 %** der Norm des sauberen Signals (Spanne **4,36–14,08 %**). Diese nachträgliche Zerlegung ist eine Beschreibung der gewählten Formeln, keine neue Auswahlregel.
+
+Ein Beispiel ist `signal_250_6ms-ar1-10`, E4096. Sein gedämpfter Kosinusterm entspricht **249,32 Hz und 5,996 ms** bei einer eingesetzten Schwingung von 250 Hz und 6 ms. Der zusätzliche Term hat einen Betrag von höchstens 0,01503 bei anfänglicher Signalamplitude 1. Auf dem Hauptraster beträgt der relative Fehler der vollständigen Formel **4,72 %**. Der isolierte Kosinusterm erreicht 1,795 %. Die wissenschaftlich gewählte Ausgabe ist die vollständige Formel mit 4,72 %. Der mathematische Ausschluss betrifft die exakte Funktionsidentität auf dem ganzen Intervall. Gut getroffene Schwingungs- und Dämpfungsparameter einzelner Formelbestandteile und kleine Kurvenfehler bleiben davon eigenständige Befunde.
+
 ## Durchführung, Rechenkosten und Prüfumfang
 
 Die Fortsetzung übernahm 24 auf Manjaro nachgerechnete Fälle aus dem ursprünglichen 200-Hz-Abschnitt und schloss weitere 16 Fälle bei 200 Hz sowie alle 40 Fälle bei 250 Hz ab. Alle 56 neuen Fallversuche endeten beim ersten Versuch der Fortsetzung. Die 320 einbezogenen Pakete umfassen 1280 Suchstarts. Zusätzliche Arbeit im früher abgebrochenen Fall wird getrennt verbucht.

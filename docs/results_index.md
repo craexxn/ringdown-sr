@@ -1235,6 +1235,18 @@ dieselbe Shared-Prüfsumme. Die vollständigen Archivdateien liegen auf dem
 Ausführungsrechner. Ihr Byteabgleich ist im Manjaro-Protokoll belegt.
 Die dauerhafte Ablage und eine geprüfte zweite Kopie sind offen.
 
+Die separate nachträgliche Familienprüfung vom 03.12.2026 schließt alle 284
+ursprünglich ungeklärten vollständigen Formeln als exakte einzelne Ringdowns
+aus. Einschließlich der 32 ursprünglichen Ausschlüsse ergibt das 316/316
+ausgewählte Nichtmitglieder bei vier Paketen ohne Formel. Zwei voneinander
+getrennte Intervallrechnungen prüfen die in `final/results.json` gebundenen
+Originalbäume. Mitgeliefert sind eine Tabelle aller 320 Pakete, die exakten
+Intervalle, Kontrollfälle, die Prüfskripte und ein Kurvenbeispiel.
+Das geprüfte Nachweispaket `hauptserie-002-familienpruefung.zip` umfasst
+499.709 Bytes und hat SHA-256
+`18dfec5009e3a44f9f95e5703bfffb7af3cc6e163f7e477396d9c3ad9d5fdfb9`.
+Seine zweite Archivkopie ist offen. [Methodik und Aufschlüsselung](main_study_results_manjaro_002.md#nachträgliche-zuordnung-der-284-ursprünglich-ungeklärten-formeln)
+
 ### Technische Hauptserienabnahme vom 23.11.2026
 
 Der [Laufweg samt Entwicklungsabnahme](main_study.md#technische-entwicklungsabnahme)
