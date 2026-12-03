@@ -5,13 +5,23 @@ Regression zur Rekonstruktion kurzer Ringdown-Signale.
 
 ## Projektstatus
 
+02.12.2026, Phase 7. Die [Ergänzung der synthetischen Hauptserie](docs/main_study_matrix_supplement.md)
+untersucht 64, 512 und 4096 s Hintergrund bei zwei für beide Signale
+gemeinsamen Verhältnissen von Signalleistung zu Rauschvarianz.
+Von 800 geplanten Paketausgaben werden 160 aus dem vollständig
+verifizierten Lauf 002 übernommen. Für die anderen 640 sind
+2.560 neue Suchstarts vorgesehen. Die
+[Ausführungsanleitung für Manjaro](docs/main_study_matrix_run.md) beschreibt
+Start, Verifikation und Archivierung nach dem Abschluss von Lauf 002.
+Wissenschaftliche Ergebnisse der Ergänzung liegen noch nicht vor.
+
 30.11.2026, Hauptserie v2. Für `main-study-manjaro-002` meldet das
 Manjaro-Prüfprotokoll 24 vollständig nachgerechnete Fallberichte mit Kosten.
 Der 25. Fall brach beim Zeitnachweis eines Workers ab. Die
 [Fortsetzung auf Fallebene](docs/main_study.md#fortsetzung-von-lauf-002)
 übernimmt geprüfte Fälle in die gemeinsame Auswertung. Sie verwendet für
 Fall 25 und die restlichen 55 Fälle die bereits gebundenen Eingaben und Seeds.
-Die neue wissenschaftliche Ausführung steht aus.
+Der hier dokumentierte Nachweis vom 30.11. reicht bis zur Prüfung der 24 Fälle.
 [Prüfstand und Originalbelege](docs/results_index.md#hauptserie-manjaro-002)
 
 Am 25.11.2026 endete `main-study-manjaro-001` nach 25 als abgeschlossen
