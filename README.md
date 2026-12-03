@@ -5,24 +5,23 @@ Regression zur Rekonstruktion kurzer Ringdown-Signale.
 
 ## Projektstatus
 
-02.12.2026, Phase 7. Die [Ergänzung der synthetischen Hauptserie](docs/main_study_matrix_supplement.md)
-untersucht 64, 512 und 4096 s Hintergrund bei zwei für beide Signale
-gemeinsamen Verhältnissen von Signalleistung zu Rauschvarianz.
-Von 800 geplanten Paketausgaben werden 160 aus dem vollständig
-verifizierten Lauf 002 übernommen. Für die anderen 640 sind
-2.560 neue Suchstarts vorgesehen. Die
-[Ausführungsanleitung für Manjaro](docs/main_study_matrix_run.md) beschreibt
-Start, Verifikation und Archivierung nach dem Abschluss von Lauf 002.
-Wissenschaftliche Ergebnisse der Ergänzung liegen noch nicht vor.
-
-30.11.2026, Hauptserie v2. Für `main-study-manjaro-002` meldet das
-Manjaro-Prüfprotokoll 24 vollständig nachgerechnete Fallberichte mit Kosten.
-Der 25. Fall brach beim Zeitnachweis eines Workers ab. Die
-[Fortsetzung auf Fallebene](docs/main_study.md#fortsetzung-von-lauf-002)
-übernimmt geprüfte Fälle in die gemeinsame Auswertung. Sie verwendet für
-Fall 25 und die restlichen 55 Fälle die bereits gebundenen Eingaben und Seeds.
-Der hier dokumentierte Nachweis vom 30.11. reicht bis zur Prüfung der 24 Fälle.
+03.12.2026, Phase 7. Die synthetische Hauptserie auf Manjaro ist abgeschlossen.
+Die lesende Verifikation auf dem Ausführungsrechner bestätigt 80 Fälle,
+davon 24 aus dem ursprünglichen Lauf 002 und 56 aus der Fortsetzung.
+316 von 320 Methodenpaketen lieferten einen auswertbaren Rekonstruktionsfehler.
+Unter AR(1) schätzten 4096 s Hintergrund die Kovarianz in allen 60 Blöcken
+genauer als 64 s. Für den Rekonstruktionsfehler ergab sich kein verlässlicher
+Vorteil. Bei 200 Hz fehlen zwei Vergleichspaare, bei 250 Hz bestimmt
+eine extreme Abweichung zwischen den Messpunkten den Mittelwert.
+[Auswertung der Hauptserie](docs/main_study_results_manjaro_002.md) ·
 [Prüfstand und Originalbelege](docs/results_index.md#hauptserie-manjaro-002)
+
+Die geplante Ergänzung untersucht 64, 512 und 4096 s Hintergrund bei zwei
+gemeinsamen Verhältnissen von Signalleistung zu Rauschvarianz. Die verifizierte
+Hauptserie stellt dafür 160 der 800 Methodenpakete bereit. Für die übrigen
+640 sind 2.560 neue Suchstarts vorgesehen. Ein wissenschaftlicher Laufnachweis
+für die Ergänzung steht aus. [Ergänzungsplan](docs/main_study_matrix_supplement.md) ·
+[Manjaro-Anleitung](docs/main_study_matrix_run.md)
 
 Am 25.11.2026 endete `main-study-manjaro-001` nach 25 als abgeschlossen
 protokollierten Fällen im ersten Signalabschnitt. Bei einem Kandidaten des

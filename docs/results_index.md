@@ -1,7 +1,7 @@
 # Ergebnisindex und Archivierungsstand
 
-Stand 30.11.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
-nachträglichen Bewertungen; [Ablagerichtlinie](results_archiving.md).
+Stand 03.12.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
+nachträglichen Bewertungen. [Ablagerichtlinie](results_archiving.md)
 Serien sind die Indexeinheit, ihre Zellen/Wiederholungen bleiben im Originalbericht.
 Die Aufstellung ist keine Behauptung, dass alle jemals lokal erzeugten Ergebnisse
 bereits erfasst oder gesichert seien.
@@ -23,8 +23,10 @@ den erhaltenen Umgebungsabbruch 001 vom bestandenen Vorlauf 002.
 Die vollständige Ready-CI ist bestanden und PR107 übernommen. In der
 [Hauptserie Manjaro 001](#hauptserie-manjaro-001) folgten der technische
 Vorlauf, die Bindung der 80 Fälle und der später abgebrochene erste
-Signalabschnitt. Für [Hauptserie Manjaro 002](#hauptserie-manjaro-002) liegt
-die lokale Nachprüfung der ersten 24 Fälle vor.
+Signalabschnitt. Für die Hauptserie Manjaro 002 dokumentiert der
+Abschlussbericht 80 Fälle einschließlich Fortsetzung. Die separate lesende
+Prüfung auf Manjaro bestätigt beide Originalarchive.
+[Hauptserie Manjaro 002](#hauptserie-manjaro-002)
 
 **Archivierung offen:** Dauerhafte Ablage und eine geprüfte zweite Kopie sind
 hier noch nicht bestätigt. Lokal verfügbare Arbeitskopien werden nicht als
@@ -1204,13 +1206,34 @@ dokumentiert die lesende Prüfung auf Manjaro mit dem ursprünglichen
 Programmstand. Nach Prüfung der gemeinsamen Voraussetzungen wurden 24 von
 24 Fallberichten mit ihren Kosten bestätigt und die gelesenen Originale
 abschließend abgeglichen. Das Protokoll enthält für jeden Fall die
-Berichtsprüfsumme. Die Originaldaten dieser 24 Fälle liegen auf dem
-Zielrechner. Fall 25 ist unvollständig, der erste Signalabschnitt hat
-den Status `aborted`, die 250-Hz-Suchen waren noch ausständig.
-Die [Fortsetzung auf Fallebene](main_study.md#fortsetzung-von-lauf-002)
-ordnet diese 24 Fälle dem ursprünglichen Versuch zu. Ein Nachweis einer
-bereits abgeschlossenen Fortsetzung oder einer geprüften externen
-Sicherung liegt mit diesem Protokoll nicht vor.
+Berichtsprüfsumme. Der erste Signalabschnitt des ursprünglichen Laufs
+endete mit dem Status `aborted`. Die Fortsetzung übernahm diese 24 Fälle
+und berechnete weitere 16 bei 200 Hz und 40 bei 250 Hz.
+[Fortsetzung auf Fallebene](main_study.md#fortsetzung-von-lauf-002)
+
+Am 03.12.2026 liegen der Abschlussbericht und die beiden erfolgreichen
+Aufrufprotokolle der Fortsetzung mit Steuerungscommit
+`a1c67fc2806e2401aabf0b9a39a5eeb2a120bc0a` vor. Die separate lesende
+Verifikation auf Manjaro prüfte die 80 Fälle, die Kosten und beide Archive.
+316 der 320 Methodenpakete haben einen auswertbaren relativen L2-Fehler.
+Bei vier Paketen griff die Regel für eine zu breite Vorhersagereferenz.
+[Wissenschaftlicher Befund und Nachrechnung](main_study_results_manjaro_002.md)
+
+| Übermittelter Beleg | Bytes | SHA-256 der empfangenen Datei |
+| --- | ---: | --- |
+| `lauf-002-auswertung.tar.gz` | 4.396.183 | `fc14638eb5480040aedbde28816bb35c8b30a61cc6d90922b778bc25a9e3691a` |
+| `final/results.json` im Auswertungspaket | 38.272.489 | `187e059574367afb55de206c8c2ffdccd82537943710ec465cf334bcc6032c2e` |
+| `main-study-manjaro-002-run-20261130-100915-5QZYP4.log` | 6.153 | `bbce0c992afd64c7904a615a196a3734a5f76baf742a55b9219c22ffd4a269f4` |
+| `verify.log`, separat und bytegleich im Paket | 3.117 | `be3a34aef1e3eca35afb046d7fadae43edaf5262b5d967ab9c9ba5c2f0d52cfc` |
+
+Die beiden mitgelieferten Prüfsummendateien nennen
+`a56234cc474862fdb3a4373696eb9e6712fb6375f3e789145c2648ae31b6272a`
+für `continuation.zip` und
+`c314e22dabe0258c6885eb497465d50cf0aa120844742244252c19af6dd633fc`
+für `main-study-manjaro-002-shared.tar.gz`. Der Abschlussbericht bindet
+dieselbe Shared-Prüfsumme. Die vollständigen Archivdateien liegen auf dem
+Ausführungsrechner. Ihr Byteabgleich ist im Manjaro-Protokoll belegt.
+Die dauerhafte Ablage und eine geprüfte zweite Kopie sind offen.
 
 ### Technische Hauptserienabnahme vom 23.11.2026
 

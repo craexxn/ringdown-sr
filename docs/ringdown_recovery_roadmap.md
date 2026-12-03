@@ -1,18 +1,19 @@
 # Leitfaden: wiederholbare Ringdown-Rekonstruktion und Übergang zu Rauschversuchen
 
-Phase 7, Stand 02.12.2026. Die [Matrixergänzung](main_study_matrix_supplement.md)
-kombiniert drei Hintergrunddauern mit zwei gemeinsamen Leistungspegeln.
-Ihr [Laufweg](main_study_matrix_run.md) verbindet nach der Verifikation von
-Lauf 002 genau 160 übernommene Paketausgaben mit bis zu 640 neuen
-Viererpaketen. Der Vergleich der beiden Pegel und die ursprünglichen
-Primärkontraste erhalten getrennte Auswertungen.
-Für die wissenschaftliche Ergänzung liegt noch kein Laufnachweis vor.
+Phase 7, Stand 03.12.2026. Die synthetische Hauptserie umfasst 24 ursprüngliche
+und 56 in der Fortsetzung abgeschlossene Fälle. Die vorab festgelegten
+Vergleiche bei 200 und 250 Hz zeigen unter AR(1)-Rauschen keinen verlässlichen
+Rekonstruktionsvorteil durch 4096 gegenüber 64 s Hintergrund. Der Abschlussbericht
+und die separate lesende Verifikation auf Manjaro liegen vor.
+[Hauptserienbefund](main_study_results_manjaro_002.md) ·
+[Ergebnisindex](results_index.md#hauptserie-manjaro-002)
 
-Stand 30.11.2026. Für den abgebrochenen zweiten Hauptlauf liegen
-24 geprüfte Fallberichte vor. Die [Fortsetzung auf Fallebene](main_study.md#fortsetzung-von-lauf-002)
-verbindet die übernommene Fallfolge mit den neuen Fallversuchen. Der
-[Ergebnisindex](results_index.md#hauptserie-manjaro-002) dokumentiert den
-Prüfnachweis vom Manjaro-Rechner.
+Als Nächstes untersucht die bereits festgelegte Matrix aus drei Hintergrunddauern
+und zwei gemeinsamen Leistungspegeln, ob sich der Dauereffekt mit dem Rauschpegel
+ändert. Für die Matrix sind 160 Paketausgaben aus Lauf 002 anrechenbar und
+640 neue Viererpakete geplant. Für ihre Ausführung liegt noch kein Laufnachweis
+vor. [Ergänzungsplan](main_study_matrix_supplement.md) ·
+[Laufweg](main_study_matrix_run.md)
 
 Stand 25.11.2026. Der erste wissenschaftliche Hauptlauf endete im
 ersten Signalabschnitt beim Replay. Das Teilarchiv wurde auf Manjaro geprüft.
