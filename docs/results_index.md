@@ -1329,6 +1329,34 @@ Intervallprüfung und Verlusttabelle bytegenau. Es gab keine wissenschaftlichen
 Viererpakete. Die dauerhafte Zweitkopie steht aus.
 [Befund und nachträgliche Diagnosen](hanford_pysr_technical_001_befund.md)
 
+### Hanford O3b E64-Budgetvergleich 001
+
+Am 12.12.2026 endeten in der Cloud vier E64-Entwicklungspakete mit
+16 von 16 abgeschlossenen Suchen zu je 1.000 Iterationen. Der
+[Vergleich](hanford_e64_budget_001.md) nutzt den Entwicklungszeitpunkt
+des technischen Vorlaufs. Festlegung vor dem ersten Start auf
+`83732078f0535847ea77223bcbf7c61c6080c9c9`, ausführbarer Projektstand
+`0879ee6ffa780cabff090887526da4cef9533185`. Der vorab gebundene externe
+Treiber `code/budget.py` hat SHA-256
+`ee82d57c4ba39f0fc0cd48fa06cb0f5996c0b18403e845d4676345db68edb99f`.
+Alle fünf Programme im Archiv entsprechen der Git-Kopie auf
+`ecb0569a3cc06004d5cd15f1efbced0e1cb8ea40`.
+
+Das Paket `hanford-e64-001.zip`, 15.079.229 Bytes, SHA-256
+`0d07cb156c68affe43ca6329f8abff21b3aacb5f3753dd492a0c3b94d8e8d8ef`,
+enthält Eingaben, Originale, Berichte, vollständige Formel- und Punktdaten
+sowie die getrennte Nachrechnung. Alle Worker endeten mit Rückgabecode 0,
+alle vier Pakete mit Erfolg. Der übergeordnete Shell-Aufruf lieferte aus
+ungeklärter Ursache Code 1. Es gab keine Ersatzstarts. Vom ersten Start
+bis zum letzten Paketende vergingen 2.367,510 s bei 8.201,291 s
+überlappender Workerzeit und 8.024,171 CPU-s der Worker. Auswertung und
+Archivierung sind darin nicht enthalten. Am entpackten Archiv wurden die
+564 internen Prüfsummen, die vier Pakete und 255 Kandidaten verifiziert.
+Die Wiederholung reproduzierte alle zehn Ergebnisdateien einschließlich
+Prüfbericht und PDF bytegenau. Die dauerhafte Zweitkopie steht aus.
+[Befund und nachträgliche Fehlerzerlegung](hanford_e64_budget_001_befund.md) ·
+[Prüfanleitung](hanford_e64_budget_replay.md)
+
 ### Synthetische Ergänzungsserie Manjaro 001
 
 Am 12.12.2026 ist der Lauf `main-study-matrix-manjaro-001` mit beiden
