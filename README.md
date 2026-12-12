@@ -27,8 +27,14 @@ stärkerem AR(1)-Rauschen wurde die Kovarianz bei jeder Verlängerung in allen
 200 Hz waren 28/30 und bei 250 Hz 30/30 primäre Blockvergleiche auswertbar.
 Die O3b-Prüfung für Hanford ergibt 295 s und 32 s zusammenhängende H1-Messzeit
 nach allen fünf Hardware-Injektionsmasken und den beiden gewählten Qualitätsflags.
-Die geprüften Katalogzeiten lassen beide Abschnitte bestehen. Nur der längere
-kommt für 64 s Schätzertraining infrage. Die Rauschstabilität ist noch offen.
+Die geprüften Katalogzeiten lassen beide Abschnitte bestehen. Im längeren
+Abschnitt reicht die Messzeit für 64 s Schätzertraining. Die Rauschamplitude
+um 200 und 250 Hz hängt dort wenig von der Platzierung des 64-s-Fensters ab.
+Die Gewichtung der synthetischen Studie unterschätzt auf diesen Daten die
+mittlere gewichtete Rauschleistung deutlich. Ein feineres Schrumpfungsraster
+verbessert die Kalibrierung in der explorativen Prüfung. Vor einer Injektion
+sind Schätzer, Datenrollen und Amplitudenregel festzulegen.
+[Zeitreihen, Spektren und Gewichtung](docs/hanford_o3b_rauschpruefung.md) ·
 [Hanford-Verfügbarkeit und Fenstervergleich](docs/hanford_o3b.md) ·
 [Ergebnisse der Ergänzung](docs/main_study_matrix_results_manjaro_001.md) ·
 [Versuchsplan](docs/main_study_matrix_supplement.md) ·

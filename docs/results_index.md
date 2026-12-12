@@ -1259,9 +1259,32 @@ Das separate Paket `h1-o3b-katalogabgleich.zip` mit versionierten
 Katalogständen, Prüfskript, GPS-Tabelle und Quelleninventar umfasst
 170.378 Bytes, SHA-256
 `035c06fd120abf24d4d0c8c03ab19579bf0f5922724ba86627c68eb7cf9aa9ef`.
-Es wurde hier aus Katalogkopien erstellt. Die nächste Prüfung benötigt
-die H1-Strain-Ausschnitte. Eine unabhängige dauerhafte Zweitkopie der
+Es wurde hier aus Katalogkopien erstellt. Die anschließende Messdatenprüfung
+ist unten dokumentiert. Eine unabhängige dauerhafte Zweitkopie der
 Pakete ist offen. [GPS-Intervalle und Einordnung](hanford_o3b.md#ergebnis-der-acht-segmentmasken)
+
+### Hanford O3b Messdatenprüfung 001
+
+Das am 12.12.2026 auf Manjaro erstellte Paket
+`hanford-messdaten-20261212-075225Z.zip` umfasst 10.344.741 Bytes,
+SHA-256 `886a6ebe7f7b57df31145c43d8775ab7e03c8288733e20ab8b0433967e91b373`.
+Das Manifest bindet die oben dokumentierte Maskenprüfung und nennt die
+Quell-URLs und Prüfsummen der beiden vollständigen GWOSC-Dateien.
+Alle sechs übertragenen Arrays und 2.616 geforderte Sekundenbits wurden
+hier gegen die jeweiligen Belege geprüft. Ein erneuter Abruf der vollständigen
+HDF5-Dateien war in der Auswertungsumgebung gesperrt (HTTP 403). Deren
+Vollhashes sind Angaben aus dem Manjaro-Abruf.
+
+Das Auswertungspaket `hanford-rauschpruefung-001.zip` umfasst 734.562 Bytes,
+SHA-256 `1d3e1a824dfa47e9c31b843f37694de8e5bc37f0691dc362157fbdb48114e0b4`.
+Es enthält den
+Integritätsabgleich, die Zeit- und Spektraldiagnosen mit Abbildungen und
+Punktdaten sowie beide Rasterprüfungen der geschätzten Kovarianz.
+Die 31 Einzelprüfsummen wurden verifiziert. Eine Wiederholung aus den beiden
+Eingabepaketen reproduzierte alle 16 erzeugten Ergebnisdateien bytegenau.
+Die Messdaten stammen aus zwei Abschnitten, die E64-Gewichtungsprüfung
+aus einem. Es gab keine wissenschaftlichen Suchstarts. Eine unabhängige
+dauerhafte Zweitkopie ist offen. [Methoden, Einzelwerte und Folgerung](hanford_o3b_rauschpruefung.md)
 
 ### Synthetische Ergänzungsserie Manjaro 001
 
