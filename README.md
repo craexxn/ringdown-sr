@@ -28,7 +28,7 @@ stärkerem AR(1)-Rauschen wurde die Kovarianz bei jeder Verlängerung in allen
 
 Die [Vorprüfung des synthetischen Fenstervergleichs](docs/window_pairing_001.md)
 bestätigt in allen 80 Blöcken am gemeinsamen Referenzpegel ein bitgleiches
-Präfix der ersten 103 Beobachtungen. Der [Entwurf für 25 und 50 ms](docs/synthetic_window_comparison.md)
+Präfix der ersten 103 Beobachtungen. Der [Versuchsplan für 25 und 50 ms](docs/synthetic_window_comparison.md)
 sieht 320 neue Starts mit bekannter Kovarianz vor. Die neue Serie
 ist noch nicht gestartet.
 

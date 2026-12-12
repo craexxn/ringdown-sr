@@ -8,9 +8,11 @@ bestätigt die [Vorprüfung](window_pairing_001.md) mit
 aus 002 und der Ergänzung sowie das gemeinsame Präfix aller 80 Fälle.
 Die Gegenrechnung bestätigt alle 236 verfügbaren Residuenvektoren der
 drei geprüften Methoden. [Nachweise](results_index.md#synthetische-fensterpaarung-001)
-und [Entwurf zum Vergleich](synthetic_window_comparison.md) trennen die
-abgeschlossene Prüfung vom ausstehenden Manjaro-Versuch. Vor dem Start
-sind Gewichtung und Plan zu binden und die 205er-Ausführung zu prüfen.
+und [Versuchsplan zum Vergleich](synthetic_window_comparison.md) trennen die
+abgeschlossene Prüfung vom ausstehenden Manjaro-Versuch. Festgelegt
+sind K, 320 neue Starts und das zweigeteilte Prüfraster. Als Nächstes
+sind die 205er-Ausführung anzubinden und die technischen Kontrollen
+vor dem Start auf Manjaro durchzuführen.
 
 ## Hanford-Vorverarbeitung vom 12.12.2026
 

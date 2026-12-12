@@ -16,7 +16,7 @@ ließ sich für keines der beiden Signale belegen.
 
 Die [technische Vorprüfung](window_pairing_001.md) bestätigt alle 80
 synthetischen Fensterpaare auf Eingabeebene. Der
-[Planentwurf zum Suchfenster](synthetic_window_comparison.md) trennt
+[Versuchsplan zum Suchfenster](synthetic_window_comparison.md) trennt
 die gemeinsame Bewertung auf 25 ms von der zusätzlichen Bewertung
 der langen Formel über 50 ms. Eine wissenschaftliche Ausführung steht aus.
 
@@ -26,7 +26,7 @@ an einem Entwicklungszeitpunkt motivierte die begrenzte
 [Prüfung der Vorverarbeitung](hanford_preprocessing_001_befund.md) auf Rauschen.
 Offen ist die Gewichtung der Restfehler nach linearer Vorhersage.
 Der gepaarte synthetische Fenstervergleich und die H1-Fallstudie
-brauchen eigene Festlegungen und sind für Manjaro vorgesehen. Mehrere
+sind für Manjaro vorgesehen. Die H1-Methodenwahl bleibt offen. Mehrere
 Zeitfenster im Dezember liefern keine unabhängigen Detektorepochen.
 
 Stand 25.11.2026. Der erste wissenschaftliche Hauptlauf endete im

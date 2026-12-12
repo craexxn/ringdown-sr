@@ -1414,7 +1414,7 @@ Referenzpegel der Ergänzung wurden nachgerechnet. Die ersten 103 Werte
 stimmen in allen 80 verlängerten Eingaben bitgenau. Keine neuen Suchen,
 keine Abbrüche der Vorprüfung. Vier frühere Ausfälle der 240 betrachteten
 Pakete bleiben erhalten. [Befund und Grenzen](window_pairing_001.md) ·
-[Planentwurf](synthetic_window_comparison.md)
+[Versuchsplan](synthetic_window_comparison.md)
 
 `synthetic-window-pairing-001.zip`, 185.483 Bytes, SHA-256
 `ed54099f5ae5920fe8f36821f221ab7361b7c6f2b9ab35056e64816a2d5ed50a`.

@@ -146,3 +146,26 @@ def test_receipt_rejects_partial_or_altered_data(pairing, tmp_path):
         verifier.read_rows(*args)
     with pytest.raises(FileExistsError):
         pairing.run(None, None, tmp_path)
+
+
+def test_frozen_evaluation_grid_strata_and_rejection(pairing, monkeypatch):
+    from fractions import Fraction
+
+    import window_comparison_grid as grid
+
+    from ringdown_sr import main_study_inputs as inputs
+
+    early, _ = inputs._evaluation_grid(2026112702, 0.025, np.arange(103) / 4096)
+    full = grid.evaluation_times(early)
+    assert not full.flags.writeable
+    np.testing.assert_array_equal(full[:1024], early)
+    assert len(full) == 2048
+    for i, t in enumerate(full):
+        value = Fraction(float(t))
+        assert Fraction(i, 40960) < value < Fraction(i + 1, 40960)
+        assert (value * 4096).denominator != 1
+    with pytest.raises(ValueError, match="historical main grid"):
+        grid.evaluation_times(np.nextafter(early, np.inf))
+    monkeypatch.setattr(grid, "SEED", case_specs()[0]["search_seeds"][0])
+    with pytest.raises(ValueError, match="Repeated seed"):
+        grid.evaluation_times(early)
