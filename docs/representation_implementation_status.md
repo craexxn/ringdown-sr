@@ -1,5 +1,17 @@
 # Fortsetzungsstand: Ringdown-Kontrollpfade
 
+## Synthetische Fensterpaarung vom 12.12.2026
+
+[Phase 7](ringdown_recovery_roadmap.md). Auf `codex/synthetic-window-pairing`
+bestätigt die [Vorprüfung](window_pairing_001.md) mit
+`875c83fb060443a6dec65e400f3c83f2d28572cd` die reproduzierten Eingaben
+aus 002 und der Ergänzung sowie das gemeinsame Präfix aller 80 Fälle.
+Die Gegenrechnung bestätigt alle 236 verfügbaren Residuenvektoren der
+drei geprüften Methoden. [Nachweise](results_index.md#synthetische-fensterpaarung-001)
+und [Entwurf zum Vergleich](synthetic_window_comparison.md) trennen die
+abgeschlossene Prüfung vom ausstehenden Manjaro-Versuch. Vor dem Start
+sind Gewichtung und Plan zu binden und die 205er-Ausführung zu prüfen.
+
 ## Hanford-Vorverarbeitung vom 12.12.2026
 
 [Phase 7](ringdown_recovery_roadmap.md). Die [synthetische Hauptserie](main_study_results_manjaro_002.md)

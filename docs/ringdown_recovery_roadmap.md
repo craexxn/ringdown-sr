@@ -14,6 +14,12 @@ Ein größerer Vorteil für die Kurvenrekonstruktion bei stärkerem Rauschen
 ließ sich für keines der beiden Signale belegen.
 [Ergebnisse der Ergänzung](main_study_matrix_results_manjaro_001.md)
 
+Die [technische Vorprüfung](window_pairing_001.md) bestätigt alle 80
+synthetischen Fensterpaare auf Eingabeebene. Der
+[Planentwurf zum Suchfenster](synthetic_window_comparison.md) trennt
+die gemeinsame Bewertung auf 25 ms von der zusätzlichen Bewertung
+der langen Formel über 50 ms. Eine wissenschaftliche Ausführung steht aus.
+
 In H1/O3b trägt [ein Dezemberabschnitt](hanford_o3b.md) nach allen
 Ausschlüssen ein Training mit 64 s. Der [E64-Budgetvergleich](hanford_e64_budget_001_befund.md)
 an einem Entwicklungszeitpunkt motivierte die begrenzte
