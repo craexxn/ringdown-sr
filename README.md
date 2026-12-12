@@ -38,8 +38,12 @@ In der freien Suche mit je zehn Iterationen übertraf keine der acht
 ausgewählten Formeln die Nullkurve auf den ersten 103 Messpunkten.
 Die E64-Gewichtung bevorzugte in der nachträglichen Verlustprüfung in
 allen vier Fällen die saubere Injektion gegenüber der gefundenen Formel.
-Als Nächstes sollen Suchbudget und Vorverarbeitung an Entwicklungsdaten
-geprüft werden. Die Hanford-Fallstudie bleibt offen.
+Für die vier E64-Kombinationen läuft der Vergleich mit je vier Starts zu
+1.000 Iterationen. Der Entwicklungsversuch verwendet dieselbe Rauschzeit.
+Die synthetische Untersuchung der Fensterlänge und die abschließende
+Hanford-Fallstudie sind als getrennte Versuche auf Manjaro vorgesehen.
+[Budgetvergleich](docs/hanford_e64_budget_001.md) ·
+[Ausführung und Nachprüfung](docs/hanford_e64_budget_replay.md) ·
 [Freie Formelsuche im H1-Rauschen](docs/hanford_pysr_technical_001_befund.md) ·
 [Hanford-Vorlauf mit Injektionen](docs/hanford_o3b_vorlauf_001_befund.md) ·
 [Zeitreihen, Spektren und Gewichtung](docs/hanford_o3b_rauschpruefung.md) ·
