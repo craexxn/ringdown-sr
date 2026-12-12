@@ -1360,10 +1360,26 @@ Prüfbericht und PDF bytegenau. Die dauerhafte Zweitkopie steht aus.
 ### Hanford O3b Vorverarbeitung 001
 
 [Festlegung](hanford_preprocessing_001.md) auf
-`94aeec545e1ac87caaf9351291d07af9ea15bcaf`. Technischer Vergleich
-dreier Transformationen mit dem [Messdatenarchiv](#hanford-o3b-messdatenprüfung-001).
-Die analytischen Kontrollfälle verwenden keine Messdaten. Die H1-Ausführung
-und die Entscheidung zur Vorverarbeitung stehen aus.
+`94aeec545e1ac87caaf9351291d07af9ea15bcaf`. Am 12.12.2026 wurden auf
+`279de880f110fda960ec7d870a53cbad30a9b91c` in der Cloud drei Verfahren
+an je 128 signalfreien Kontrollzeiten für beide Fensterlängen geprüft.
+Das [Messdatenarchiv](#hanford-o3b-messdatenprüfung-001) und die sechs
+Arrayprüfsummen wurden abgeglichen. Die elf Freigaben sind in allen drei
+Datenrollen durchgehend gesetzt. Alle sieben Kovarianzschätzungen und
+768 Kontrollzeilen sind rechnerisch bestätigt. Bei der linearen Vorhersage
+liegen Q/N und die drei mittleren z² in beiden Fenstern über den
+Orientierungsgrenzen. Keine Injektion und keine Suche.
+
+`hanford-preprocessing-001.zip`, 2.023.536 Bytes, SHA-256
+`0f3a5aaffcbe7e9801520a972818b698860b78a0a47de97de9fcb8812aa5037d`,
+enthält die Festlegung, Programme, Ergebnismatrizen, Plotdaten, Grafik
+und den unabhängigen Prüfbericht. Die separate Übersicht beruht auf
+`9302f492d2d1b5f53a0293828e58f1878001f17e`. Gemessen wurden 1,726 s
+Laufzeit und 1,714 CPU-s einschließlich PDF, ohne Importe, Gegenrechnung,
+Übersicht und Archivierung. Die 17 internen Prüfsummen wurden nach dem
+Entpacken bestätigt. Die Gegenrechnung am entpackten Ergebnis reproduzierte
+den Prüfbericht bytegenau. Die dauerhafte Zweitkopie steht aus.
+[Befund und offene Entscheidung](hanford_preprocessing_001_befund.md)
 
 ### Synthetische Ergänzungsserie Manjaro 001
 
