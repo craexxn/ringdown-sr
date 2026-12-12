@@ -25,6 +25,13 @@ stärkerem AR(1)-Rauschen wurde die Kovarianz bei jeder Verlängerung in allen
 60 Blöcken genauer. Ein größerer Rekonstruktionsvorteil von 4096 gegenüber
 64 s bei stärkerem Rauschen ließ sich für keines der Signale belegen. Bei
 200 Hz waren 28/30 und bei 250 Hz 30/30 primäre Blockvergleiche auswertbar.
+
+Die [Vorprüfung des synthetischen Fenstervergleichs](docs/window_pairing_001.md)
+bestätigt in allen 80 Blöcken am gemeinsamen Referenzpegel ein bitgleiches
+Präfix der ersten 103 Beobachtungen. Der [Versuchsplan für 25 und 50 ms](docs/synthetic_window_comparison.md)
+sieht 320 neue Starts mit bekannter Kovarianz vor. Die neue Serie
+ist noch nicht gestartet.
+
 Die O3b-Prüfung für Hanford ergibt 295 s und 32 s zusammenhängende H1-Messzeit
 nach allen fünf Hardware-Injektionsmasken und den beiden gewählten Qualitätsflags.
 Die geprüften Katalogzeiten lassen beide Abschnitte bestehen. Im längeren

@@ -1428,6 +1428,31 @@ Aufrufprotokolle. Das vollständige ZIP, die beiden 002-Originalarchive
 und die vollständige Galerie lagen hier zur erneuten Rohdatenprüfung
 nicht vor. Eine unabhängig geprüfte dauerhafte Zweitkopie steht aus.
 
+### Synthetische Fensterpaarung 001
+
+Am 12.12.2026 wurden in der Cloud die oben verzeichneten Transfers
+[der Hauptserie](#hauptserie-manjaro-002) und
+[der Ergänzung](#synthetische-ergänzungsserie-manjaro-001) auf
+`875c83fb060443a6dec65e400f3c83f2d28572cd` erneut geprüft.
+Alle 320 Eingabehashes aus 002 sowie 240 Bindungen am gemeinsamen
+Referenzpegel der Ergänzung wurden nachgerechnet. Die ersten 103 Werte
+stimmen in allen 80 verlängerten Eingaben bitgenau. Keine neuen Suchen,
+keine Abbrüche der Vorprüfung. Vier frühere Ausfälle der 240 betrachteten
+Pakete bleiben erhalten. [Befund und Grenzen](window_pairing_001.md) ·
+[Versuchsplan](synthetic_window_comparison.md)
+
+`synthetic-window-pairing-001.zip`, 185.483 Bytes, SHA-256
+`ed54099f5ae5920fe8f36821f221ab7361b7c6f2b9ab35056e64816a2d5ed50a`.
+Das Paket enthält Prüfprogramme, Einzelnachweise, Bericht, Gegenrechnung
+und die Grafik mit Plotdaten aus der Fassung
+`eb4b0178041a877680f9716d156eeba36ecddee4`. 65,584 s Laufzeit und
+65,495 CPU-s nach Importen bis zur Herkunftsabfrage. Der vollständige
+Prüfaufruf über uv dauerte 67,317 s, die Gegenrechnung separat 6,146 s.
+Grafik, vorbereitende Einzelkontrollen und Archivierung sind darin
+nicht enthalten. Nach Entpacken alle 13 Prüfsummen bestätigt und die
+Gegenrechnung bytegenau reproduziert. Ablage im Cloud-Export,
+dauerhafte Ablage und unabhängige Zweitsicherung offen.
+
 ### Technische Hauptserienabnahme vom 23.11.2026
 
 Der [Laufweg samt Entwicklungsabnahme](main_study.md#technische-entwicklungsabnahme)
