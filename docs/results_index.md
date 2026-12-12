@@ -1247,6 +1247,22 @@ Das geprüfte Nachweispaket `hauptserie-002-familienpruefung.zip` umfasst
 `18dfec5009e3a44f9f95e5703bfffb7af3cc6e163f7e477396d9c3ad9d5fdfb9`.
 Seine zweite Archivkopie ist offen. [Methodik und Aufschlüsselung](main_study_results_manjaro_002.md#nachträgliche-zuordnung-der-284-ursprünglich-ungeklärten-formeln)
 
+### Hanford O3b Segmentprüfung 001
+
+Das am 12.12.2026 auf Manjaro erstellte Paket
+`hanford-segmentpruefung-20261212-071029Z.zip` umfasst 15.693 Bytes,
+SHA-256 `492be65a3b2e0778a30e6933cf5d85723b36757e5da69ef96ee5383206b69a06`.
+Es enthält die acht originalen GWOSC-Segmentantworten zum Produkt
+`O3b_4KHZ_R1` und den mitgelieferten Befund. Alle acht Eingabeprüfsummen
+wurden geprüft. Die nachgerechnete Schnittmenge umfasst 295 s und 32 s.
+Das separate Paket `h1-o3b-katalogabgleich.zip` mit versionierten
+Katalogständen, Prüfskript, GPS-Tabelle und Quelleninventar umfasst
+170.378 Bytes, SHA-256
+`035c06fd120abf24d4d0c8c03ab19579bf0f5922724ba86627c68eb7cf9aa9ef`.
+Es wurde hier aus Katalogkopien erstellt. Die nächste Prüfung benötigt
+die H1-Strain-Ausschnitte. Eine unabhängige dauerhafte Zweitkopie der
+Pakete ist offen. [GPS-Intervalle und Einordnung](hanford_o3b.md#ergebnis-der-acht-segmentmasken)
+
 ### Synthetische Ergänzungsserie Manjaro 001
 
 Am 12.12.2026 ist der Lauf `main-study-matrix-manjaro-001` mit beiden
