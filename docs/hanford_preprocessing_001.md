@@ -112,15 +112,32 @@ jeden Modellkandidaten. Eine Filterung kurzer, separat aufgefüllter 25- und
 50-ms-Fenster gefährdet das gemeinsame Präfix. Deshalb hier kein Hochpass,
 keine Suche nach einer Grenzfrequenz und keine Änderung der Abtastrate.
 
-- Bei Siegel, Isi und Farr (2025), [Abschnitte III–IV](https://arxiv.org/html/2410.02704v2),
-  ist die [bisherige Literaturzuordnung](noise_followup_results_manjaro_001.md#einordnung-in-bisherige-arbeit-und-literatur)
-  der Ausgangspunkt. Direkt nachgeprüft wurde das
-  [Originalnotebook zur Publikation](https://github.com/HarrisonS-Phys/ringdown-data-conditioning/blob/fef8f4577ba5cbb3c84b12173fd63ae2cc44ee30/FinalConditioningDampedSinusoids.ipynb).
-  Die Abschnitte „GW190521-like signal, different duration“ und „Cumulative SNR“
-  untersuchen unter anderem eine schmale Spektralstruktur bei 67,489 Hz,
-  Fenster von 50, 100 und 200 ms und die kumulierte Quadratsumme nach
-  Weißung. Daraus folgt keine optimale Fensterlänge für unsere Signale.
-  Der direkte erneute Zugriff auf den arXiv-Volltext war hier gesperrt.
+- Siegel, Isi und Farr (2025), [Analyzing black-hole ringdowns II](https://arxiv.org/abs/2410.02704v2),
+  Abschnitt III, Gleichung (15), zeigen die zusätzlichen Terme der
+  Log-Likelihood bei verschiedener Konditionierung von Modell und Daten.
+  Für die Daten gilt C′ = B_d C B_dᵀ. Unsere Vorwerte erweitern den
+  Beobachtungsvektor um reale Messungen. In diesem erweiterten Raum
+  verwenden Daten und Modell denselben Operator T.
+  Die Identität für die Signalantwort garantiert weder die Erhaltung der
+  gesamten Information aus (p, x) noch eine bestimmte SR-Güte.
+- In Abschnitt IV, Abbildungen 5–6 und Tabelle I, untersuchen die Autoren
+  einen Ringdown bei 67,5 Hz und 15,5 ms mit und ohne eine überlagerte
+  schmale Linie im Rauschmodell. Die 4096 s zur Spektralschätzung sind
+  von den 50, 100 und 200 ms Analysezeit zu trennen. Die Weißung kann das
+  Signal zeitlich verlängern. Die kumulierte quadrierte optimale SNR dient
+  dort für eine Injektion ohne additive Rauschrealisierung als Heuristik.
+  Bei realisiertem Rauschen ist auch der Kreuzterm mit den Daten relevant
+  (Abschnitt IV, S. 11). Deshalb berichten wir neben der modellierten
+  Information die empirischen Projektionsfehler. Der Zusatzanteil bis
+  50 ms prüft weder eine Sättigung bei 50 ms noch die optimale Länge
+  für die freie Suche.
+- Für diesen [Literaturabgleich](noise_followup_results_manjaro_001.md#einordnung-in-bisherige-arbeit-und-literatur)
+  wurden das bereitgestellte Originalmanuskript arXiv:2410.02704v2 vom
+  24.02.2025 (SHA-256 `b6b7e43d8d7d9b03825ac63edacd39d6bb060ff3c2c0c24751b3d7c9a29a32d1`)
+  und das
+  [Originalnotebook zur Publikation](https://github.com/HarrisonS-Phys/ringdown-data-conditioning/blob/fef8f4577ba5cbb3c84b12173fd63ae2cc44ee30/FinalConditioningDampedSinusoids.ipynb)
+  in den Abschnitten „GW190521-like signal, different duration“ und
+  „Cumulative SNR“ geprüft.
 - Der [Zeitbereichscode des ringdown-Projekts](https://github.com/maxisi/ringdown/blob/4dae2c723214155a53bbdb9e8a2718b9857f65a9/ringdown/data.py#L594-L636)
   illustriert Filterung und Randbeschnitt sowie die
   [Weißung per Cholesky](https://github.com/maxisi/ringdown/blob/4dae2c723214155a53bbdb9e8a2718b9857f65a9/ringdown/data.py#L1387-L1409).
@@ -195,4 +212,11 @@ verworfenen Matrizen gilt für den Vergleich der Konditionszahl deren eigener
 höherer Wert als Faktor. Bezugsgröße ist der größere Wert aus eins und dem
 Betrag des Referenzwerts, für Kovarianzen das betragsgrößte Matrixelement,
 für Information und Amplituden-RMS der Referenzwert selbst. Die Ausgabe
-enthält auch die maximalen absoluten Abweichungen.
+enthält auch die maximalen absoluten Abweichungen. Die gespeicherten
+Kovarianzen müssen zusätzlich exakt symmetrisch, positiv definit und
+unter der Konditionsgrenze (einschließlich 10⁸) sein. Für jede Richtung v
+prüft der größte Betrag der verallgemeinerten Eigenwerte von
+(C_gespeichert − C_Referenz, C_Referenz) die Schranke für
+|vᵀ(C_gespeichert − C_Referenz)v| / (vᵀ C_Referenz v).
+Damit fallen auch große relative Änderungen in Richtungen mit sehr kleiner
+Varianz auf.

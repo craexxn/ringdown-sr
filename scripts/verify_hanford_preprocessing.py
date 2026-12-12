@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from hanford_preprocessing import SOURCE, read_strain
+from scipy.linalg import eigvalsh
 
 GRID = [
     0,
@@ -117,7 +118,23 @@ def audit(source, result):
         require(alpha == case["alpha"], key + " selected alpha")
         raw = (train.T @ train) / len(train)
         matrix = (1 - alpha) * raw + alpha * eigen.mean() * np.eye(len(eigen))
-        check("covariance", matrices[key], matrix, scale=np.max(np.abs(matrix)))
+        stored = matrices[key]
+        require(
+            stored.dtype == np.float64
+            and stored.shape == matrix.shape
+            and np.isfinite(stored).all()
+            and np.array_equal(stored, stored.T),
+            key + " symmetric covariance",
+        )
+        spectrum = np.linalg.eigvalsh(stored)
+        require(
+            spectrum[0] > 0 and spectrum[-1] / spectrum[0] <= 1e8,
+            key + " positive definite and conditioned",
+        )
+        check("covariance", stored, matrix, scale=np.max(np.abs(matrix)))
+        # Bound the relative quadratic error even along low-variance directions.
+        relative = eigvalsh(stored - matrix, matrix)
+        check("directional_error", relative, np.zeros_like(relative))
         return matrix
 
     def samples(begin, count, step):

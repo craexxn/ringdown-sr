@@ -156,16 +156,39 @@ def test_paired_export_and_independent_audit(diagnostic, tmp_path, monkeypatch):
     diagnostic.run(output, source)
     assert verifier.audit(source, output)["rows"] == 768
 
+    checks = output / "SHA256SUMS"
+
+    def update_hash(file, old_bytes):
+        before = hashlib.sha256(old_bytes).hexdigest()
+        after = hashlib.sha256(file.read_bytes()).hexdigest()
+        checks.write_text(checks.read_text().replace(before, after))
+
+    # A tiny change on the scale of the largest entry can reverse definiteness.
+    archive = output / "matrices.npz"
+    original = archive.read_bytes()
+    with np.load(archive, allow_pickle=False) as data:
+        matrices = dict(data)
+    matrix = matrices["raw_103"]
+    eigen, vectors = np.linalg.eigh(matrix)
+    perturbation = eigen[0] * np.outer(vectors[:, 0], vectors[:, 0])
+    for factor, expected in ((-2, "positive definite"), (0.01, "directional_error")):
+        matrices["raw_103"] = matrix + factor * perturbation
+        np.savez(archive, **matrices)
+        update_hash(archive, original)
+        with pytest.raises(ValueError, match=expected):
+            verifier.audit(source, output)
+        changed = archive.read_bytes()
+        archive.write_bytes(original)
+        update_hash(archive, changed)
+
     # An updated checksum cannot legitimize a duplicated control window.
     table = output / "controls.csv"
-    checks = output / "SHA256SUMS"
-    before = hashlib.sha256(table.read_bytes()).hexdigest()
+    before = table.read_bytes()
     lines = table.read_text().splitlines()
     lines[7] = lines[6]
     table.write_text("\n".join(lines) + "\n")
     with pytest.raises(ValueError, match="checksums"):
         verifier.audit(source, output)
-    after = hashlib.sha256(table.read_bytes()).hexdigest()
-    checks.write_text(checks.read_text().replace(before, after))
+    update_hash(table, before)
     with pytest.raises(ValueError, match="indices"):
         verifier.audit(source, output)
