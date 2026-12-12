@@ -14,10 +14,14 @@ Ein größerer Vorteil für die Kurvenrekonstruktion bei stärkerem Rauschen
 ließ sich für keines der beiden Signale belegen.
 [Ergebnisse der Ergänzung](main_study_matrix_results_manjaro_001.md)
 
-Für die begrenzte Anwendung mit Software-Injektionen in H1/O3b beginnt
-die Bestandsaufnahme mit dem Schnitt aus verfügbarer Messzeit und
-Hardware-Injektionsmasken. Davon hängen die Hintergrunddauern und die
-Zahl unabhängiger GPS-Blöcke ab. [Prüfung der Machbarkeit](hanford_o3b.md)
+In H1/O3b trägt [ein Dezemberabschnitt](hanford_o3b.md) nach allen
+Ausschlüssen ein Training mit 64 s. Der [E64-Budgetvergleich](hanford_e64_budget_001_befund.md)
+an einem Entwicklungszeitpunkt motivierte die begrenzte
+[Prüfung der Vorverarbeitung](hanford_preprocessing_001_befund.md) auf Rauschen.
+Offen ist die Gewichtung der Restfehler nach linearer Vorhersage.
+Der gepaarte synthetische Fenstervergleich und die H1-Fallstudie
+brauchen eigene Festlegungen und sind für Manjaro vorgesehen. Mehrere
+Zeitfenster im Dezember liefern keine unabhängigen Detektorepochen.
 
 Stand 25.11.2026. Der erste wissenschaftliche Hauptlauf endete im
 ersten Signalabschnitt beim Replay. Das Teilarchiv wurde auf Manjaro geprüft.

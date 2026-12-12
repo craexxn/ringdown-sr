@@ -1,5 +1,20 @@
 # Fortsetzungsstand: Ringdown-Kontrollpfade
 
+## Hanford-Vorverarbeitung vom 12.12.2026
+
+[Phase 7](ringdown_recovery_roadmap.md). Die [synthetische Hauptserie](main_study_results_manjaro_002.md)
+und [ihre Ergänzung](main_study_matrix_results_manjaro_001.md) sind abgeschlossen.
+Die [Hanford-Entwicklung](hanford_e64_budget_001_befund.md) führte bis zum
+vollen E64-Budget an einem Zeitpunkt. Auf `codex/hanford-preprocessing`
+ist die [Rauschdiagnose](hanford_preprocessing_001.md) seit
+`94aeec545e1ac87caaf9351291d07af9ea15bcaf` festgelegt. Die
+[Auswertung](hanford_preprocessing_001_befund.md) auf
+`279de880f110fda960ec7d870a53cbad30a9b91c` und die getrennte
+Gegenrechnung bestätigen die Warnungen zur Kalibrierung der linearen
+Vorhersage. Vor weiteren Suchen ist über einen abgegrenzten Test mit
+getrennten Trainingsblöcken für Vorhersage und Restfehler zu entscheiden.
+[Prüf- und Ausführungsstand](results_index.md#hanford-o3b-vorverarbeitung-001)
+
 ## Fortsetzung des geprüften Fallbestands vom 30.11.2026
 
 Leitfadenphase 7. [Manjaro 002](results_index.md#hauptserie-manjaro-002)

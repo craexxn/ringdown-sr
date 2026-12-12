@@ -64,3 +64,27 @@ printf 'Erneuter Export in %s\n' "$ziel/ergebnisse"
 ```
 
 Die Reproduktion erfordert den passenden Projektstand und die gebundenen numerischen Bibliotheken. Ein abweichendes Ergebnis muss vor der Verwendung geklärt werden. Die Auswahl der Originale bleibt davon unberührt.
+
+## Nachprüfung auf einer anderen Cloud-CPU am 12.12.2026
+
+Auf einem Intel Xeon Platinum 8573C wich die Neuberechnung der sauberen
+200-Hz-Kurve in `check_controls.py` an 8 von 103 Werten ab. Der größte
+absolute Unterschied betrug 1,39 × 10⁻¹⁷ in Recheneinheiten. Der exakte
+Vergleich stoppte den ersten Aufruf. Die 16 Originalworker liefen auf
+AMD EPYC 9V74 mit den NumPy-Pfaden X86_V2 und X86_V3. Auf dem Xeon
+erkannte NumPy 2.5.3 zusätzlich X86_V4, AVX512_ICL und AVX512_SPR.
+Die Haswell-Vorgabe für OpenBLAS allein legt diese Pfade nicht fest.
+
+Für den **Replay dieses Archivs auf dieser Xeon-Umgebung** wurde vor den
+Python-Aufrufen zusätzlich folgender Wert in der Shell gesetzt.
+
+```bash
+export NPY_DISABLE_CPU_FEATURES=AVX512_SPR,AVX512_ICL,X86_V4
+```
+
+Damit bestanden die unveränderten Kontrollen und die Verifikation aller
+vier Pakete mit 255 Kandidaten. Der Prüfbericht und die neun weiteren
+Ergebnisdateien einschließlich PDF waren bytegleich. Die 564 internen
+Prüfsummen stimmten vor und nach der Nachrechnung. Die Einstellung gilt
+nur für die Reproduktion dieser Originale auf der geprüften CPU.
+Die Ursache des früheren Shell-Rückgabecodes 1 bleibt offen.
