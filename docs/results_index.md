@@ -1,6 +1,6 @@
 # Ergebnisindex und Archivierungsstand
 
-Stand 03.12.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
+Stand 12.12.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
 nachträglichen Bewertungen. [Ablagerichtlinie](results_archiving.md)
 Serien sind die Indexeinheit, ihre Zellen/Wiederholungen bleiben im Originalbericht.
 Die Aufstellung ist keine Behauptung, dass alle jemals lokal erzeugten Ergebnisse
@@ -26,7 +26,7 @@ Vorlauf, die Bindung der 80 Fälle und der später abgebrochene erste
 Signalabschnitt. Für die Hauptserie Manjaro 002 dokumentiert der
 Abschlussbericht 80 Fälle einschließlich Fortsetzung. Die separate lesende
 Prüfung auf Manjaro bestätigt beide Originalarchive.
-[Hauptserie Manjaro 002](#hauptserie-manjaro-002)
+[Hauptserie Manjaro 002](#hauptserie-manjaro-002) · [Abgeschlossene Ergänzungsserie](#synthetische-ergänzungsserie-manjaro-001)
 
 **Archivierung offen:** Dauerhafte Ablage und eine geprüfte zweite Kopie sind
 hier noch nicht bestätigt. Lokal verfügbare Arbeitskopien werden nicht als
@@ -1246,6 +1246,28 @@ Das geprüfte Nachweispaket `hauptserie-002-familienpruefung.zip` umfasst
 499.709 Bytes und hat SHA-256
 `18dfec5009e3a44f9f95e5703bfffb7af3cc6e163f7e477396d9c3ad9d5fdfb9`.
 Seine zweite Archivkopie ist offen. [Methodik und Aufschlüsselung](main_study_results_manjaro_002.md#nachträgliche-zuordnung-der-284-ursprünglich-ungeklärten-formeln)
+
+### Synthetische Ergänzungsserie Manjaro 001
+
+Am 12.12.2026 ist der Lauf `main-study-matrix-manjaro-001` mit beiden
+Aufrufprotokollen belegt. Der registrierte Ergänzungscontroller ist
+`1ef9622f0ba245ec1618233785b2c0d3929365ea`, der wissenschaftliche Stand
+`b13a8eef308959bffcca4cf4ffa5cc11feebf781`. Die Registrierung bindet
+den ursprünglichen 002-Bericht mit der hier bereits dokumentierten
+Prüfsumme. Von 800 geplanten Paketen sind 160 übernommen und 640 neu.
+Die lesende Verifikation auf Manjaro schloss die Kontrolle von Bericht,
+Galerie, Quellen und Archiv ein. [Auswertung und Nachprüfung](main_study_matrix_results_manjaro_001.md)
+
+| Beleg | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Geprüfter Transfer `matrix-auswertung.tar.gz` | 14.755.627 | `e91865fc853a9fbc676bb4e922b2ae8f73883a980ec8c6077832633d06bb9ff8` |
+| Empfangener Abschlussbericht `final/results.json` | 102.860.678 | `a4693ae14ef9ebb92d7867c2d66a570b3955e765d7b89785678cab53331920b1` |
+| Originalarchiv `matrix-supplement.zip`, laut empfangener Prüfsummendatei | im Transfer offen | `a9c6ded71e0375912bccf3d8d2497ff5f37b6410b5937f03a2bbf2f0a0c0994e` |
+
+Die elf regulären Dateien im Transfer enthalten die Registrierungen und
+Aufrufprotokolle. Das vollständige ZIP, die beiden 002-Originalarchive
+und die vollständige Galerie lagen hier zur erneuten Rohdatenprüfung
+nicht vor. Eine unabhängig geprüfte dauerhafte Zweitkopie steht aus.
 
 ### Technische Hauptserienabnahme vom 23.11.2026
 

@@ -5,7 +5,7 @@ Regression zur Rekonstruktion kurzer Ringdown-Signale.
 
 ## Projektstatus
 
-03.12.2026, Phase 7. Die synthetische Hauptserie auf Manjaro ist abgeschlossen.
+12.12.2026, Phase 7. Die synthetische Hauptserie und ihre Ergänzung sind auf Manjaro abgeschlossen.
 Die lesende Verifikation auf dem Ausführungsrechner bestätigt 80 Fälle,
 davon 24 aus dem ursprünglichen Lauf 002 und 56 aus der Fortsetzung.
 316 von 320 Methodenpaketen lieferten einen auswertbaren Rekonstruktionsfehler.
@@ -19,12 +19,16 @@ ausdrücklich erkennbaren gedämpften Kosinus mit zusätzlichen Termen.
 [Auswertung der Hauptserie](docs/main_study_results_manjaro_002.md) ·
 [Prüfstand und Originalbelege](docs/results_index.md#hauptserie-manjaro-002)
 
-Die geplante Ergänzung untersucht 64, 512 und 4096 s Hintergrund bei zwei
-gemeinsamen Verhältnissen von Signalleistung zu Rauschvarianz. Die verifizierte
-Hauptserie stellt dafür 160 der 800 Methodenpakete bereit. Für die übrigen
-640 sind 2.560 neue Suchstarts vorgesehen. Ein wissenschaftlicher Laufnachweis
-für die Ergänzung steht aus. [Ergänzungsplan](docs/main_study_matrix_supplement.md) ·
-[Manjaro-Anleitung](docs/main_study_matrix_run.md)
+Die Ergänzung mit 64, 512 und 4096 s Hintergrund bei zwei gemeinsamen
+Leistungspegeln lieferte 791 auswertbare Formeln aus 800 Paketen. Bei
+stärkerem AR(1)-Rauschen wurde die Kovarianz bei jeder Verlängerung in allen
+60 Blöcken genauer. Ein größerer Rekonstruktionsvorteil von 4096 gegenüber
+64 s bei stärkerem Rauschen ließ sich für keines der Signale belegen. Bei
+200 Hz waren 28/30 und bei 250 Hz 30/30 primäre Blockvergleiche auswertbar.
+Der Hanford-Versuch mit Injektionen in gemessenen Hintergrund steht aus.
+[Ergebnisse der Ergänzung](docs/main_study_matrix_results_manjaro_001.md) ·
+[Versuchsplan](docs/main_study_matrix_supplement.md) ·
+[Archivstatus](docs/results_index.md#synthetische-ergänzungsserie-manjaro-001)
 
 Am 25.11.2026 endete `main-study-manjaro-001` nach 25 als abgeschlossen
 protokollierten Fällen im ersten Signalabschnitt. Bei einem Kandidaten des
