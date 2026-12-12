@@ -53,12 +53,19 @@ def read_strain(path):
     if hashlib.sha256(raw).hexdigest() != SOURCE:
         raise ValueError("Unexpected H1 archive SHA-256")
     with ZipFile(io.BytesIO(raw)) as archive:
-        arrays = [
-            np.load(io.BytesIO(archive.read(name)), allow_pickle=False)
-            for name in archive.namelist()
-            if name.endswith(".npy")
-        ]
-    (strain,) = [a for a in arrays if a.shape == (295 * FS,) and a.dtype == np.float64]
+        # Bit order is fixed by the pinned manifest. CBC_CAT3 is not required.
+        for name, mask in (("dq", 0b1110111), ("inj", 0b11111)):
+            data = archive.read(f"1260703366/{name}.npy")
+            flags = np.load(io.BytesIO(data), allow_pickle=False)
+            for start, stop, _ in ROLES.values():
+                if flags.shape != (295,) or not np.all(
+                    (flags[start:stop] & mask) == mask
+                ):
+                    raise ValueError(f"Missing H1 {name} clearance")
+        data = archive.read("1260703366/strain.npy")
+        strain = np.load(io.BytesIO(data), allow_pickle=False)
+    if strain.shape != (295 * FS,) or strain.dtype != np.float64:
+        raise ValueError("Unexpected H1 sampling or dtype")
     return strain
 
 

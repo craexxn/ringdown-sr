@@ -192,3 +192,32 @@ def test_paired_export_and_independent_audit(diagnostic, tmp_path, monkeypatch):
     update_hash(table, before)
     with pytest.raises(ValueError, match="indices"):
         verifier.audit(source, output)
+
+
+def test_december_masks_cover_all_used_roles(diagnostic, tmp_path, monkeypatch):
+    import hashlib
+    import io
+    from zipfile import ZIP_STORED, ZipFile
+
+    source = tmp_path / "source.zip"
+    dq = np.full(295, 119, dtype="<u4")  # All required bits, no CBC_CAT3.
+    inj = np.full(295, 31, dtype="<u4")
+    arrays = {"strain": np.zeros(295 * 4096), "dq": dq, "inj": inj}
+
+    def load():
+        with ZipFile(source, "w", compression=ZIP_STORED) as archive:
+            for name, array in arrays.items():
+                data = io.BytesIO()
+                np.save(data, array)
+                archive.writestr(f"1260703366/{name}.npy", data.getvalue())
+        monkeypatch.setattr(
+            diagnostic, "SOURCE", hashlib.sha256(source.read_bytes()).hexdigest()
+        )
+        return diagnostic.read_strain(source)
+
+    np.testing.assert_array_equal(load(), arrays["strain"])
+    for name, second, bit in (("dq", 32, 6), ("inj", 104, 3), ("inj", 255, 4)):
+        arrays[name][second] ^= 1 << bit
+        with pytest.raises(ValueError, match="clearance"):
+            load()
+        arrays[name][second] ^= 1 << bit
