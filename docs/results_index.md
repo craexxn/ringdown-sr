@@ -1286,6 +1286,24 @@ Die Messdaten stammen aus zwei Abschnitten, die E64-Gewichtungsprüfung
 aus einem. Es gab keine wissenschaftlichen Suchstarts. Eine unabhängige
 dauerhafte Zweitkopie ist offen. [Methoden, Einzelwerte und Folgerung](hanford_o3b_rauschpruefung.md)
 
+### Hanford O3b Technischer Vorlauf 001
+
+Am 12.12.2026 wurden in der Cloud die [registrierten Kontrollen](hanford_o3b_vorlauf_001.md)
+für beide Fensterlängen und alle vier gepaarten Amplitudenschätzungen
+auf dem oben gebundenen Messdatenarchiv abgeschlossen. Für Protokoll und
+benutzte Projektmodule gilt `b4a184de59dad1fdbf0e59c7a3171c2a6ea08147`.
+Der externe Treiber und die unabhängigen Prüfroutinen liegen mit allen
+Punktdaten und Abbildungen im Paket `hanford-vorlauf-001.zip`,
+144.497 Bytes, SHA-256
+`792838637c36274605ef129aa811740f9f8f7f8e8ac46a69c86414231793c9fd`.
+Die erste Rechnung dauerte 0,260 s bei 0,258 CPU-s ab der Datenprüfung
+bis zur Berichtsausgabe, ohne Importe, Gegenrechnung und Plot.
+Es gab zwei technische Injektionen bei vorgegebener Form und null freie
+Suchstarts. 23 interne Prüfsummen und der ZIP-Inhalt sind geprüft.
+Die Wiederholung reproduzierte sieben Ergebnisdateien einschließlich PDF
+bytegenau. Der Zeitnachweis enthält eigene Messzeiten. Die dauerhafte
+Zweitkopie ist offen. [Befund und nachträgliche Plausibilitätsprüfung](hanford_o3b_vorlauf_001_befund.md)
+
 ### Synthetische Ergänzungsserie Manjaro 001
 
 Am 12.12.2026 ist der Lauf `main-study-matrix-manjaro-001` mit beiden
