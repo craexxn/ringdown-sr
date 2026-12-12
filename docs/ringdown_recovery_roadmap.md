@@ -24,7 +24,11 @@ In H1/O3b trägt [ein Dezemberabschnitt](hanford_o3b.md) nach allen
 Ausschlüssen ein Training mit 64 s. Der [E64-Budgetvergleich](hanford_e64_budget_001_befund.md)
 an einem Entwicklungszeitpunkt motivierte die begrenzte
 [Prüfung der Vorverarbeitung](hanford_preprocessing_001_befund.md) auf Rauschen.
-Offen ist die Gewichtung der Restfehler nach linearer Vorhersage.
+Die [abschließende Diagnose mit ausgelassenen Zeitblöcken](hanford_preprocessing_002_befund.md)
+ergab nach linearer Vorhersage bei 25 und 50 ms weiterhin zu große
+normierte Fehler in der konstanten Richtung, bei 50 ms auch für beide
+Ringdowns. Diese Vorverarbeitung wird nicht als Standard empfohlen.
+Eine weitere Abstimmung an den bekannten Kontrollzeiten entfällt.
 Der gepaarte synthetische Fenstervergleich und die H1-Fallstudie
 sind für Manjaro vorgesehen. Die H1-Methodenwahl bleibt offen. Mehrere
 Zeitfenster im Dezember liefern keine unabhängigen Detektorepochen.

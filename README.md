@@ -55,7 +55,11 @@ erhöhte der Abzug des Mittels der 64 Vorwerte den Rausch-RMS bei 25 und
 50 ms. Eine lineare Vorhersage aus denselben Vorwerten verringerte ihn um
 92,7 % und 79,3 %. Die Gewichtung des Restrauschens verfehlte jedoch bei
 beiden Längen die technischen Kalibrierungsgrenzen.
-Die Entscheidung für die Fallstudie steht aus.
+Eine [blockweise Schätzung der Restkovarianz](docs/hanford_preprocessing_002_befund.md)
+brachte die mittlere gewichtete Energie bei beiden Längen in den
+Orientierungsbereich. Vier der 14 Kalibrierungsbedingungen blieben verletzt.
+Damit endet die Erprobung der linearen Vorhersage ohne Empfehlung als Standard.
+Die Methodenentscheidung für die Fallstudie steht aus.
 Die synthetische Untersuchung der Fensterlänge und die abschließende
 Hanford-Fallstudie sind als getrennte Versuche auf Manjaro vorgesehen.
 [Befund des Budgetvergleichs](docs/hanford_e64_budget_001_befund.md) ·

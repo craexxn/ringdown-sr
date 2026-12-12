@@ -1381,6 +1381,31 @@ Entpacken bestätigt. Die Gegenrechnung am entpackten Ergebnis reproduzierte
 den Prüfbericht bytegenau. Die dauerhafte Zweitkopie steht aus.
 [Befund und offene Entscheidung](hanford_preprocessing_001_befund.md)
 
+### Hanford O3b Vorverarbeitung 002
+
+[Festlegung](hanford_preprocessing_002.md) auf
+`8a75ef4f275d0754a9dfa7ea221820855a078bc0`. Am 12.12.2026 auf
+`04d9e4057e9aef86a2f03298aa3850a3341e63ec` in der Cloud ausgeführt
+und unabhängig nachgerechnet. Das [Messdatenarchiv](#hanford-o3b-messdatenprüfung-001)
+und die elf Freigaben der drei Rollen wurden erneut geprüft. Die 256
+linearen Referenzzeilen und ihre Schätzungen stimmen exakt mit dem
+[Archiv 001](#hanford-o3b-vorverarbeitung-001) überein. Alle 13 Schätzungen,
+974 blockweisen Trainingsresiduen und 512 Kontrollzeilen sind bestätigt.
+Alle geplanten Rechnungen abgeschlossen, keine Ausfälle oder Abbrüche.
+Vier von 14 Warnschwellen der blockweisen Schätzung verletzt. Keine
+Injektion und keine Suche. [Befund und Entscheidung](hanford_preprocessing_002_befund.md)
+
+`hanford-preprocessing-002.zip`, 8.102.412 Bytes, SHA-256
+`bfa407ae766aa95c4d56d4b13fdfbef61afa7f107bb9eb0f010b33488b1d1842`,
+enthält Programme, Festlegung, Befund, PDF, Plotdaten, Matrizen,
+Einzelwerte und Prüfbericht. 1,377 s Laufzeit und 1,367 CPU-s nach
+Importen einschließlich Grafik und Herkunftsabfrage. Der gesamte
+Aufruf über uv dauerte 2,497 s, die Gegenrechnung separat 1,822 s.
+Die Verpackung und Archivprüfung sind darin nicht enthalten.
+Alle 15 Prüfsummen wurden nach dem Entpacken geprüft und der Prüfbericht
+bytegenau reproduziert. Das Paket liegt im Cloud-Export. Die dauerhafte
+Ablage und Zweitsicherung stehen aus.
+
 ### Synthetische Ergänzungsserie Manjaro 001
 
 Am 12.12.2026 ist der Lauf `main-study-matrix-manjaro-001` mit beiden
