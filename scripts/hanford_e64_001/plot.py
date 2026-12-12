@@ -290,17 +290,17 @@ def finished_pages(task, folder, audit):
         fig,
         0.085,
         0.492,
-        "Erste 25 ms auf der Amplitudenskala des injizierten Signals",
+        "Erste 25 ms im direkten Vergleich mit dem injizierten Signal",
         12.5,
         weight="bold",
     )
     ax = axes(fig, [0.142, 0.302, 0.773, 0.137])
     mask = dense["t_s"] <= 0.025 + 1e-14
-    expo, scale = units(dense["truth"][mask])
+    first = sample["t_s"] <= 0.025 + 1e-14
+    expo, scale = units(
+        dense["truth"][mask], dense["prediction"][mask], sample["prediction"][first]
+    )
     curves(ax, sample, dense, scale, True, poles)
-    bound = 1.12 * float(np.max(np.abs(dense["truth"][mask])) / scale)
-    if bound > 0:
-        ax.set_ylim(-bound, bound)
     ax.set_xlim(0, min(25.0, float(dense["t_s"][-1] * 1000)))
     ax.set_ylabel(rf"Strain [$10^{{{expo}}}$]")
     ax.set_xlabel("Zeit seit Signalbeginn [ms]")
@@ -319,7 +319,7 @@ def finished_pages(task, folder, audit):
         note = (
             f"{pole_note} Die Formel ist dort unbeschränkt.\n"
             f"Oben sind alle {valid} endlichen Vorhersagen des dichten Rasters ({len(dense['t_s'])} Punkte) dargestellt.\n"
-            "Unten ist der sichtbare Strain-Bereich auf die injizierte Amplitude mit 12 % Rand begrenzt."
+            "Unten sind Formel und Injektion auf gemeinsamer Skala ohne die verrauschten Messwerte dargestellt."
         )
         label(fig, 0.085, 0.252, note, 8.8, color=GREY, linespacing=1.34)
     else:
@@ -328,7 +328,7 @@ def finished_pages(task, folder, audit):
             0.085,
             0.244,
             f"Oben sind alle endlichen Vorhersagen gezeigt ({valid} von {len(dense['t_s'])} dichten Punkten).\n"
-            "Unten ist der sichtbare Strain-Bereich auf die injizierte Amplitude mit 12 % Rand begrenzt.",
+            "Unten sind Formel und Injektion auf gemeinsamer Skala ohne die verrauschten Messwerte dargestellt.",
             9,
             color=GREY,
             linespacing=1.40,
@@ -450,7 +450,7 @@ def overview(pairs):
     fig = page(
         "E64 im Hanford-Rauschen",
         "Budgetvergleich der freien Formelsuche für zwei Signale und zwei Suchfenster.\n"
-        "Jeder Vergleich verwendet dieselbe Injektion und dieselbe H1-Rauschrealisierung.",
+        "Pro Signal verwenden beide Fenster dieselbe Injektion und dieselbe H1-Rauschrealisierung.",
     )
     label(
         fig,
@@ -546,6 +546,150 @@ def overview(pairs):
         9.15,
         color=GREY,
         linespacing=1.50,
+    )
+    return fig
+
+
+def error_components(sample, diagnostic):
+    """Reconstruct the orthogonal error decomposition directly from plot points."""
+    truth = sample["truth"][:103]
+    error = sample["prediction"][:103] - truth
+    centered = error - np.mean(error)
+    denominator = np.linalg.norm(truth)
+    total = np.linalg.norm(error) / denominator
+    remainder = np.linalg.norm(centered) / denominator
+    share = diagnostic["constant_share_squared_error_first_103"]
+    if total == 0:
+        if share is not None:
+            raise ValueError("Constant share for a zero error")
+    elif share is None or not np.isclose(
+        share, 1 - (remainder / total) ** 2, rtol=2e-10, atol=1e-14
+    ):
+        raise ValueError("Offset share differs from the original point data")
+    return total, share, remainder
+
+
+def selection_page(pairs, folder, cases):
+    fig = page(
+        "Auswahl und Kurvenfehler",
+        "Die Suche wählt die Formel mit dem geringsten gewichteten Trainingsverlust. Wie nah sie der\n"
+        "sauberen Injektion kommt, zeigt erst der Vergleich auf den ersten 103 Messpunkten.",
+    )
+    label(fig, 0.085, 0.821, "Vier Starts pro Signal und Fenster", 13, weight="bold")
+    ax = axes(fig, [0.285, 0.540, 0.633, 0.217])
+    ax.grid(False)
+    ax.grid(axis="x", alpha=0.25, lw=0.6)
+    ax.axvline(1, ls="--", color=TEAL, lw=1.1)
+    names = []
+    summary = []
+    errors = [1.0]
+    for i, (_, task) in enumerate(pairs):
+        window = 25 if task["n"] == 103 else 50
+        name = f"{task['frequency_hz']} Hz · {window} ms"
+        names.append(name)
+        if i % 2 == 0:
+            ax.axhspan(i - 0.47, i + 0.47, color=LIGHT, lw=0, zorder=-1)
+        for j, member in enumerate(task["members"]):
+            if member["status"] != "completed":
+                continue
+            x = member["nrmse25"]
+            errors.append(x)
+            chosen = member["selected_for_package"]
+            ax.scatter(
+                x,
+                i + (j - 1.5) * 0.20,
+                s=35 if chosen else 20,
+                color=ORANGE if chosen else BLUE,
+                marker="D" if chosen else "o",
+                zorder=3,
+            )
+        if task["status"] != "completed":
+            summary.append([name, "—", "—", "—", "—"])
+            continue
+        sample, _ = csv_rows(task, folder)
+        diagnostic = cases[task["id"]]["post_hoc_offset_diagnostic"]
+        total, share, remainder = error_components(sample, diagnostic)
+        summary.append(
+            [
+                name,
+                number(total),
+                "—" if share is None else number(100 * share, 2) + " %",
+                number(remainder),
+                number(task["weighted_relative_error"]),
+            ]
+        )
+    ax.set_yticks(range(4), names)
+    ax.set_ylim(3.47, -0.47)
+    if min(errors) > 0:
+        ax.set_xscale("log")
+        lower = min(errors) * 0.84
+        upper = max(errors) * 1.2
+        ticks = [
+            a * 10.0**k
+            for k in range(
+                math.floor(math.log10(lower)), math.ceil(math.log10(upper)) + 1
+            )
+            for a in (1, 2, 5)
+            if lower <= a * 10.0**k <= upper
+        ]
+        ax.set_xticks(ticks, [f"{t:g}".replace(".", ",") for t in ticks])
+        ax.set_xlim(lower, upper)
+        ax.minorticks_off()
+        ax.set_xlabel("Relativer Kurvenfehler · logarithmische Skala")
+    else:
+        ax.set_xlabel("Relativer Kurvenfehler")
+    handles = [
+        Line2D([], [], color=ORANGE, ls="None", marker="D", ms=5, label="Paketauswahl"),
+        Line2D([], [], color=BLUE, ls="None", marker="o", ms=5, label="Weitere Starts"),
+        Line2D([], [], color=TEAL, ls="--", lw=1.1, label="Nullkurve"),
+    ]
+    fig.legend(
+        handles=handles,
+        loc="center left",
+        bbox_to_anchor=(0.075, 0.782),
+        frameon=False,
+        ncol=3,
+        fontsize=9.1,
+        columnspacing=2.2,
+    )
+    label(
+        fig,
+        0.085,
+        0.472,
+        "Innerhalb jeder Gruppe folgen von oben nach unten die Starts 1 bis 4.",
+        9,
+        color=GREY,
+    )
+    label(
+        fig, 0.085, 0.419, "Wie viel erklärt ein konstanter Versatz?", 13, weight="bold"
+    )
+    tabulate(
+        fig,
+        (0.09, 0.31, 0.45, 0.634, 0.80),
+        0.373,
+        0.316,
+        (
+            "Signal · Fenster",
+            "Fehler\ngesamt",
+            "Konstanter\nAnteil¹",
+            "Fehler\nRest",
+            "Fehler\ngewichtet²",
+        ),
+        summary,
+        (2,),
+    )
+    label(
+        fig,
+        0.085,
+        0.137,
+        "¹ Anteil des Mittelwerts am quadrierten Fehler der ausgewählten Formel auf den ersten 103 Punkten.\n"
+        "Der Rest ist der relative Fehler nach rechnerischem Abzug dieses Mittelwerts. Er setzt die Kenntnis\n"
+        "der sauberen Injektion voraus. Die nachträgliche Diagnose verändert keine Formel.\n\n"
+        "² Gewichteter Fehler der Originalformel relativ zur gewichteten Norm der sauberen Injektion\n"
+        "über das gesamte Suchfenster. Auch hier entspricht 1 der Nullkurve.",
+        9.0,
+        color=GREY,
+        linespacing=1.4,
     )
     return fig
 
@@ -693,6 +837,9 @@ def main():
         first = overview(pairs)
         output.savefig(first)
         plt.close(first)
+        selection = selection_page(pairs, folder, audit["cases"])
+        output.savefig(selection)
+        plt.close(selection)
         for before, task in pairs:
             if task["status"] == "completed":
                 pages = finished_pages(task, folder, audit["cases"][task["id"]])

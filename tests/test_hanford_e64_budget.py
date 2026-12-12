@@ -253,6 +253,18 @@ def test_witnessed_pole_incompatible_with_only_removable_holes(audit):
         audit.check_domain(project, pole, [1.0])
 
 
+def test_plot_decomposes_only_first_103_and_checks_share():
+    plot = load_script("plot")
+    sample = {
+        "truth": np.ones(205),
+        "prediction": np.r_[np.full(103, 3.0), np.zeros(102)],
+    }
+    field = "constant_share_squared_error_first_103"
+    assert plot.error_components(sample, {field: 1.0}) == pytest.approx((2, 1, 0))
+    with pytest.raises(ValueError, match="Offset share"):
+        plot.error_components(sample, {field: 0.1})
+
+
 def test_early_timeouts_do_not_discard_other_runtime_evidence(
     tmp_path, monkeypatch, audit
 ):
