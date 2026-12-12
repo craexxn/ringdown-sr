@@ -1357,6 +1357,14 @@ Prüfbericht und PDF bytegenau. Die dauerhafte Zweitkopie steht aus.
 [Befund und nachträgliche Fehlerzerlegung](hanford_e64_budget_001_befund.md) ·
 [Prüfanleitung](hanford_e64_budget_replay.md)
 
+### Hanford O3b Vorverarbeitung 001
+
+[Festlegung](hanford_preprocessing_001.md) auf
+`94aeec545e1ac87caaf9351291d07af9ea15bcaf`. Technischer Vergleich
+dreier Transformationen mit dem [Messdatenarchiv](#hanford-o3b-messdatenprüfung-001).
+Die analytischen Kontrollfälle verwenden keine Messdaten. Die H1-Ausführung
+und die Entscheidung zur Vorverarbeitung stehen aus.
+
 ### Synthetische Ergänzungsserie Manjaro 001
 
 Am 12.12.2026 ist der Lauf `main-study-matrix-manjaro-001` mit beiden

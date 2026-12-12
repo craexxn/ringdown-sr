@@ -130,3 +130,39 @@ keine Suche nach einer Grenzfrequenz und keine Änderung der Abtastrate.
   [Modellauswahl](https://github.com/MilesCranmer/pysr_paper/blob/b30687433fb32d3b9784fbedb1480d947dc46fc0/src/tex/ms.tex#L730-L755)
   ist ein weiterer Schritt. Keiner dieser Schritte ist Gegenstand der
   Rauschdiagnose. Die konkrete Vorwertregel ist eine eigene Kontrollfrage.
+
+## Nachrechnung
+
+[Programm](../scripts/hanford_preprocessing.py) ·
+[Referenzfälle](../tests/test_hanford_preprocessing.py) ·
+[Stand der Ausführung](results_index.md#hanford-o3b-vorverarbeitung-001)
+
+Im sauberen Checkout mit gebundener Python-Umgebung ausführen. Für einen
+rein analytischen Test ohne H1-Daten die Zeile mit `--archive` weglassen.
+Jeder Aufruf benötigt ein neues Zielverzeichnis.
+
+```bash
+set -euo pipefail
+export OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+ziel="$(mktemp -d)/diagnose"
+uv run --locked --python 3.12.14 python scripts/hanford_preprocessing.py \
+    --archive "$HOME/Downloads/hanford-messdaten-20261212-075225Z.zip" \
+    --output "$ziel"
+(cd "$ziel" && sha256sum --check SHA256SUMS)
+printf 'Ausgabe in %s\n' "$ziel"
+```
+
+`tones.csv` enthält den RMS-Faktor für einen durchgehenden Sinus. Die
+Leistungen vor und nach Abzug werden jeweils über eine gleichverteilte
+Phase gemittelt. Bei 10 Hz ergibt sich für 25 bzw. 50 ms das 1,1952-
+bzw. 1,5811-Fache der Ausgangsamplitude im RMS-Maß. Der Mittelabzug
+kann also im selben Frequenzband auch verstärken. Das sagt noch nichts
+über die Verteilung der Frequenzen im gemessenen Rauschen aus.
+
+`diagnostic.pdf` zeigt alle Plotdaten aus `tones.csv` und bei H1 auch
+`controls.csv`. Dort ist `start_sample` der nullbasierte Index des ersten
+Analysewerts relativ zu GPS 1260703366. `summary.json` enthält Kennzahlen
+und alle Rasterentscheidungen, `matrices.npz` die sieben verwendeten
+Kovarianzen sowie B. `run.json` dokumentiert Herkunft und Kosten ab
+Programmaufruf nach Importen bis einschließlich Grafik und Herkunftsabfrage.
