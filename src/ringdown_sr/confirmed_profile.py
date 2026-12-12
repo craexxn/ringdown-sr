@@ -36,6 +36,10 @@ NOISE_PLAN = "docs/noise_pilot_plan.md"
 NOISE_PLAN_SHA256 = "2a8e521b7729a668832ca02b0c8dd587d46ddec4010d7657d71e7b4d4d295fb8"
 MAIN_TECHNICAL_FORMAT = "ringdown-sr-main-study-technical-member-1"
 MAIN_WIDTH_FORMAT = "ringdown-sr-main-study-width-member-2"
+WINDOW_WIDTH_FORMAT = "ringdown-sr-window-width-member-1"
+_WIDTH_FORMATS = (MAIN_WIDTH_FORMAT, WINDOW_WIDTH_FORMAT)
+WINDOW_PLAN = "docs/synthetic_window_comparison.md"
+WINDOW_PLAN_SHA256 = "60239cf64e3e35e670fcfc9b6c33159758e4daf24cc81c39390b06d336ddd341"
 WIDTH_STATUS = "reference_width_indeterminate"
 WIDTH_REASON = "reference_width_exceeds_bound"
 WIDTH_FRONT = "width_front.json"
@@ -110,11 +114,15 @@ def source_hashes(*, request=None):
             if _sha256(raw) != NOISE_PLAN_SHA256:
                 raise ValueError("Changed frozen noise-pilot technical plan.")
             names.add(NOISE_PLAN)
-        elif request["format"] in (MAIN_TECHNICAL_FORMAT, MAIN_WIDTH_FORMAT):
+        elif request["format"] in (MAIN_TECHNICAL_FORMAT, *_WIDTH_FORMATS):
             raw = (ROOT / MAIN_PLAN).read_bytes()
             if _sha256(raw) != MAIN_PLAN_SHA256:
                 raise ValueError("Changed frozen main-study technical plan.")
             names.add(MAIN_PLAN)
+            if request["format"] == WINDOW_WIDTH_FORMAT:
+                if _sha256((ROOT / WINDOW_PLAN).read_bytes()) != WINDOW_PLAN_SHA256:
+                    raise ValueError("Changed frozen synthetic window plan.")
+                names.add(WINDOW_PLAN)
     names.update(
         path.relative_to(ROOT).as_posix()
         for path in (ROOT / "src/ringdown_sr").glob("*.py")
@@ -134,7 +142,7 @@ def checked_request(document):
             FORMAT,
             NOISE_TECHNICAL_FORMAT,
             MAIN_TECHNICAL_FORMAT,
-            MAIN_WIDTH_FORMAT,
+            *_WIDTH_FORMATS,
         )
         or document["profile"] != PROFILE
         or type(document["technical"]) is not bool
@@ -151,7 +159,7 @@ def checked_request(document):
     expected = symbolic.SearchBudget(
         seed=document["seed"],
         niterations=MAIN_TECHNICAL_ITERATIONS
-        if document["format"] in (MAIN_TECHNICAL_FORMAT, MAIN_WIDTH_FORMAT)
+        if document["format"] in (MAIN_TECHNICAL_FORMAT, *_WIDTH_FORMATS)
         and document["technical"]
         else NOISE_TECHNICAL_ITERATIONS
         if ten_iteration
@@ -325,8 +333,31 @@ def prepare_main_width_member(
     times, target, matrix = symbolic._inputs(time_s, observed, covariance)
     if times.shape != (103,) or not np.array_equal(times, np.arange(103) / 4096):
         raise ValueError("The main-study width member requires its N103 grid.")
+    return _prepare_width_member(
+        directory, times, target, matrix, seed, technical, MAIN_WIDTH_FORMAT
+    )
+
+
+def prepare_window_width_member(
+    directory, time_s, observed, *, covariance, seed, technical=False
+):
+    """Prepare a weighted N205 search or a single ten-iteration technical probe."""
+    return _prepare_width_member(
+        directory, time_s, observed, covariance, seed, technical, WINDOW_WIDTH_FORMAT
+    )
+
+
+def _check_window_inputs(times, matrix):
+    # The study driver additionally binds the actual K bytes to each registered case.
+    if times.tobytes() != (np.arange(205) / 4096).tobytes() or matrix is None:
+        raise ValueError("The window comparison requires its N205 grid and covariance.")
+
+
+def _prepare_width_member(
+    directory, times, target, matrix, seed, technical, member_format
+):
     request = {
-        "format": MAIN_WIDTH_FORMAT,
+        "format": member_format,
         "profile": PROFILE,
         "seed": seed,
         "technical": technical,
@@ -344,6 +375,8 @@ def _prepare_member(directory, time_s, observed, covariance, request):
     checked_request(request)
     bound_sources = source_hashes(request=request)
     times, target, matrix = symbolic._inputs(time_s, observed, covariance)
+    if request["format"] == WINDOW_WIDTH_FORMAT:
+        _check_window_inputs(times, matrix)
     arrays = {"time_s": times, "observed": target}
     if matrix is not None:
         arrays["covariance"] = matrix
@@ -395,6 +428,8 @@ def verify_prepared(directory):
     if any(value.dtype != np.dtype("float64") for value in arrays.values()):
         raise ValueError("Confirmed-profile inputs must retain Float64 representation.")
     symbolic._inputs(arrays["time_s"], arrays["observed"], arrays.get("covariance"))
+    if request["format"] == WINDOW_WIDTH_FORMAT:
+        _check_window_inputs(arrays["time_s"], arrays.get("covariance"))
     if request["format"] in (MAIN_TECHNICAL_FORMAT, MAIN_WIDTH_FORMAT) and (
         arrays["time_s"].shape != (103,)
         or not np.array_equal(arrays["time_s"], np.arange(103) / 4096)
@@ -482,7 +517,7 @@ class WorkerHooks:
     parameters = staticmethod(parameters)
 
     def prediction_replay(self, *args):
-        if self.request["format"] == MAIN_WIDTH_FORMAT:
+        if self.request["format"] in _WIDTH_FORMATS:
             return width_prediction(*args, on_width=self._mark_width)
         return verify_prediction(*args)
 
@@ -497,14 +532,14 @@ class WorkerHooks:
 
         verify = verify_loss_replay
         if (
-            self.request["format"] == MAIN_WIDTH_FORMAT
+            self.request["format"] in _WIDTH_FORMATS
             and prediction_check["status"] == "indeterminate"
         ):
             verify = width_loss_diagnostic
         return verify(*args, prediction_check=prediction_check, **kwargs)
 
     def withheld_front(self, candidates):
-        if self.request["format"] == MAIN_WIDTH_FORMAT and any(
+        if self.request["format"] in _WIDTH_FORMATS and any(
             row["prediction_replay"]["status"] == "indeterminate" for row in candidates
         ):
             return WIDTH_STATUS, WIDTH_FRONT
@@ -661,7 +696,7 @@ def _verify_origin(metadata, initial, manifest, *, completed):
         or metadata.get("adapter_source_sha256") != manifest["sources"]
         or (
             manifest.get("format")
-            in (NOISE_TECHNICAL_FORMAT, MAIN_TECHNICAL_FORMAT, MAIN_WIDTH_FORMAT)
+            in (NOISE_TECHNICAL_FORMAT, MAIN_TECHNICAL_FORMAT, *_WIDTH_FORMATS)
             and metadata.get("format") != manifest["format"]
         )
     ):
@@ -730,7 +765,7 @@ def run_member(directory, *, deadline):
     if code == 0 and not timed_out:
         status = (
             WIDTH_STATUS
-            if request["format"] == MAIN_WIDTH_FORMAT
+            if request["format"] in _WIDTH_FORMATS
             and metadata.get("phase") == WIDTH_STATUS
             else "completed"
         )
@@ -972,7 +1007,7 @@ def verify_member(directory):
         read(directory, "metadata.json"),
     )
     withheld = (
-        request["format"] == MAIN_WIDTH_FORMAT and outcome.get("status") == WIDTH_STATUS
+        request["format"] in _WIDTH_FORMATS and outcome.get("status") == WIDTH_STATUS
     )
     if (directory / WIDTH_FRONT).exists() != withheld:
         raise ValueError("Inconsistent diagnostic width front.")
@@ -1210,7 +1245,7 @@ def verify_member(directory):
                 "requested_iterations": request["budget"]["niterations"],
             }
             if request["format"]
-            in (NOISE_TECHNICAL_FORMAT, MAIN_TECHNICAL_FORMAT, MAIN_WIDTH_FORMAT)
+            in (NOISE_TECHNICAL_FORMAT, MAIN_TECHNICAL_FORMAT, *_WIDTH_FORMATS)
             else {}
         ),
         **({"width_evidence": width_evidence} if withheld else {}),
