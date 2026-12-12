@@ -1,6 +1,6 @@
 # Leitfaden: wiederholbare Ringdown-Rekonstruktion und Übergang zu Rauschversuchen
 
-Phase 7, Stand 03.12.2026. Die synthetische Hauptserie umfasst 24 ursprüngliche
+Phase 7, Stand 12.12.2026. Die synthetische Hauptserie umfasst 24 ursprüngliche
 und 56 in der Fortsetzung abgeschlossene Fälle. Die vorab festgelegten
 Vergleiche bei 200 und 250 Hz zeigen unter AR(1)-Rauschen keinen verlässlichen
 Rekonstruktionsvorteil durch 4096 gegenüber 64 s Hintergrund. Der Abschlussbericht
@@ -8,12 +8,16 @@ und die separate lesende Verifikation auf Manjaro liegen vor.
 [Hauptserienbefund](main_study_results_manjaro_002.md) ·
 [Ergebnisindex](results_index.md#hauptserie-manjaro-002)
 
-Als Nächstes untersucht die bereits festgelegte Matrix aus drei Hintergrunddauern
-und zwei gemeinsamen Leistungspegeln, ob sich der Dauereffekt mit dem Rauschpegel
-ändert. Für die Matrix sind 160 Paketausgaben aus Lauf 002 anrechenbar und
-640 neue Viererpakete geplant. Für ihre Ausführung liegt noch kein Laufnachweis
-vor. [Ergänzungsplan](main_study_matrix_supplement.md) ·
-[Laufweg](main_study_matrix_run.md)
+Die abgeschlossene Ergänzung lieferte 791 auswertbare Formeln in
+800 Paketen. Längerer Hintergrund verbesserte die Kovarianzschätzung.
+Ein größerer Vorteil für die Kurvenrekonstruktion bei stärkerem Rauschen
+ließ sich für keines der beiden Signale belegen.
+[Ergebnisse der Ergänzung](main_study_matrix_results_manjaro_001.md)
+
+Für die begrenzte Anwendung mit Software-Injektionen in H1/O3b beginnt
+die Bestandsaufnahme mit dem Schnitt aus verfügbarer Messzeit und
+Hardware-Injektionsmasken. Davon hängen die Hintergrunddauern und die
+Zahl unabhängiger GPS-Blöcke ab. [Prüfung der Machbarkeit](hanford_o3b.md)
 
 Stand 25.11.2026. Der erste wissenschaftliche Hauptlauf endete im
 ersten Signalabschnitt beim Replay. Das Teilarchiv wurde auf Manjaro geprüft.
