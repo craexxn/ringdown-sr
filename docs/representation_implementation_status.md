@@ -7,8 +7,12 @@ und [ihre Ergänzung](main_study_matrix_results_manjaro_001.md) sind abgeschloss
 Die [Hanford-Entwicklung](hanford_e64_budget_001_befund.md) führte bis zum
 vollen E64-Budget an einem Zeitpunkt. Auf `codex/hanford-preprocessing`
 ist die [Rauschdiagnose](hanford_preprocessing_001.md) seit
-`94aeec545e1ac87caaf9351291d07af9ea15bcaf` festgelegt. Sie prüft beide
-Fensterlängen vor einer Entscheidung über weitere Suchen.
+`94aeec545e1ac87caaf9351291d07af9ea15bcaf` festgelegt. Die
+[Auswertung](hanford_preprocessing_001_befund.md) auf
+`279de880f110fda960ec7d870a53cbad30a9b91c` und die getrennte
+Gegenrechnung bestätigen die Warnungen zur Kalibrierung der linearen
+Vorhersage. Vor weiteren Suchen ist über einen abgegrenzten Test mit
+getrennten Trainingsblöcken für Vorhersage und Restfehler zu entscheiden.
 [Prüf- und Ausführungsstand](results_index.md#hanford-o3b-vorverarbeitung-001)
 
 ## Fortsetzung des geprüften Fallbestands vom 30.11.2026

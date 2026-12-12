@@ -16,10 +16,10 @@ ließ sich für keines der beiden Signale belegen.
 
 In H1/O3b trägt [ein Dezemberabschnitt](hanford_o3b.md) nach allen
 Ausschlüssen ein Training mit 64 s. Der [E64-Budgetvergleich](hanford_e64_budget_001_befund.md)
-an einem Entwicklungszeitpunkt motiviert eine begrenzte
-[Prüfung der Vorverarbeitung](hanford_preprocessing_001.md) auf Rauschen.
-Erst nach dieser Prüfung ist über die Methode für die Fallstudie zu
-entscheiden. Der gepaarte synthetische Fenstervergleich und die H1-Fallstudie
+an einem Entwicklungszeitpunkt motivierte die begrenzte
+[Prüfung der Vorverarbeitung](hanford_preprocessing_001_befund.md) auf Rauschen.
+Offen ist die Gewichtung der Restfehler nach linearer Vorhersage.
+Der gepaarte synthetische Fenstervergleich und die H1-Fallstudie
 brauchen eigene Festlegungen und sind für Manjaro vorgesehen. Mehrere
 Zeitfenster im Dezember liefern keine unabhängigen Detektorepochen.
 
