@@ -30,10 +30,12 @@ nach allen fünf Hardware-Injektionsmasken und den beiden gewählten Qualitätsf
 Die geprüften Katalogzeiten lassen beide Abschnitte bestehen. Im längeren
 Abschnitt reicht die Messzeit für 64 s Schätzertraining. Die Rauschamplitude
 um 200 und 250 Hz hängt dort wenig von der Platzierung des 64-s-Fensters ab.
-Die Gewichtung der synthetischen Studie unterschätzt auf diesen Daten die
-mittlere gewichtete Rauschleistung deutlich. Ein feineres Schrumpfungsraster
-verbessert die Kalibrierung in der explorativen Prüfung. Vor einer Injektion
-sind Schätzer, Datenrollen und Amplitudenregel festzulegen.
+Das feinere Schrumpfungsraster bestand die vorab festgelegte technische
+Kontrolle an 128 neuen Zeitpunkten für 25 und 50 ms. Bei zwei Injektionen
+in Kopien desselben H1-Fensters lagen die Amplitudenschätzungen bei bekannter
+Signalform 6 bis 11 % über der eingegebenen Amplitude. Der nächste Schritt
+ist die technische Prüfung der freien Formelsuche auf diesen Eingaben.
+[Hanford-Vorlauf mit Injektionen](docs/hanford_o3b_vorlauf_001_befund.md) ·
 [Zeitreihen, Spektren und Gewichtung](docs/hanford_o3b_rauschpruefung.md) ·
 [Hanford-Verfügbarkeit und Fenstervergleich](docs/hanford_o3b.md) ·
 [Ergebnisse der Ergänzung](docs/main_study_matrix_results_manjaro_001.md) ·
