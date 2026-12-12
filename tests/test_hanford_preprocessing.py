@@ -129,3 +129,43 @@ def test_archive_binding_before_parsing_and_no_overwrite(diagnostic, tmp_path):
     with pytest.raises(FileExistsError):
         diagnostic.run(tmp_path, None)
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_paired_export_and_independent_audit(diagnostic, tmp_path, monkeypatch):
+    import hashlib
+    import sys
+
+    monkeypatch.setitem(sys.modules, "hanford_preprocessing", diagnostic)
+    path = Path(diagnostic.__file__).with_name("verify_hanford_preprocessing.py")
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    verifier = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(verifier)
+
+    # Model slow motion plus independent noise, with a large condition number.
+    t = np.arange(295 * 4096) / 4096
+    rng = np.random.default_rng(20261212)
+    strain = 1e-20 * (
+        np.sin(2 * np.pi * 6.51 * t)
+        + 0.42 * np.cos(2 * np.pi * 11.87 * t)
+        + 0.0004 * rng.standard_normal(len(t))
+    )
+    monkeypatch.setattr(diagnostic, "read_strain", lambda path: strain)
+    monkeypatch.setattr(verifier, "read_strain", diagnostic.read_strain)
+    output = tmp_path / "output"
+    source = tmp_path / "synthetic"
+    diagnostic.run(output, source)
+    assert verifier.audit(source, output)["rows"] == 768
+
+    # An updated checksum cannot legitimize a duplicated control window.
+    table = output / "controls.csv"
+    checks = output / "SHA256SUMS"
+    before = hashlib.sha256(table.read_bytes()).hexdigest()
+    lines = table.read_text().splitlines()
+    lines[7] = lines[6]
+    table.write_text("\n".join(lines) + "\n")
+    with pytest.raises(ValueError, match="checksums"):
+        verifier.audit(source, output)
+    after = hashlib.sha256(table.read_bytes()).hexdigest()
+    checks.write_text(checks.read_text().replace(before, after))
+    with pytest.raises(ValueError, match="indices"):
+        verifier.audit(source, output)

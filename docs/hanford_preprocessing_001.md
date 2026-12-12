@@ -166,3 +166,33 @@ Analysewerts relativ zu GPS 1260703366. `summary.json` enthält Kennzahlen
 und alle Rasterentscheidungen, `matrices.npz` die sieben verwendeten
 Kovarianzen sowie B. `run.json` dokumentiert Herkunft und Kosten ab
 Programmaufruf nach Importen bis einschließlich Grafik und Herkunftsabfrage.
+
+## Unabhängige numerische Gegenrechnung
+
+Der [separate Prüfer](../scripts/verify_hanford_preprocessing.py) verwendet
+denselben an die SHA-256 gebundenen Archivleser. Er bildet die Zeitblöcke
+über explizite Indizes, bewertet das Raster per Singulärwertzerlegung und
+berechnet die Vorhersage durch ein um den Regularisierungsterm erweitertes
+Ausgleichsproblem. Er prüft die sieben α-Entscheidungen, die gespeicherten
+Matrizen, alle 768 Kontrollzeilen sowie die Kennzahlen über direkte lineare
+Gleichungen. Für die zusätzliche Information löst er das kürzere System
+eigens. Die Validierung wird beim linearen Verfahren zweimal verwendet,
+für die gemeinsame Matrix und danach für die Restkovarianz. Alle berichteten
+Kontrollwerte stammen aus der davon getrennten Entwicklungsrolle.
+
+```bash
+uv run --locked --python 3.12.14 python scripts/verify_hanford_preprocessing.py \
+    --archive "$HOME/Downloads/hanford-messdaten-20261212-075225Z.zip" \
+    --result "$ziel"
+```
+
+Raster, Auswahl und Zeitindizes müssen exakt stimmen. Als numerische
+Diagnosegrenze gilt vorab 64 · ε₆₄ · 10⁸ ≈ 1,42 × 10⁻⁶ für die skalierten
+Abweichungen. Die Konditionsgrenze motiviert den Faktor 10⁸, der Faktor
+64 ist eine Reserve für mehrere Rechenschritte. Das ist keine garantierte
+Fehlerschranke und ändert keinen Such- oder Replayprüfer. Bei bereits
+verworfenen Matrizen gilt für den Vergleich der Konditionszahl deren eigener
+höherer Wert als Faktor. Bezugsgröße ist der größere Wert aus eins und dem
+Betrag des Referenzwerts, für Kovarianzen das betragsgrößte Matrixelement,
+für Information und Amplituden-RMS der Referenzwert selbst. Die Ausgabe
+enthält auch die maximalen absoluten Abweichungen.
