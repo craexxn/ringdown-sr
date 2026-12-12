@@ -1304,6 +1304,31 @@ Die Wiederholung reproduzierte sieben Ergebnisdateien einschließlich PDF
 bytegenau. Der Zeitnachweis enthält eigene Messzeiten. Die dauerhafte
 Zweitkopie ist offen. [Befund und nachträgliche Plausibilitätsprüfung](hanford_o3b_vorlauf_001_befund.md)
 
+### Hanford O3b Freie Formelsuche 001
+
+Am 12.12.2026 wurden in der Cloud alle acht [technischen Suchen](hanford_pysr_technical_001.md)
+auf den beiden Injektionen des vorherigen Vorlaufs abgeschlossen. Die Festlegung
+`cf50c2ae6f19df589de09a6f3f4b4b9d6a7ba8f6` ging dem ersten Suchstart voraus.
+Ausführungsstand des Projekts war `475d5e0fb8405382e0bc0c496c1c1573fa426a23`.
+Der externe Treiber `code/technical.py` hat SHA-256
+`8dde407caa960cf576df09d5f359f7b4800c0c91d4584c9e26fa117f599e0053`.
+Das Paket `hanford-pysr-001.zip`, 4.399.328 Bytes, SHA-256
+`da38500ac646a860203d2ec6b1cc77061e7167ecd390a438dea8e9e5b4ad5b87`,
+enthält Eingaben, Originalworker, Prüfroutinen, getrennte Auswertung,
+Originalformeln, Punktdaten und den PDF-Bericht.
+
+Alle acht Worker mit je zehn Iterationen endeten ohne Ausfall oder Ersatz.
+Die Summe der überlappenden Workerzeiten beträgt 2.771,053 s bei 723,360 CPU-s.
+Von der ersten Startmarke bis zum letzten gespeicherten Workerabschluss
+vergingen rund 713 s. Eine Gesamtmessung einschließlich Vorbereitung,
+Nachprüfung und Archivierung liegt nicht vor. Das lesende Projektreplay und
+die separate Nachrechnung am entpackten Archiv bestätigten die 40 Kandidaten.
+Alle 32.776 zusätzlichen Rasterpunkte und 277 internen Prüfsummen sind geprüft.
+Die Wiederholung der Auswertung reproduzierte Kennzahlen, Punktdaten,
+Intervallprüfung und Verlusttabelle bytegenau. Es gab keine wissenschaftlichen
+Viererpakete. Die dauerhafte Zweitkopie steht aus.
+[Befund und nachträgliche Diagnosen](hanford_pysr_technical_001_befund.md)
+
 ### Synthetische Ergänzungsserie Manjaro 001
 
 Am 12.12.2026 ist der Lauf `main-study-matrix-manjaro-001` mit beiden

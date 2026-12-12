@@ -33,8 +33,14 @@ um 200 und 250 Hz hängt dort wenig von der Platzierung des 64-s-Fensters ab.
 Das feinere Schrumpfungsraster bestand die vorab festgelegte technische
 Kontrolle an 128 neuen Zeitpunkten für 25 und 50 ms. Bei zwei Injektionen
 in Kopien desselben H1-Fensters lagen die Amplitudenschätzungen bei bekannter
-Signalform 6 bis 11 % über der eingegebenen Amplitude. Der nächste Schritt
-ist die technische Prüfung der freien Formelsuche auf diesen Eingaben.
+Signalform 6 bis 11 % über der eingegebenen Amplitude.
+In der freien Suche mit je zehn Iterationen übertraf keine der acht
+ausgewählten Formeln die Nullkurve auf den ersten 103 Messpunkten.
+Die E64-Gewichtung bevorzugte in der nachträglichen Verlustprüfung in
+allen vier Fällen die saubere Injektion gegenüber der gefundenen Formel.
+Als Nächstes sollen Suchbudget und Vorverarbeitung an Entwicklungsdaten
+geprüft werden. Die Hanford-Fallstudie bleibt offen.
+[Freie Formelsuche im H1-Rauschen](docs/hanford_pysr_technical_001_befund.md) ·
 [Hanford-Vorlauf mit Injektionen](docs/hanford_o3b_vorlauf_001_befund.md) ·
 [Zeitreihen, Spektren und Gewichtung](docs/hanford_o3b_rauschpruefung.md) ·
 [Hanford-Verfügbarkeit und Fenstervergleich](docs/hanford_o3b.md) ·
