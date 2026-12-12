@@ -25,7 +25,9 @@ stärkerem AR(1)-Rauschen wurde die Kovarianz bei jeder Verlängerung in allen
 60 Blöcken genauer. Ein größerer Rekonstruktionsvorteil von 4096 gegenüber
 64 s bei stärkerem Rauschen ließ sich für keines der Signale belegen. Bei
 200 Hz waren 28/30 und bei 250 Hz 30/30 primäre Blockvergleiche auswertbar.
-Der Hanford-Versuch mit Injektionen in gemessenen Hintergrund steht aus.
+Für den Hanford-Versuch ist die Prüfung der O3b-Messzeit und der
+Hardware-Injektionsmasken vorbereitet. Die Auswahl der GPS-Blöcke steht aus.
+[Hanford-Verfügbarkeit und Fenstervergleich](docs/hanford_o3b.md) ·
 [Ergebnisse der Ergänzung](docs/main_study_matrix_results_manjaro_001.md) ·
 [Versuchsplan](docs/main_study_matrix_supplement.md) ·
 [Archivstatus](docs/results_index.md#synthetische-ergänzungsserie-manjaro-001)
