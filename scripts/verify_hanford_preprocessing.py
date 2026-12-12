@@ -3,8 +3,10 @@
 import argparse
 import csv
 import hashlib
+import io
 import json
 from pathlib import Path
+from zipfile import ZipFile
 
 import numpy as np
 from hanford_preprocessing import SOURCE, read_strain
@@ -40,7 +42,39 @@ def require(ok, label):
         raise ValueError(f"Mismatch in {label}")
 
 
-def audit(source, result):
+def compare_reference(path, summary, matrices, rows):
+    """Check exact reproduction against the original 001 export on the same host."""
+    raw = path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    require(
+        digest == "0f3a5aaffcbe7e9801520a972818b698860b78a0a47de97de9fcb8812aa5037d",
+        "001 archive",
+    )
+    prefix = "hanford-preprocessing-001/results/"
+    with ZipFile(io.BytesIO(raw)) as archive:
+        original = json.loads(archive.read(prefix + "summary.json"))
+        require(original["joint"] == summary["joint"], "001 joint")
+        for key in ("linear_103", "linear_205"):
+            case = dict(summary["cases"][key])
+            del case["warnings"]
+            require(case == original["cases"][key], "001 " + key)
+        with np.load(
+            io.BytesIO(archive.read(prefix + "matrices.npz")), allow_pickle=False
+        ) as arrays:
+            for key in ("joint", "forecast", "linear_103", "linear_205"):
+                require(np.array_equal(arrays[key], matrices[key]), "001 matrix " + key)
+        old = csv.DictReader(
+            io.StringIO(archive.read(prefix + "controls.csv").decode())
+        )
+        require(
+            [r for r in rows if r["arm"] == "linear"]
+            == [r for r in old if r["arm"] == "linear"],
+            "001 controls",
+        )
+    return digest
+
+
+def audit(source, result, *, blocked=False, reference=None):
     """Reuse only the pinned archive reader, recomputing from the original samples."""
     strain = read_strain(source)
     receipt = json.loads((result / "run.json").read_text())
@@ -51,8 +85,9 @@ def audit(source, result):
         "matrices.npz",
         "run.json",
         "summary.json",
-        "tones.csv",
     )
+    if not blocked:
+        files += ("tones.csv",)
     checks = [
         f"{hashlib.sha256((result / name).read_bytes()).hexdigest()}  {name}"
         for name in files
@@ -64,13 +99,18 @@ def audit(source, result):
         matrices = dict(archive)
     with (result / "controls.csv").open(newline="") as stream:
         rows = list(csv.DictReader(stream))
-    cases = {f"{arm}_{n}" for arm in ("raw", "mean", "linear") for n in (103, 205)}
+    arms = ("linear", "blocked") if blocked else ("raw", "mean", "linear")
+    cases = {f"{arm}_{n}" for arm in arms for n in (103, 205)}
+    expected = cases | {"joint", "forecast"}
+    if blocked:
+        expected.add("residuals")
+        for fold in range(8):
+            expected.update({f"fold_joint_{fold}", f"fold_forecast_{fold}"})
     require(
-        set(summary["cases"]) == cases
-        and set(matrices) == cases | {"joint", "forecast"},
+        set(summary["cases"]) == cases and set(matrices) == expected,
         "cases",
     )
-    require(len(rows) == 6 * 128, "row count")
+    require(len(rows) == len(cases) * 128, "row count")
     differences = {}
 
     def check(field, recorded, ref, *, scale=None, tol=TOL):
@@ -85,8 +125,7 @@ def audit(source, result):
         stats["absolute"] = max(stats["absolute"], float(np.max(delta)))
         stats["scaled"] = max(stats["scaled"], scaled)
 
-    def estimate(key, train, valid):
-        case = summary["joint"] if key == "joint" else summary["cases"][key]
+    def estimate(key, train, valid, case):
         _, singular, vt = np.linalg.svd(train, full_matrices=False)
         eigen = singular**2 / len(train)
         powers = np.mean((valid @ vt.T) ** 2, axis=0)
@@ -146,27 +185,56 @@ def audit(source, result):
         samples(104, 128, 1024),
         samples(224, 128, 1024),
     )
-    estimate("joint", train, valid)
-    a = summary["joint"]["alpha"]
-    # Ridge solution via an augmented design, no inversion of the normal matrix.
-    x = np.sqrt(1 - a) * train
-    penalty = np.sqrt(a * np.sum(train**2) / 269)
-    design = np.vstack((x[:, :64], penalty * np.eye(64)))
-    target = np.vstack((x[:, 64:], np.zeros((64, 205))))
-    b = np.linalg.lstsq(design, target, rcond=None)[0].T
-    check("forecast", matrices["forecast"], b)
 
-    for arm, coeff in [
-        ("raw", np.zeros_like(b)),
-        ("mean", np.full_like(b, 1 / 64)),
-        ("linear", b),
-    ]:
+    def forecast(training, record, joint_key, forecast_key):
+        estimate(joint_key, training, valid, record)
+        a = record["alpha"]
+        # Ridge solution via an augmented design, no inversion of the normal matrix.
+        x = np.sqrt(1 - a) * training
+        penalty = np.sqrt(a * np.sum(training**2) / 269)
+        design = np.vstack((x[:, :64], penalty * np.eye(64)))
+        target = np.vstack((x[:, 64:], np.zeros((64, 205))))
+        b = np.linalg.lstsq(design, target, rcond=None)[0].T
+        check(forecast_key, matrices[forecast_key], b)
+        return b
+
+    b = forecast(train, summary["joint"], "joint", "forecast")
+    coefficients = {
+        "raw": np.zeros_like(b),
+        "mean": np.full_like(b, 1 / 64),
+        "linear": b,
+    }
+    if blocked:
+        coefficients = {"linear": b, "blocked": b}
+        residuals = np.empty((974, 205))
+        # Independent boundaries for the six longer and two shorter folds.
+        start = 0
+        for fold, record in zip(range(8), summary["folds"], strict=True):
+            stop = start + (122 if fold < 6 else 121)
+            retained = np.vstack((train[: max(0, start - 122)], train[stop + 122 :]))
+            require(
+                (record["start"], record["stop"], record["fit_count"])
+                == (start, stop, len(retained)),
+                f"fold {fold} assignment",
+            )
+            local = forecast(
+                retained, record, f"fold_joint_{fold}", f"fold_forecast_{fold}"
+            )
+            residuals[start:stop] = (
+                train[start:stop] @ np.hstack((-local, np.eye(205))).T
+            )
+            start = stop
+        check("residuals", matrices["residuals"], residuals)
+
+    for arm, coeff in coefficients.items():
         operator = np.hstack((-coeff, np.eye(205)))
         for n in (103, 205):
             key = f"{arm}_{n}"
             info = summary["cases"][key]
             y, v, noise = (m @ operator[:n].T for m in (train, valid, control))
-            c = estimate(key, y, v)
+            if arm == "blocked":
+                y = residuals[:, :n]
+            c = estimate(key, y, v, info)
             group = [r for r in rows if r["arm"] == arm and int(r["n"]) == n]
             require(
                 [int(r["index"]) for r in group] == list(range(128)), key + " indices"
@@ -186,6 +254,7 @@ def audit(source, result):
                 "q_per_sample": q,
             }
             check("q_per_sample", info["q_per_sample"], q.mean())
+            warnings = [] if 0.75 <= q.mean() <= 1.25 else ["q_per_sample"]
             for field, column in [
                 ("mean_rms", "mean"),
                 ("total_rms", "rms"),
@@ -206,19 +275,58 @@ def audit(source, result):
                 check("information", info[name]["information"], i, scale=i)
                 check("z_mean", info[name]["z_mean"], z.mean())
                 check("z2_mean", info[name]["z2_mean"], z @ z / 128)
+                if abs(z.mean()) > 0.30:
+                    warnings.append(f"{name}.z_mean")
+                if not 0.60 <= z @ z / 128 <= 1.40:
+                    warnings.append(f"{name}.z2_mean")
                 amp = np.linalg.norm(z) / np.sqrt(128 * i)
                 check("amplitude_rms", info[name]["amplitude_rms"], amp, scale=amp)
                 if n == 205:
                     j = u[:103] @ np.linalg.solve(c[:103, :103], u[:103])
                     check("extra_fraction", info[name]["extra_fraction"], 1 - j / i)
+            if blocked:
+                require(info["warnings"] == warnings, key + " warnings")
             for column, values in data.items():
                 check("rows_" + column, [r[column] for r in group], values)
-    return {"tolerance": TOL, "rows": len(rows), "max_differences": differences}
+    report = {"tolerance": TOL, "rows": len(rows), "max_differences": differences}
+    if blocked:
+        for n in (103, 205):
+            for field in ("total_rms", "mean_rms", "centered_rms"):
+                require(
+                    summary["cases"][f"linear_{n}"][field]
+                    == summary["cases"][f"blocked_{n}"][field],
+                    field + " pairing",
+                )
+    if reference is not None:
+        require(blocked, "reference requires blocked comparison")
+        report["exact_reference_sha256"] = compare_reference(
+            reference, summary, matrices, rows
+        )
+    return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", required=True, type=Path)
     parser.add_argument("--result", required=True, type=Path)
+    parser.add_argument(
+        "--blocked", action="store_true", help="Audit blocked prediction 002"
+    )
+    parser.add_argument(
+        "--reference",
+        type=Path,
+        help="Also require exact linear agreement with the 001 ZIP",
+    )
     args = parser.parse_args()
-    print(json.dumps(audit(args.archive, args.result), indent=2, allow_nan=False))
+    print(
+        json.dumps(
+            audit(
+                args.archive,
+                args.result,
+                blocked=args.blocked,
+                reference=args.reference,
+            ),
+            indent=2,
+            allow_nan=False,
+        )
+    )

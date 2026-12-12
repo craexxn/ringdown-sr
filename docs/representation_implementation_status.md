@@ -11,9 +11,15 @@ ist die [Rauschdiagnose](hanford_preprocessing_001.md) seit
 [Auswertung](hanford_preprocessing_001_befund.md) auf
 `279de880f110fda960ec7d870a53cbad30a9b91c` und die getrennte
 Gegenrechnung bestätigen die Warnungen zur Kalibrierung der linearen
-Vorhersage. Vor weiteren Suchen ist über einen abgegrenzten Test mit
-getrennten Trainingsblöcken für Vorhersage und Restfehler zu entscheiden.
-[Prüf- und Ausführungsstand](results_index.md#hanford-o3b-vorverarbeitung-001)
+Vorhersage. Der [abschließende Test](hanford_preprocessing_002_befund.md)
+auf `codex/hanford-blocked-prediction` verwendete acht ausgelassene
+Trainingsblöcke. Der saubere Ausführungsstand
+`04d9e4057e9aef86a2f03298aa3850a3341e63ec` reproduzierte die lineare
+Referenz aus 001 exakt. Vier Warnungen bleiben. Die Vorhersage wird
+nicht als Standard empfohlen. Als Nächstes steht die Planung des
+gepaarten synthetischen Fenstervergleichs samt Prüfung der vorhandenen
+25-ms-Eingaben und -Ausgaben an. Keine wissenschaftliche Serie freigegeben.
+[Prüf- und Ausführungsstand](results_index.md#hanford-o3b-vorverarbeitung-002)
 
 ## Fortsetzung des geprüften Fallbestands vom 30.11.2026
 
