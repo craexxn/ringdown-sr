@@ -12,9 +12,16 @@ import zipfile
 from contextlib import nullcontext
 from pathlib import Path
 
-from main_study_resume_cases import _fsync
-
 MANIFEST = "SHA256SUMS"
+
+
+def _fsync(path):
+    """Persist a staged file or its enclosing directory on Manjaro."""
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
 
 
 def _regular(path):

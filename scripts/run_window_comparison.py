@@ -43,7 +43,12 @@ def _layout(root, *, technical, write):
             raise ValueError("Redirected window run artifact.")
         if path.name.startswith(".writing-") and path.is_file():
             continue
-        if path.name in ("registration.json", "status.json") and path.is_file() or path.name in ("slots", "final") and path.is_dir():
+        if (
+            path.name in ("registration.json", "status.json")
+            and path.is_file()
+            or path.name in ("slots", "final")
+            and path.is_dir()
+        ):
             names.add(path.name)
         else:
             raise ValueError("Unknown window run artifact: " + path.name)

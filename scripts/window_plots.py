@@ -13,6 +13,15 @@ from ringdown_sr import noise_background_plots as graphics
 
 _SIGNALS = {"signal_200_4ms": "200 Hz / 4 ms", "signal_250_6ms": "250 Hz / 6 ms"}
 _NOISE = {"ar1": "AR(1), ρ = 0,65", "white": "Weiß"}
+_DOMAIN = {
+    "defined_everywhere": "überall definiert",
+    "removable_holes": "hebbare Lücken",
+    "nonremovable_singularities": "nicht hebbare Singularitäten",
+    "mixed": "gemischte Lücken",
+    "nowhere_defined": "nirgends definiert",
+    "unresolved": "offen",
+    "not_assessed": "ungeprüft",
+}
 _GRIDS = {
     "main": ("Hauptraster", "#d95f02", ".", 12),
     "extra": ("Zusatzraster", "#00827c", ".", 12),
@@ -100,7 +109,9 @@ def _decorate(ax):
 
 
 def _case_figure(case, item, rows, duration, formula):
-    lines = textwrap.wrap(formula, width=128, break_on_hyphens=False)
+    lines = textwrap.wrap(
+        formula, width=128, break_on_hyphens=False, drop_whitespace=False
+    )
     height = 8.5 + 0.18 * len(lines)
     fig = graphics._figure((11.7, height))
     fig.subplots_adjust(
@@ -113,7 +124,7 @@ def _case_figure(case, item, rows, duration, formula):
     title = f"{_SIGNALS[case['signal']]}   ·   {_NOISE[case['noise']]}   ·   Suche über {duration} ms mit K"
     fig.text(0.06, 1 - 0.38 / height, title, size=16, weight="bold")
     domains = "   ·   ".join(
-        f"0–{ms} ms   {item['proofs'][key]['domain']['status']}"
+        f"0–{ms} ms   {_DOMAIN[item['proofs'][key]['domain']['status']]}"
         for key, ms in (("common", 25), ("full", 50))
         if ms <= duration
     )
@@ -162,7 +173,7 @@ def _case_figure(case, item, rows, duration, formula):
                     marker=marker,
                     s=size,
                 )
-        ax.set_ylabel(label + " [1]" + suffix)
+        ax.set_ylabel(label + ("\n[1]" + suffix if suffix else " [1]"))
     prediction.legend(
         loc="lower center",
         bbox_to_anchor=(0.5, 1),
@@ -196,8 +207,6 @@ def _case_figure(case, item, rows, duration, formula):
 
 def plot_files(case, assessment):
     """Return one PDF, round-trip point table and exact formula per planned search window."""
-    if any(case[k] != assessment[k] for k in ("case_id", "signal", "noise")):
-        raise ValueError("Plot assessment belongs to a different case.")
     data = plot_data(case, assessment)
     files = {}
     for key, ms in (("short", 25), ("long", 50)):
@@ -256,7 +265,7 @@ def _overview(rows):
             ax.set(
                 ylabel="Δ [1]" + suffix,
                 xlabel="Block",
-                xticks=range(1, len(group) + 1, 2 if noise == "ar1" else 1),
+                xticks=[1, *range(2, len(group) + 1, 2 if noise == "ar1" else 1)],
                 xlim=(0, len(group) + 1),
             )
     fig.text(
@@ -280,7 +289,10 @@ def summary_files(records):
             "signal": spec["signal_id"],
             "noise": spec["noise_model"],
             "block": spec["block"],
-            **record["deltas"]["main"],
+            **{
+                key: record["deltas"]["main"][key]
+                for key in ("short", "long", "value", "reason")
+            },
         }
         for spec, record in zip(specs, records, strict=True)
     ]

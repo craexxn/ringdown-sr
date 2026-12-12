@@ -45,7 +45,12 @@ def test_monitor_keeps_technical_interrupted_and_live_work_separate(tmp_path):
     science = tmp_path / "science"
     _write(
         science / "status.json",
-        {"technical": False, "current": CASE, "slots_checked": 0, "elapsed_seconds": 123.25},
+        {
+            "technical": False,
+            "current": CASE,
+            "slots_checked": 0,
+            "elapsed_seconds": 123.25,
+        },
     )
     attempts = science / "slots" / CASE / "attempts"
     package = Path("symbolic/known_covariance")
@@ -71,7 +76,10 @@ def test_monitor_keeps_technical_interrupted_and_live_work_separate(tmp_path):
     assert actual["elapsed"] == 123.25 and actual["current"] == CASE
     assert actual["planned"] == 320 and actual["checked"] == 0
     assert actual["workers"] == {
-        "finished": 2, "errors": 1, "measured": 2, "worker_seconds": 40
+        "finished": 2,
+        "errors": 1,
+        "measured": 2,
+        "worker_seconds": 40,
     }
     assert actual["discarded"]["finished"] == 1
     assert actual["details"][0][1][2]["phase"] == "fit"
@@ -157,6 +165,7 @@ if [[ $1 == -c ]]; then echo 2; exit 0; fi
 [[ $OPENBLAS_CORETYPE == Haswell && $OPENBLAS_NUM_THREADS == 1 ]]
 [[ $UV_PROJECT_ENVIRONMENT == "$PWD/.venv" && $PYTHONPATH == "$PWD/src" ]]
 [[ -z ${VIRTUAL_ENV:-} && -z ${NPY_DISABLE_CPU_FEATURES:-} ]]
+[[ -z ${UV_PROJECT:-} && -z ${PYTHONSAFEPATH:-} ]]
 echo "$3" >> "$TRACE"
 if [[ $3 == "${FAIL_PHASE:-}" ]]; then exit 17; fi
 if [[ $3 == technical ]]; then
@@ -181,6 +190,8 @@ fi
                 "RINGDOWN_PROJECTS": str(projects),
                 "PATH": str(tools) + os.pathsep + os.environ["PATH"],
                 "NPY_DISABLE_CPU_FEATURES": "AVX512F",
+                "UV_PROJECT": str(original),
+                "PYTHONSAFEPATH": "1",
                 **extra,
             },
             text=True,

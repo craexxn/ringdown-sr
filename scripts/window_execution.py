@@ -111,6 +111,18 @@ def native(case):
     )
 
 
+def _check_extension(directory):
+    # Julia can finish a fit despite a precompilation or extension error.
+    # Such a session is not evidence for the locked PythonCall environment.
+    with (directory / "worker.log").open("rb") as log:
+        if any(
+            b"Error during loading of extension SymbolicRegressionPythonCallExt" in line
+            or b"Failed to precompile SymbolicRegressionPythonCallExt" in line
+            for line in log
+        ):
+            raise ValueError(f"PythonCall extension failure in {directory}.")
+
+
 def probe(directory, case, software, *, run, clock):
     """One ten-iteration technical member, with the same checks as a K package."""
     arrays = native(case)
@@ -141,6 +153,7 @@ def probe(directory, case, software, *, run, clock):
             ),
         )
     record = profile.verify_member(directory)
+    _check_extension(directory)
     if run:
         sources._same(record, fresh, "Technical worker replay differs.")
     expected = {
@@ -195,6 +208,8 @@ def package(path, *, case, software, environment, run):
     inventory = completion / "raw_checksums.json"
     hashes = inventory.read_bytes()
     report = search.verify_confirmed_package(path)
+    for member in range(1, 5):
+        _check_extension(path / f"member-{member:02d}")
     raw = (completion / publication.REPORT).read_bytes()
     if raw != sources.json_bytes(report) or inventory.read_bytes() != hashes:
         raise ValueError("Published window package changed during replay.")

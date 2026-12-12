@@ -18,7 +18,9 @@ Die [technische Vorprüfung](window_pairing_001.md) bestätigt alle 80
 synthetischen Fensterpaare auf Eingabeebene. Der
 [Versuchsplan zum Suchfenster](synthetic_window_comparison.md) trennt
 die gemeinsame Bewertung auf 25 ms von der zusätzlichen Bewertung
-der langen Formel über 50 ms. Eine wissenschaftliche Ausführung steht aus.
+der langen Formel über 50 ms. Der [Ablauf auf Manjaro](window_comparison_manjaro.md)
+bindet die 205er-Suche an diesen Plan, die beiden technischen Kontrollen
+und die historische Nachrechnung. Die wissenschaftliche Ausführung steht aus.
 
 In H1/O3b trägt [ein Dezemberabschnitt](hanford_o3b.md) nach allen
 Ausschlüssen ein Training mit 64 s. Der [E64-Budgetvergleich](hanford_e64_budget_001_befund.md)

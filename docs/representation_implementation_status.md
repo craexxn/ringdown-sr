@@ -10,9 +10,13 @@ Die Gegenrechnung bestätigt alle 236 verfügbaren Residuenvektoren der
 drei geprüften Methoden. [Nachweise](results_index.md#synthetische-fensterpaarung-001)
 und [Versuchsplan zum Vergleich](synthetic_window_comparison.md) trennen die
 abgeschlossene Prüfung vom ausstehenden Manjaro-Versuch. Festgelegt
-sind K, 320 neue Starts und das zweigeteilte Prüfraster. Als Nächstes
-sind die 205er-Ausführung anzubinden und die technischen Kontrollen
-vor dem Start auf Manjaro durchzuführen.
+sind K, 320 neue Starts und das zweigeteilte Prüfraster. Auf
+`codex/window-comparison-runner` bindet die [Manjaro-Steuerung](window_comparison_manjaro.md)
+den Vergleich an den Planstand `ab96ea54bacf808618c22e584dec73319b1d4ffc`.
+Die [technischen Prüfungen](results_index.md#synthetischer-fenstervergleich-technik)
+bleiben von der lokalen Abnahme getrennt. Vor den wissenschaftlichen
+Suchen sind die vollständige CI, der Merge sowie auf Manjaro der technische
+Vorlauf und die Nachrechnung der alten Rohbelege erforderlich.
 
 ## Hanford-Vorverarbeitung vom 12.12.2026
 

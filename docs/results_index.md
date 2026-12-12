@@ -1453,6 +1453,17 @@ nicht enthalten. Nach Entpacken alle 13 Prüfsummen bestätigt und die
 Gegenrechnung bytegenau reproduziert. Ablage im Cloud-Export,
 dauerhafte Ablage und unabhängige Zweitsicherung offen.
 
+### Synthetischer Fenstervergleich Technik
+
+Phase 7, 12.12.2026. Der [Manjaro-Ablauf](window_comparison_manjaro.md)
+bindet den [Plan](synthetic_window_comparison.md) auf
+`ab96ea54bacf808618c22e584dec73319b1d4ffc`. Die lesende Kontrolle der
+beiden Transfers reproduzierte die 80 K-Bewertungen der kurzen Suche
+einschließlich der zwei fehlenden Ausgaben. Die alten Rohverzeichnisse
+liegen nur auf dem Ausführungsrechner vor. Der vollständige Abgleich
+mit den historischen Prüfern und alle 320 wissenschaftlichen Starts
+stehen aus.
+
 ### Technische Hauptserienabnahme vom 23.11.2026
 
 Der [Laufweg samt Entwicklungsabnahme](main_study.md#technische-entwicklungsabnahme)
