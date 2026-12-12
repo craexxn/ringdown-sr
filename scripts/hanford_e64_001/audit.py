@@ -74,6 +74,50 @@ def rows(path):
         return list(csv.DictReader(src, strict=True))
 
 
+def check_comparison(path, tasks):
+    """Check all published summary cells against independently audited task values."""
+    header = [
+        "id",
+        "status",
+        "completed_members",
+        "selected_member",
+        "previous_nrmse25",
+        "first_nrmse25",
+        "nrmse25",
+        "previous_irregular_nrmse",
+        "irregular_nrmse",
+        "nrmse_full",
+        "weighted_relative_error",
+        "corr_noise",
+        "previous_loss",
+        "loss",
+        "loss_injected",
+        "loss_zero",
+        "domain_status",
+        "family_status",
+        "display_equation",
+    ]
+    expected = [
+        ["" if task.get(key) is None else str(task[key]) for key in header]
+        for task in tasks
+    ]
+    with path.open(newline="", encoding="utf-8") as src:
+        require(
+            list(csv.reader(src, strict=True)) == [header, *expected],
+            "Comparison table mismatch",
+        )
+
+
+def check_domain(project, independent, poles):
+    if independent == "defined_everywhere":
+        consistent = project in ("defined_everywhere", "unresolved") and not poles
+    elif independent == "nonremovable_singularities":
+        consistent = project in ("nonremovable_singularities", "mixed", "unresolved")
+    else:
+        consistent = independent == "unresolved"
+    require(consistent, "Contradictory domain classification")
+
+
 def near(actual, expected, label, rtol=2e-10, atol=0):
     np.testing.assert_allclose(
         actual, expected, rtol=rtol, atol=atol, equal_nan=False, err_msg=label
@@ -534,7 +578,10 @@ def verify_package(directory, freq, n, data, metric):
         check_member(
             directory / f"member-{i + 1:02}", SEEDS[freq][i], expected, record, metric
         )
-        if record["status"] == "completed":
+        if (
+            record["status"] == "completed"
+            or record["numerical_environment"] is not None
+        ):
             require(
                 record["numerical_environment"] == report["numerical_environment"]
                 and record["numerical_environment"] is not None,
@@ -894,6 +941,23 @@ def check_members(task, originals, selected, freq, n, data, metric, prior):
     )
 
 
+def offset_diagnostic(prediction, truth, metric):
+    """Post hoc geometry only. Do not recenter the reported curve or refit."""
+    error = (prediction - truth)[:103]
+    rms = math.hypot(*truth[:103]) / math.sqrt(len(error))
+    constant = np.full_like(truth, rms)
+    near(relative(truth[:103] + constant[:103], truth[:103]), 1, "Offset control")
+    total = math.hypot(*error)
+    mean = math.fsum(error) / len(error)
+    return {
+        "constant_rms_first_103": rms,
+        "constant_weighted_relative_error_full": metric(constant) / metric(truth),
+        "constant_share_squared_error_first_103": (
+            (mean / total) ** 2 * len(error) if total else None
+        ),
+    }
+
+
 def read_metrics(root, name, freq, n, report, data, metric, task, domains, prior):
     seed = report["selected_member"]
     members = report["members"]
@@ -1011,18 +1075,7 @@ def read_metrics(root, name, freq, n, report, data, metric, task, domains, prior
     fam = hankel_proof(tree, n)
     # Conflict between a definitive independent witness and a definitive report fails.
     # Missing independent proof is kept explicitly in the JSON record.
-    if dom["status"] != "unresolved" and task["domain_status"] != "unresolved":
-        require(
-            not (
-                dom["status"] == "defined_everywhere"
-                and (task["poles_ms"] or task["domain_status"] != "defined_everywhere")
-            )
-            and not (
-                dom["status"] == "nonremovable_singularities"
-                and task["domain_status"] == "defined_everywhere"
-            ),
-            "Contradictory domain classification",
-        )
+    check_domain(task["domain_status"], dom["status"], task["poles_ms"])
     if fam["status"] == "proven_nonmember":
         require(
             task["family_status"] in ("proven_nonmember", "unresolved"),
@@ -1039,6 +1092,7 @@ def read_metrics(root, name, freq, n, report, data, metric, task, domains, prior
         "training_loss": candidate["loss"],
         "prior_10_iterations_nrmse25": prior["nrmse25"],
         "summary": computed,
+        "post_hoc_offset_diagnostic": offset_diagnostic(prediction, truth, metric),
         "costs": report["costs"],
         "independent_real_domain": dom,
         "independent_family_test": fam,
@@ -1124,20 +1178,27 @@ def main():
                 and end["status"] == report["package_status"],
                 "Package timing/selection identity",
             )
-            numerical = dict(report["numerical_environment"])
-            runtime = dict(numerical["runtime"])
-            runtimes[name] = runtime.pop("affinity")
-            require(
-                runtimes[name] == start["cpus"] and len(runtimes[name]) == 1,
-                "Unexpected CPU assignment",
-            )
-            numerical["runtime"] = runtime
-            if environment is not None:
+            if report["numerical_environment"] is None:
                 require(
-                    environment == numerical,
-                    "Numerical environments differ beyond CPU assignment",
+                    report["package_status"] == "failed",
+                    "Missing numerical environment",
                 )
-            environment = numerical
+                runtimes[name] = None
+            else:
+                numerical = dict(report["numerical_environment"])
+                runtime = dict(numerical["runtime"])
+                runtimes[name] = runtime.pop("affinity")
+                require(
+                    runtimes[name] == start["cpus"] and len(runtimes[name]) == 1,
+                    "Unexpected CPU assignment",
+                )
+                numerical["runtime"] = runtime
+                if environment is not None:
+                    require(
+                        environment == numerical,
+                        "Numerical environments differ beyond CPU assignment",
+                    )
+                environment = numerical
             all_costs.append(report["costs"])
             audit["cases"][name] = read_metrics(
                 root,
@@ -1154,6 +1215,9 @@ def main():
         except (ValueError, KeyError, TypeError, OSError, AssertionError) as err:
             raise ValueError(f"{name}: {err}") from err
         print(name, "verified", flush=True)
+    comparison = root / "ergebnisse/comparison.csv"
+    check_comparison(comparison, task_list)
+    audit["comparison_sha256"] = sha(comparison)
     span = (max(ends) - min(starts)).total_seconds()
     sums = {
         k: sum(c[k] for c in all_costs)

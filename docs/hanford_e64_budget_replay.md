@@ -39,10 +39,13 @@ export MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 uv run --locked --python 3.12.14 python "$paket/code/check_controls.py"
 uv run --locked --python 3.12.14 python "$paket/code/budget.py" verify
 uv run --locked --python 3.12.14 python "$paket/code/audit.py" "$paket" "$ziel/audit.json"
+cmp "$paket/ergebnisse/audit.json" "$ziel/audit.json"
 printf 'Prüfbericht in %s\n' "$ziel/audit.json"
 ```
 
-Der Projektprüfer liest die vier Originalpakete mit allen Mitgliedern und stellt die Auswahl mit dem ursprünglichen Suchcode nach. Die separate Rechnung wertet die gespeicherten Bäume und Formeltexte mit einer eigenen Implementierung aus. Sie prüft Eingaben, Verluste, Auswahl, Kurvenpunkte und Kosten. Die Intervallrechnung und der Test der notwendigen Rangbedingung ergänzen die reguläre Strukturprüfung. Ein fehlender Beweis bleibt als solcher sichtbar.
+Der Projektprüfer liest die vier Originalpakete mit allen Mitgliedern und stellt die Auswahl mit dem ursprünglichen Suchcode nach. Die separate Rechnung wertet die gespeicherten Bäume und Formeltexte mit einer eigenen Implementierung aus. Sie prüft Eingaben, Verluste, Auswahl, Kurvenpunkte, die vollständige Tabelle `comparison.csv` und Kosten. Die Intervallrechnung und der Test der notwendigen Rangbedingung ergänzen die reguläre Strukturprüfung. Ein fehlender Beweis bleibt als solcher sichtbar.
+
+Die nachträgliche Diagnose `post_hoc_offset_diagnostic` gibt an, wie stark ein konstanter Fehler in der Größe des Effektivwerts der Injektion auf den ersten 103 Punkten im gesamten Suchfenster gewichtet wird. Zusätzlich gibt sie für die tatsächlich gewählte Kurve den Anteil der konstanten Komponente am quadratischen Fehler auf den ersten 103 Punkten an. Bei exakt verschwindendem Fehler bleibt dieser Anteil undefiniert. Die Originalvorhersagen bleiben unverändert.
 
 ## Tabellen und Grafik erneut erzeugen
 
@@ -52,6 +55,11 @@ Im selben Terminal lässt sich der Export an einem neuen Ort aufbauen. Das Skrip
 cp -r "$paket/inputs" "$ziel/"
 uv run --locked --python 3.12.14 python "$paket/code/evaluate.py" "$ziel/ergebnisse"
 uv run --locked --python 3.12.14 python "$paket/code/plot.py" "$ziel" "$ziel/audit.json"
+for datei in "$paket"/ergebnisse/*; do
+    if [[ "${datei##*/}" != audit.json ]]; then
+        cmp "$datei" "$ziel/ergebnisse/${datei##*/}"
+    fi
+done
 printf 'Erneuter Export in %s\n' "$ziel/ergebnisse"
 ```
 

@@ -1,7 +1,9 @@
 """Fit-free controls for the registered Hanford E64 budget comparison."""
 
+import csv
 import hashlib
 import importlib.util
+import json
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -178,3 +180,107 @@ def test_audit_replays_weighted_candidate_and_rejects_spurious_loss(audit):
         audit.check_candidate(
             dict(item, loss=2.0), dict(native, Loss="2"), time, time + residual, metric
         )
+
+
+def test_comparison_checks_values_columns_and_failed_rows(tmp_path, audit):
+    columns = [
+        "id",
+        "status",
+        "completed_members",
+        "selected_member",
+        "previous_nrmse25",
+        "first_nrmse25",
+        "nrmse25",
+        "previous_irregular_nrmse",
+        "irregular_nrmse",
+        "nrmse_full",
+        "weighted_relative_error",
+        "corr_noise",
+        "previous_loss",
+        "loss",
+        "loss_injected",
+        "loss_zero",
+        "domain_status",
+        "family_status",
+        "display_equation",
+    ]
+    tasks = [
+        {
+            "id": "one",
+            "status": "completed",
+            "nrmse25": 1.5,
+            "display_equation": "cos(t)",
+        },
+        {"id": "two", "status": "failed", "first_nrmse25": None},
+    ]
+    path = tmp_path / "comparison.csv"
+    with path.open("x", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=columns)
+        writer.writeheader()
+        writer.writerows(tasks)
+    audit.check_comparison(path, tasks)
+    correct = path.read_text()
+    for changed in (
+        correct.replace("1.5", "1.6"),
+        correct.replace("nrmse25,", "bogus,", 1),
+        correct.split("two,")[0],
+    ):
+        path.write_text(changed)
+        with pytest.raises(ValueError, match="Comparison table"):
+            audit.check_comparison(path, tasks)
+
+
+def test_offset_geometry_uses_common_prefix_and_full_window_for_weighting(audit):
+    truth = np.r_[np.ones(103), np.zeros(102)]
+    metric = audit.covariance_metric(None)
+    result = audit.offset_diagnostic(truth + 2, truth, metric)
+    assert result["constant_weighted_relative_error_full"] == pytest.approx(
+        (205 / 103) ** 0.5
+    )
+    assert result["constant_share_squared_error_first_103"] == pytest.approx(1)
+    balanced = audit.offset_diagnostic(truth + np.arange(205) - 51, truth, metric)
+    assert balanced["constant_share_squared_error_first_103"] == 0
+    identical = audit.offset_diagnostic(truth, truth, metric)
+    assert identical["constant_share_squared_error_first_103"] is None
+
+
+def test_witnessed_pole_incompatible_with_only_removable_holes(audit):
+    pole = "nonremovable_singularities"
+    for project in ("removable_holes", "defined_everywhere"):
+        with pytest.raises(ValueError, match="Contradictory domain"):
+            audit.check_domain(project, pole, [])
+    for project in ("mixed", "unresolved", pole):
+        audit.check_domain(project, pole, [1.0])
+
+
+def test_early_timeouts_do_not_discard_other_runtime_evidence(
+    tmp_path, monkeypatch, audit
+):
+    monkeypatch.setitem(sys.modules, "budget", load_script("budget"))
+    evaluate = load_script("evaluate")
+    monkeypatch.setattr(evaluate, "BASE", tmp_path)
+    reports = {}
+    for name, status, selected, environment in (
+        ("early", "failed", None, None),
+        ("valid", "success", 0, {"runtime": {"affinity": [0]}}),
+    ):
+        costs = dict.fromkeys(audit.COST_FIELDS)
+        reports[name] = {
+            "package_status": status,
+            "selected_member": selected,
+            "costs": costs,
+            "numerical_environment": environment,
+        }
+        start = {"case": name, "at": "2026-12-12T00:00:00+00:00", "cpus": [0]}
+        end = dict(
+            start, costs=costs, selected_member_zero_based=selected, status=status
+        )
+        for kind, row in (("start", start), ("end", end)):
+            (tmp_path / f"{name}-{kind}.json").write_text(json.dumps(row))
+    assert evaluate.validate_runtime(reports)["affinity"] == {
+        "early": None,
+        "valid": [0],
+    }
+    reports["valid"]["numerical_environment"] = None
+    with pytest.raises(ValueError, match="missing numerical environment"):
+        evaluate.validate_runtime(reports)

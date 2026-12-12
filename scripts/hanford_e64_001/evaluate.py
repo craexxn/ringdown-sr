@@ -249,6 +249,15 @@ def validate_runtime(reports):
         ):
             raise ValueError(f"{name}: inconsistent execution records")
         environment = copy.deepcopy(report["numerical_environment"])
+        if environment is None:
+            if (
+                report["package_status"] != "failed"
+                or report["selected_member"] is not None
+            ):
+                raise ValueError(f"{name}: missing numerical environment")
+            # A package of four early timeouts has no worker-side CPU record.
+            cpus[name] = None
+            continue
         cpus[name] = environment["runtime"].pop("affinity")
         if cpus[name] != start["cpus"] or len(cpus[name]) != 1:
             raise ValueError("Changed CPU assignment")
