@@ -1,0 +1,132 @@
+# Hanford O3b – was lässt sich aus 64 Vorwerten vorhersagen?
+
+Entwicklungsdiagnose vom 12.12.2026, Phase 7. Festlegung vor der Auswertung
+der H1-Fenster. Der [Budgetvergleich](hanford_e64_budget_001_befund.md)
+zeigt, wie schwach E64 konstante Fehler bestraft. Auch nach rechnerischer
+Entfernung des tatsächlichen Fehlermittels bleiben alle vier Kurvenfehler
+größer als eins. Die [Rauschprüfung](hanford_o3b_rauschpruefung.md) verortet
+99,95 % der integrierten Dezemberleistung unter 20 Hz. Die Frage ist, ob sich
+der Grundpegel **und die langsame Bewegung** im Suchfenster aus der Zeit
+unmittelbar davor abschätzen lassen. Dazu reichen signalfreie Daten.
+Es gibt keine Injektion, Formelsuche, Änderung der Amplitude oder Neuauswahl.
+
+## Genau drei gepaarte Varianten
+
+Der Vektor p enthält die 64 Messpunkte unmittelbar vor dem nominellen Beginn
+(15,625 ms), x die 205 Punkte ab Beginn. Beide sind in Einheiten von
+10⁻²⁰ Strain angegeben. Für 25 ms zählen stets die ersten 103 Ausgabewerte.
+Wir vergleichen einmalig folgende Varianten ohne Anpassung der Vorlaufdauer.
+
+1. **Rohdaten** liefern den Vergleich auf denselben Zeitpunkten.
+2. **Vorwertmittel** zieht von jedem x-Wert denselben Mittelwert von p ab.
+   Dieser Abzug beseitigt einen gemeinsamen konstanten Versatz. Bei einer
+   Drift a + bj mit j ab null bleibt b(j + 32,5). Jede Schwankung um das
+   Fenstermittel bleibt unverändert. Bei unabhängigen weißen Messfehlern
+   mit Varianz σ² wird die Kovarianz sogar σ²(I + 11ᵀ/64).
+3. **Lineare Vorhersage** zieht Bp ab, mit B = Cₓₚ Cₚₚ⁻¹ aus der einmal
+   geschätzten gemeinsamen 269-Punkte-Kovarianz von (p, x). Die Normalgleichung
+   B Cₚₚ = Cₓₚ minimiert den erwarteten quadratischen Vorhersagefehler
+   im angenommenen Nullmittelwertmodell. Sie erfordert keine Gaußannahme.
+   Diese Variante kann eine zeitabhängige Bewegung erfassen. Dafür werden
+   zusätzliche Koeffizienten aus begrenztem Hintergrund geschätzt.
+   Die Matrix bleibt über alle Kontrollstarts und beide Längen gleich.
+
+Mit T = [−B, I] gilt für jedes kausal beginnende Modell m die Identität
+T(0, m) = m. Das gilt auch für das Vorwertmittel mit Bᵢⱼ = 1/64 und für
+Rohdaten mit B = 0. Die praktische Anwendung kennt nur die Vorwerte und
+die Beobachtung. Es gibt keine Fortsetzung einer freien Formel in negative
+Zeiten, keinen Filterzustand und keinen Zugriff über das Fensterende hinaus.
+Ein Signal vor dem angenommenen Beginn würde diese Voraussetzung verletzen.
+Die ungeschrumpfte zweite Momentmatrix im neuen Raum ist T S Tᵀ einschließlich
+der Kreuzterme. Wir schätzen sie aus den transformierten Trainingsvektoren
+und regularisieren in diesem Raum neu. Für die Vorhersage ist damit eine
+Überanpassung an das Training möglich. Ausschlaggebend ist die getrennte Kontrolle.
+
+## Datenrollen und Schätzung
+
+Es gilt ausschließlich der [gebundene Dezemberausschnitt](results_index.md#hanford-o3b-messdatenprüfung-001)
+ab GPS 1260703366, H1 O3b_4KHZ_R1, 4096 Hz. Die elf Freigaben und der
+Katalogabgleich des [Vorlaufs](hanford_o3b_vorlauf_001.md) gelten weiter.
+Die SHA-256-Prüfung bindet die komplette geprüfte Eingabe. Alle Intervalle
+sind in Sekunden relativ zum Ausschnitt und rechts offen.
+
+| Rolle | Intervall | Abstand der Blockanfänge | Blöcke |
+| --- | --- | ---: | ---: |
+| Training | [32, 96) | 269 Samples | 974 |
+| Validierung | [104, 136) | 1024 Samples | 128 |
+| Entwicklungskontrolle | [224, 256) | 1024 Samples | 128 |
+
+Am Rollenbeginn startet jeweils der erste **Vorwertblock**. Jede Zeile
+umfasst 64 + 205 Werte vollständig innerhalb ihrer Rolle. Damit bleiben
+alle Schutzabstände erhalten. Die gemeinsame Geometrie vermeidet, dass sich
+die Varianten oder Längen durch andere Rauschzeiten unterscheiden. Die
+Rohdatenreferenz ist daher neu zu berechnen. Die ursprüngliche E64-Matrix
+darf hier nicht als Referenz für den Effekt des Abzugs dienen. Weder der
+Injektionsstart +264 noch die Reserve [272, 279) gehen in die Rechnung ein.
+Frühere Spektralübersichten umfassten die ganze Epoche. Die Kontrolle ist
+bereits exploriert. Zeitliche Trennung gewährleistet keine Unabhängigkeit.
+
+Für die gemeinsame Matrix und dann getrennt für jede Variante und Länge
+gilt [der Projektschätzer](../src/ringdown_sr/covariance_estimation.py)
+mit dem vollständigen feinen Raster des Vorlaufs, Nullmittelwertannahme,
+Konditionsgrenze 10⁸, Cholesky und Validierung nach Logdeterminante plus
+mittlerem Q. Die Kontrolle entscheidet über kein α. Keine Ersatzmatrix
+oder Wiederholung mit anderen Zeiten bei ungültigen Werten.
+
+## Auswertung und Entscheidungsgrenze
+
+- Pro Fensterlänge vergleichen wir die Effektivwerte (RMS) des
+  Fenstermittels, der um dieses Mittel zentrierten Schwankung und des
+  gesamten Rauschens über alle Kontrollblöcke. Der Abzug des Fenstermittels
+  dient nur der Zerlegung. Die gepaarten Einzelwerte bleiben erhalten.
+- Aus C der jeweiligen Variante bestimmen wir Q/N sowie für die konstante
+  Eins und die beiden Einheitsringdowns des Vorlaufs die Richtung u mit
+  I = uᵀ C⁻¹ u, z = uᵀ C⁻¹ x′ / √I und x′ als transformiertem Rauschen.
+  Wir berichten Mittel von z und z² und den empirischen RMS von z/√I.
+  Letzterer ist der Fehler eines linearen Amplitudenschätzers bei vorgegebener
+  Form. Die Formen dienen nur der nachgelagerten Kalibrierungsdiagnose.
+  Die zusätzliche modellierte Information (I₂₀₅ − I₁₀₃)/I₂₀₅ verwendet
+  für I₁₀₃ den führenden Hauptblock derselben C₂₀₅.
+- Eine Variante rechtfertigt weitere Prüfung gegen langsame Bewegung nur,
+  wenn für **beide** Längen Gesamt-RMS und RMS der Fenstermittel sinken
+  und die zentrierte Schwankung nicht wächst. Für reinen Mittelabzug gilt
+  deren Gleichheit algebraisch. Als zusätzliche Warnschwellen gelten die
+  bisherigen Mittelwertbereiche für Q/N (0,75–1,25), z² (0,60–1,40)
+  und |Mittel von z| (≤ 0,30), hier zusätzlich für die konstante Richtung.
+  Diese Schwellen sind technische Orientierung. Eine verletzte Schwelle
+  oder ein Widerspruch zwischen den Diagnosen erfordert eine Einordnung
+  vor weiteren Suchen. Es gibt keine automatische Methodenauswahl, keine
+  Feinabstimmung am Kontrollblock und keine Freigabe der Fallstudie.
+  Insbesondere belegt eine kleinere Rohvarianz keine bessere freie Formel.
+
+## Hochpass und Literatur
+
+Ein Hochpass wäre eine Alternative gegen Restbewegung. Ein rein invertierbarer
+Filter F im Suchfenster lässt bei exakt mittransformierter Kovarianz den
+quadratischen Verlust unverändert, denn
+(Fr)ᵀ(FCFᵀ)⁻¹Fr = rᵀC⁻¹r. Andere Randdaten, Regularisierung und
+Informationsverlust können das ändern. Ein vorwärts und rückwärts laufender
+Filter kann spätere Signalanteile vor den Beginn tragen. Ein kausaler Filter
+braucht einen definierten Vorlauf und seine Einschwingantwort auch für
+jeden Modellkandidaten. Eine Filterung kurzer, separat aufgefüllter 25- und
+50-ms-Fenster gefährdet das gemeinsame Präfix. Deshalb hier kein Hochpass,
+keine Suche nach einer Grenzfrequenz und keine Änderung der Abtastrate.
+
+- Bei Siegel, Isi und Farr (2025), [Abschnitte III–IV](https://arxiv.org/html/2410.02704v2),
+  ist die [bisherige Literaturzuordnung](noise_followup_results_manjaro_001.md#einordnung-in-bisherige-arbeit-und-literatur)
+  der Ausgangspunkt. Direkt nachgeprüft wurde das
+  [Originalnotebook zur Publikation](https://github.com/HarrisonS-Phys/ringdown-data-conditioning/blob/fef8f4577ba5cbb3c84b12173fd63ae2cc44ee30/FinalConditioningDampedSinusoids.ipynb).
+  Die Abschnitte „GW190521-like signal, different duration“ und „Cumulative SNR“
+  untersuchen unter anderem eine schmale Spektralstruktur bei 67,489 Hz,
+  Fenster von 50, 100 und 200 ms und die kumulierte Quadratsumme nach
+  Weißung. Daraus folgt keine optimale Fensterlänge für unsere Signale.
+  Der direkte erneute Zugriff auf den arXiv-Volltext war hier gesperrt.
+- Der [Zeitbereichscode des ringdown-Projekts](https://github.com/maxisi/ringdown/blob/4dae2c723214155a53bbdb9e8a2718b9857f65a9/ringdown/data.py#L594-L636)
+  illustriert Filterung und Randbeschnitt sowie die
+  [Weißung per Cholesky](https://github.com/maxisi/ringdown/blob/4dae2c723214155a53bbdb9e8a2718b9857f65a9/ringdown/data.py#L1387-L1409).
+  Hier wird die endliche Kovarianz empirisch geschätzt.
+- [Cranmers Originalmanuskript zu PySR](https://github.com/MilesCranmer/pysr_paper/blob/b30687433fb32d3b9784fbedb1480d947dc46fc0/src/tex/ms.tex#L361-L370)
+  trennt Evolution und lokale Konstantenoptimierung. Die
+  [Modellauswahl](https://github.com/MilesCranmer/pysr_paper/blob/b30687433fb32d3b9784fbedb1480d947dc46fc0/src/tex/ms.tex#L730-L755)
+  ist ein weiterer Schritt. Keiner dieser Schritte ist Gegenstand der
+  Rauschdiagnose. Die konkrete Vorwertregel ist eine eigene Kontrollfrage.
