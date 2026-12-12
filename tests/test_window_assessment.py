@@ -236,6 +236,7 @@ def test_planned_groups_missing_patterns_extremes_and_intervals(assessment, case
     assert (primary["negative"], primary["equal"], primary["positive"]) == (14, 1, 15)
     assert primary["mean"] == primary["median"] == 0.5
     assert (primary["minimum"], primary["maximum"]) == (-14, 15)
+    assert primary["range"] == 29 and primary["range_reason"] is None
     assert primary["sample_sd"] == pytest.approx(math.sqrt(30 * 31 / 12))
     assert primary["mcse"] == pytest.approx(math.sqrt(31 / 12))
     for bound, p in (("lower", 0.0125), ("upper", 0.9875)):
@@ -250,7 +251,9 @@ def test_planned_groups_missing_patterns_extremes_and_intervals(assessment, case
         empty["available"] == 0 and empty["pair_availability"]["both_unavailable"] == 10
     )
     assert empty["mean"] is empty["sample_sd"] is empty["median"] is None
+    assert empty["range"] is None and empty["range_reason"] == "no_finite_pairs"
     single = groups["signal_250_6ms"]["models"]["white"]["contrasts"]["main"]
+    assert single["range"] == 0
     assert single["pair_availability"] == {
         "both_available": 1,
         "only_short_available": 8,

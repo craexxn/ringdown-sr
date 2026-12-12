@@ -2,7 +2,7 @@
 
 Phase 7. Der [festgelegte Vergleich](synthetic_window_comparison.md)
 verwendet 80 bestehende 25-ms-Blöcke und je vier neue K-Suchen über
-50 ms. Die beiden technischen Zehnerworker zählen separat. Die zwei
+50 ms. Die beiden technischen Worker mit je zehn Iterationen zählen separat. Die zwei
 fehlenden 25-ms-Ausgaben bei 250 Hz unter AR(1) bleiben in der Bilanz.
 Auch für diese Blöcke sind alle neuen Suchen vorgesehen.
 [Paarungsprüfung](window_pairing_001.md) · [Ergebnisindex](results_index.md)
@@ -125,7 +125,11 @@ den Fehler und das Ende des vorherigen Prozesses prüfen.
   Der [Versuchsprüfer](../scripts/matrix_supplement_attempts.py)
   rechnet abgeschlossene Pakete nach. Ein nachweislich unterbrochenes
   Paket kann mit seinen ursprünglichen Seeds in einem neuen Versuch
-  beginnen. Widersprüche oder ungeklärte Fehler sperren die Fortsetzung.
+  beginnen. Vor jeder Fortsetzung müssen der zuletzt
+  bestätigte Fallbestand und die Prüfsumme der bisherigen Versuche
+  übereinstimmen. Fehlen bereits bestätigte Pakete, wird die Suche
+  gesperrt. Das gilt auch bei widersprüchlichen Belegen, einem Ladefehler
+  der Julia-Erweiterung für PythonCall oder einer ungeklärten Störung.
   Ein zu breites Referenzintervall ist ein wissenschaftlicher Ausfall.
 - Bei einem unvollständigen technischen Vorlauf ohne `final/` zuerst
   die Ursache prüfen. Nur vor dem Anlegen des wissenschaftlichen Ziels
@@ -143,6 +147,24 @@ schreibt der folgende Befehl ein neues Protokoll neben den Laufordnern.
 ```bash
 cd "${RINGDOWN_PROJECTS:-$HOME/Projects}/ringdown-window-comparison" &&
 bash scripts/run_window_comparison_manjaro.sh verify "$(cat results/window.commit)"
+```
+
+## Separate Kontrolle der technischen Verluste
+
+Die [Gegenrechnung](../scripts/check_window_innovations.py) liest die
+beiden geprüften technischen Fronten. Für jedes Residuum
+`r = Beobachtung − native Vorhersage` verwendet sie den stationären
+Anfangswert `z[0] = r[0] / σ` und danach
+`z[j] = (r[j] − ρ r[j−1]) / (σ √(1 − ρ²))` mit ρ = 0,65.
+Damit bleibt auch der Übergang vom 103. zum 104. Messpunkt erhalten.
+Sie vergleicht die 205 Größen mit dem nativen Cholesky-Ergebnis und
+das Mittel ihrer Quadrate mit dem Trainingsverlust. Die ausgegebenen
+Abweichungen sind eine zusätzliche Diagnose ohne neue Auswahlregel oder
+Toleranz. Der Aufruf gehört zur technischen Nachprüfung bei Bedarf.
+
+```bash
+cd "${RINGDOWN_PROJECTS:-$HOME/Projects}/ringdown-window-comparison" &&
+uv run --locked --no-sync --python 3.12.14 python -B scripts/check_window_innovations.py results/window-technical-manjaro-001
 ```
 
 ## Sicherung und Übergabe

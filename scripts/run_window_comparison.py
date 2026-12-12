@@ -97,6 +97,25 @@ def _check_case(case, manifest):
         raise ValueError("Wrong historical window record.")
 
 
+def _checkpoint(root, order, prefix, initial, *, write):
+    """A later interruption must never roll back an already confirmed prefix."""
+    path = root / "status.json"
+    if not path.exists() and not prefix and write:
+        return 0, initial
+    status = sources.read_json(path.read_bytes())
+    count = status.get("slots_checked")
+    if (
+        status.get("technical") is not False
+        or status.get("planned") != len(order)
+        or type(count) is not int
+        or not 0 <= count <= prefix <= count + 1
+        or (not write and count != len(order))
+        or status.get("current") != (order[count] if count < len(order) else None)
+    ):
+        raise ValueError("Window slots contradict the last confirmed prefix.")
+    return count, status["chain_sha256"]
+
+
 def _collect(root, registration, cases, guard, operation, *, write):
     manifest = registration["inputs"]
     technical = manifest["technical"]
@@ -113,9 +132,17 @@ def _collect(root, registration, cases, guard, operation, *, write):
     prefix = _prefix(slots, order, write=write)
     records, ledger, snapshots = [], {}, {}
     previous = _digest(registration)
+    floor, chain = (
+        (0, previous)
+        if technical
+        else _checkpoint(root, order, prefix, previous, write=write)
+    )
 
     def progress(phase, current=None):
-        if write:
+        # Do not replace a higher checkpoint while replaying earlier slots.
+        if not technical and len(records) == floor and previous != chain:
+            raise ValueError("Window attempt chain differs from the last checkpoint.")
+        if write and len(records) >= floor:
             _atomic(
                 root,
                 "status.json",
@@ -125,6 +152,7 @@ def _collect(root, registration, cases, guard, operation, *, write):
                     "slots_checked": len(records),
                     "planned": len(order),
                     "technical": technical,
+                    **({} if technical else {"chain_sha256": previous}),
                     "completed": sum(
                         r["package"]["status"] == "success" for r in records
                     ),
@@ -149,8 +177,20 @@ def _collect(root, registration, cases, guard, operation, *, write):
                 "Technical probes differ in environment.",
             )
         else:
+            if write and index >= floor and directory.exists():
+                # The attempt verifier checks the rest of the interrupted evidence.
+                for log in directory.glob(
+                    "attempts/attempt-*/symbolic/known_covariance/member-*/worker.log"
+                ):
+                    if log.resolve() != log or not log.is_file():
+                        raise ValueError("Redirected or invalid worker log.")
+                    work._check_extension(log.parent)
             evaluate = partial(
-                work.package, case=case, software=software, environment=environment
+                work.package,
+                case=case,
+                software=software,
+                environment=environment,
+                clock=guard.clock,
             )
             binding = _digest([previous, cid, manifest["cases"][cid]])
             result, attempts = process_slot(
@@ -158,7 +198,7 @@ def _collect(root, registration, cases, guard, operation, *, write):
                 binding,
                 "known_covariance",
                 evaluate,
-                write=write and index >= prefix - 1,
+                write=write and index >= floor,
                 clock=guard.clock,
             )
             previous = _digest([binding, attempts])

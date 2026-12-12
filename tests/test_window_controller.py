@@ -59,7 +59,12 @@ def test_native_boundary_and_provenance(runner, monkeypatch, tmp_path):
     def verify():
         (directory / w.publication.REPORT).write_bytes(sources.json_bytes(report))
         return w.package(
-            tmp_path, case=case, software={"a": 2}, environment={"b": 3}, run=False
+            clock=runner.work.WindowClock(120),
+            path=tmp_path,
+            case=case,
+            software={"a": 2},
+            environment={"b": 3},
+            run=False,
         )
 
     record = verify()
@@ -220,6 +225,31 @@ def test_science_reuses_only_verified_attempts_and_keeps_failures(
 
     with pytest.raises(InterruptedError):
         collect(True)
+    checkpoint = tmp_path / "status.json"
+    saved = checkpoint.read_bytes()
+    assert json.loads(saved)["slots_checked"] == 2
+    with monkeypatch.context() as m:
+
+        def stop(*args, **kwargs):
+            raise InterruptedError("Second interruption during replay")
+
+        m.setattr(runner.work, "package", stop)
+        with pytest.raises(InterruptedError, match="Second interruption"):
+            collect(True)
+    assert checkpoint.read_bytes() == saved
+    slots = tmp_path / "slots"
+    for cid in ids[1:3]:
+        (slots / cid).rename(tmp_path / cid)
+    with pytest.raises(ValueError, match="last confirmed prefix"):
+        collect(True)
+    assert checkpoint.read_bytes() == saved and len(starts) == 3
+    for cid in ids[1:3]:
+        (tmp_path / cid).rename(slots / cid)
+    checkpoint.write_text(json.dumps({**json.loads(saved), "chain_sha256": "0" * 64}))
+    with pytest.raises(ValueError, match="attempt chain"):
+        collect(True)
+    assert len(starts) == 3
+    checkpoint.write_bytes(saved)
     complete = collect(True)
     assert starts == [*ids[:3], *ids[2:]]
     assert complete["search_calls"] == 320 and complete["successful_packages"] == 79
@@ -235,3 +265,27 @@ def test_science_reuses_only_verified_attempts_and_keeps_failures(
     with pytest.raises(ValueError, match="seeds"):
         collect(True)
     assert len(starts) == 81
+
+
+def test_innovation_crosscheck_retains_coupling_across_the_boundary(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    import numpy as np
+    from check_window_innovations import differences
+
+    index = np.arange(205)
+    covariance = 0.05**2 * 0.65 ** np.abs(index[:, None] - index)
+    residual = np.zeros(205)
+    residual[102] = 1
+    native = np.linalg.solve(np.linalg.cholesky(covariance), residual)
+    candidate = {
+        "prediction": [0.0] * 205,
+        "native_whitened_residual": native,
+        "loss": float(native @ native / 205),
+    }
+    result = differences(residual, candidate, 0.05)
+    assert result["max_absolute_whitening_difference"] < 1e-13
+    assert result["absolute_loss_difference"] < 1e-13
+    native[103] = 0
+    assert (
+        differences(residual, candidate, 0.05)["max_absolute_whitening_difference"] > 10
+    )

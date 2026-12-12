@@ -258,10 +258,15 @@ def _contrast(records, role, primary):
         stats.update(mcse=paired["mcse"], interval=paired["interval"])
         stats["interval"]["scope"] = "fixed_signal_and_grid_noise_and_search_variation"
     values = [e["value"] for e in entries if e["value"] is not None]
+    span = max(values) - min(values) if values else None
     patterns = Counter((e["short"] is not None, e["long"] is not None) for e in entries)
     return {
         **stats,
         "is_primary": primary,
+        "range": span if span is not None and math.isfinite(span) else None,
+        "range_reason": "no_finite_pairs"
+        if not values
+        else (None if math.isfinite(span) else "nonfinite_range"),
         "negative": sum(v < 0 for v in values),
         "positive": sum(v > 0 for v in values),
         "equal": sum(v == 0 for v in values),

@@ -1464,6 +1464,50 @@ liegen nur auf dem Ausführungsrechner vor. Der vollständige Abgleich
 mit den historischen Prüfern und alle 320 wissenschaftlichen Starts
 stehen aus.
 
+Die Cloud-Vorläufe nutzten ausschließlich die zwei technischen
+AR(1)-Fälle mit je einem Start über zehn Iterationen auf 205 Messpunkten.
+Die erste Umgebungsprüfung scheiterte am nicht beschreibbaren
+Standarddepot, die zweite an der automatischen Bibliothekssuche von
+PythonCall. Mit dem vorhandenen Julia-Depot und dem expliziten Pfad zur
+Bibliothek des gebundenen Python-Interpreters über `JULIA_PYTHONCALL_LIB`
+bestand die Prüfung. Keine Änderung der Versionen oder Suchparameter.
+
+| Lauf | Commit | Aufruf in s | CPU in s | davon Workerzeit in s¹ | Separate Verifikation in s |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 001 | `c284a0e49b4fbf8f44381bcc7329b48c2251d06d` | 193,854 | 191,954 | 188,192 | 3,894 |
+| 002 | `937f7b3d9ccf283d50a8103cd7d7c30cddd1fab8` | 173,163 | 172,021 | 167,919 | 4,736 |
+
+¹ Summe der beiden Worker-Wandzeiten, in der Aufrufdauer enthalten.
+Zeitgrenzen der Messung sind Eintritt und Austritt der Controlleroperation.
+CPU umfasst den Prozess und abgeholte Kinder. Installation,
+Umgebungsprüfungen, äußerer Launcher und zusätzliche Gegenrechnungen
+sind darin nicht enthalten.
+
+- **001 ohne Abnahme.** Beide Worker beendeten ihre Suche und die
+  Verifikation gelang auf dem damaligen Stand. Im ersten Worker meldete
+  Julia jedoch einen Ladefehler von `SymbolicRegressionPythonCallExt`.
+  Der Controller sperrt bei diesem Fehler inzwischen die Fortsetzung.
+- **002 technisch bestanden.** Beide Worker ohne diesen Fehler, separate
+  Nachrechnung von Kandidaten, Auswahl, Plotdaten, PDF und Archiven.
+  Die Auswahl stimmte in beiden Läufen überein. Für die zwei bzw. fünf
+  Kandidaten bestätigt die [AR(1)-Gegenrechnung](../scripts/check_window_innovations.py)
+  die Auswahl. Maximale absolute Differenzen über beide Fronten
+  von 002 betragen 7,11 × 10⁻¹⁵ bei den geweißten Residuen und
+  2,67 × 10⁻¹⁵ beim Verlust. Keine Änderung der Prüfschwellen.
+  Die technischen Formeln und Fehler dienen keiner Methodenentscheidung.
+
+Beide ZIPs im Cloud-Export. Nach Entpacken je 72 interne Datei-Prüfsummen
+bestätigt. Dauerhafte Ablage und unabhängige Zweitsicherung offen.
+Die jeweiligen Übertragungspakete enthalten nur Registrierung und
+Abschlussauswertung sowie die interne Prüfliste.
+
+| Archiv | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `window-technical-cloud-001.zip` | 926586 | `f36a57f2a7c9b5f8e5d57507127480c676942df9c8b200eecde95404ded6f2a3` |
+| `window-technical-cloud-001-auswertung.tar.gz` | 549196 | `5d3b507adc141e56deaa1694a024919ce388c61226ef4178ba401e861231efb7` |
+| `window-technical-cloud-002.zip` | 924841 | `76f64ca5d4f7bb18a518e95a4061eb47a2b530044982250b8f5b4e025d98dd67` |
+| `window-technical-cloud-002-auswertung.tar.gz` | 548825 | `4a6653682de9944ac05d3b0bba44ecf6bb0d0304e8ffd98f814d9414a846bfc6` |
+
 ### Technische Hauptserienabnahme vom 23.11.2026
 
 Der [Laufweg samt Entwicklungsabnahme](main_study.md#technische-entwicklungsabnahme)

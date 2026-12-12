@@ -193,7 +193,7 @@ def probe(directory, case, software, *, run, clock):
     }
 
 
-def package(path, *, case, software, environment, run):
+def package(path, *, case, software, environment, run, clock):
     """Return the originally published choice, including withheld packages."""
     arrays = native(case)
     if run:
@@ -251,6 +251,7 @@ def package(path, *, case, software, environment, run):
         v is not None for v in (selected, candidate, member_path)
     ):
         raise ValueError("A failed window package cannot supply a candidate.")
+    clock.check()
     return {
         "costs": report["costs"],
         "search_calls": report["search_calls"],
