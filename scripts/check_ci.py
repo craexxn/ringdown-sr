@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_DOCUMENTS = {
     "docs/main_study_case_continuation.md",
     "docs/main_study_matrix_supplement.md",
+    "docs/synthetic_window_comparison.md",
     "docs/main_study_plan.md",
     "docs/main_study_reference_width_v2.md",
     "docs/white_loss_scaling_plan.md",

@@ -150,6 +150,12 @@ def _prepared_files(output):
     return files
 
 
+def _check_window_package(arrays, technical, withhold):
+    if technical or not withhold:
+        raise ValueError("An N205 width package requires four full width-policy runs.")
+    profile._check_window_inputs(arrays["time_s"], arrays.get("covariance"))
+
+
 def _check_preparation(preparation, software, arrays, consumed):
     fields = {
         "format",
@@ -164,6 +170,11 @@ def _check_preparation(preparation, software, arrays, consumed):
         if preparation["prediction_failure_policy"] != WIDTH_POLICY:
             raise ValueError("Unknown confirmed-package reference-width policy.")
         fields.add("prediction_failure_policy")
+    if preparation.get("window_width") is True:
+        fields.add("window_width")
+        _check_window_package(
+            arrays, preparation.get("technical"), "prediction_failure_policy" in fields
+        )
     if (
         set(preparation) != fields
         or preparation["format"] != FORMAT
@@ -200,6 +211,11 @@ def _member_records(output, preparation, arrays, consumed, verified=None):
     records = []
     environment = None
     width_policy = preparation.get("prediction_failure_policy") == WIDTH_POLICY
+    width_format = (
+        profile.WINDOW_WIDTH_FORMAT
+        if preparation.get("window_width")
+        else profile.MAIN_WIDTH_FORMAT
+    )
     statuses = {"completed", "fit_error", "timeout"}
     if width_policy:
         statuses.add(profile.WIDTH_STATUS)
@@ -225,7 +241,7 @@ def _member_records(output, preparation, arrays, consumed, verified=None):
                 profile.MAIN_TECHNICAL_ITERATIONS if preparation["technical"] else 1000
             )
             if (
-                record.get("format") != profile.MAIN_WIDTH_FORMAT
+                record.get("format") != width_format
                 or type(record.get("requested_iterations")) is not int
                 or record["requested_iterations"] != iterations
             ):
@@ -305,6 +321,8 @@ def _report(output, preparation, arrays, records, environment):
             "prediction_failure_policy": WIDTH_POLICY,
             "reference_width_members": width_members,
         }
+        if preparation.get("window_width"):
+            policy_fields["window_width"] = True
         if width_members:
             policy_fields["failure_reason"] = profile.WIDTH_REASON
     chosen = None if width_members else restarts.package_selection(records)
@@ -378,6 +396,7 @@ def run_confirmed_package(
     seeds,
     technical=False,
     withhold_on_reference_width=False,
+    window_width=False,
 ):
     """Prepare all members, run four fresh workers, and publish one selected output."""
     seeds = _seeds(seeds)
@@ -385,7 +404,11 @@ def run_confirmed_package(
         raise ValueError("Technical scope must be explicitly boolean.")
     if type(withhold_on_reference_width) is not bool:
         raise ValueError("Reference-width policy opt-in must be explicitly boolean.")
+    if type(window_width) is not bool:
+        raise ValueError("Window comparison opt-in must be explicitly boolean.")
     arrays = _arrays(time_s, observed, covariance)
+    if window_width:
+        _check_window_package(arrays, technical, withhold_on_reference_width)
     output = publication.validate_output(output)
     output.mkdir(parents=True)
     state = {"status": "preparing", "members": ["planned"] * 4}
@@ -409,6 +432,8 @@ def run_confirmed_package(
         }
         if withhold_on_reference_width:
             preparation["prediction_failure_policy"] = WIDTH_POLICY
+        if window_width:
+            preparation["window_width"] = True
         _check_provenance(preparation["provenance"], software)
         _write_json(output / "preparation.json", preparation)
         restarts.freeze_files(
@@ -420,7 +445,9 @@ def run_confirmed_package(
             },
         )
         prepare_member = (
-            profile.prepare_main_width_member
+            profile.prepare_window_width_member
+            if window_width
+            else profile.prepare_main_width_member
             if withhold_on_reference_width
             else profile.prepare_member
         )

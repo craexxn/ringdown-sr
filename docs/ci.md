@@ -264,7 +264,7 @@ und `docs/time_coordinate_plan.md`, `docs/restart_budget_plan.md`,
 und `docs/noise_background_plan.md`, `docs/noise_followup_plan.md`,
 `docs/white_loss_scaling_plan.md`, `docs/offgrid_selection_plan.md`,
 `docs/main_study_plan.md`, `docs/main_study_reference_width_v2.md`
-und `docs/main_study_matrix_supplement.md`
+`docs/main_study_matrix_supplement.md` und `docs/synthetic_window_comparison.md`
 sind als eingefrorene Kontrollpläne
 mit festgelegter Prüfsumme an den jeweiligen Code gebunden.
 Die Fortsetzungssteuerung bindet die Prüfsumme von

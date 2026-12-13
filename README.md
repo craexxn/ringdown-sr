@@ -29,8 +29,10 @@ stärkerem AR(1)-Rauschen wurde die Kovarianz bei jeder Verlängerung in allen
 Die [Vorprüfung des synthetischen Fenstervergleichs](docs/window_pairing_001.md)
 bestätigt in allen 80 Blöcken am gemeinsamen Referenzpegel ein bitgleiches
 Präfix der ersten 103 Beobachtungen. Der [Versuchsplan für 25 und 50 ms](docs/synthetic_window_comparison.md)
-sieht 320 neue Starts mit bekannter Kovarianz vor. Die neue Serie
-ist noch nicht gestartet.
+sieht 320 neue Starts mit bekannter Kovarianz vor. Der
+[Manjaro-Ablauf](docs/window_comparison_manjaro.md) prüft vorab zwei
+technische Worker und die historischen Originale. Die wissenschaftliche
+Serie ist noch nicht gestartet.
 
 Die O3b-Prüfung für Hanford ergibt 295 s und 32 s zusammenhängende H1-Messzeit
 nach allen fünf Hardware-Injektionsmasken und den beiden gewählten Qualitätsflags.
