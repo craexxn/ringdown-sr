@@ -147,7 +147,7 @@ def check(root):
     ):
         raise ValueError("Incomplete or inconsistent development report.")
 
-    cases, observations, totals = {}, {}, {}
+    cases, observations = {}, {}
     for record in report["records"]:
         cid = record["case_id"]
         f, n, arm = CELLS[cid]
@@ -191,13 +191,16 @@ def check(root):
         costs = _costs(directory, front)
         if package["costs"] != costs:
             raise ValueError("H1 worker cost mismatch.")
-        for k, v in costs.items():
-            totals[k] = totals.get(k, 0) + v
         cases[cid] = {
             "selected_index": index,
             "costs": costs,
             **_diagnostics(f, t, y, matrix, candidates, record["reference_amplitude"]),
         }
+    # Match the original Python 3.12 sum reduction exactly, including CPU timings.
+    totals = {
+        key: sum(case["costs"][key] for case in cases.values())
+        for key in next(iter(cases.values()))["costs"]
+    }
     if totals != report["new_package_costs"]:
         raise ValueError("H1 total cost mismatch.")
     if any(

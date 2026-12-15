@@ -26,7 +26,7 @@ def _build(audit, root, *, unpaired=False):
         "worker_wall_seconds": 2.0,
         "adapter_call_wall_seconds": 3.0,
         "cpu_user_seconds": 1.5,
-        "cpu_system_seconds": 0.25,
+        "cpu_system_seconds": 0.1,
     }
     for cid, (f, n, arm) in audit.CELLS.items():
         directory = root / "slots" / cid
@@ -128,6 +128,8 @@ def test_all_candidates_signed_fits_and_native_ties(audit, tmp_path):
     assert result["max_relative_loss_difference"] < 1e-14
     assert result["max_absolute_reference_difference"] < 1e-14
     assert result["costs"]["callback_calls_during_fit"] == 984
+    # Naive addition produces 0.7999999999999999 instead of the recorded 0.8.
+    assert result["costs"]["cpu_system_seconds"] == 0.8
     # Deliberately change a nonselected loss. This discrepancy must be reported
     # without imposing another tolerance on the independent LU calculation.
     path = tmp_path / "slots/h1-00-f250-n205-E64/result.json"
