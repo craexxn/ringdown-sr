@@ -216,3 +216,21 @@ def test_registered_pairs_all_availability_patterns_and_conditional_summary(api)
     index[200, 1, 205, "O"]["prefix_sha256"] = "other"
     with pytest.raises(ValueError, match="pairing"):
         api.summarize(rows)
+
+
+def test_late_error_preserves_one_ulp_before_normalizing(api):
+    case = _case(frequency=250)
+    amplitude = case["amplitude"] = 0.1063148235667921
+    s = case["arrays"]["truth"] = amplitude * api.unit_signal(
+        250, case["arrays"]["time_s"]
+    )
+    candidate = _zero(205)
+    g = s.copy()
+    g[125] = np.nextafter(s[125], np.inf)
+    candidate["prediction"] = g.tolist()
+    late = api.assess(case, candidate)["errors"]["extra_training"]
+    expected = (g[125] - s[125]) / amplitude
+    assert late["max_over_amplitude"] == expected > 0
+    assert late["rms_over_amplitude"] == pytest.approx(
+        expected / math.sqrt(102), rel=5e-16, abs=0
+    )

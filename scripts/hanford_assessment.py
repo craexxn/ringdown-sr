@@ -113,13 +113,21 @@ def _errors(points, amplitude):
             if reason
             else np.concatenate([p["prediction"][part] for p in selected])
         )
-        if late:
-            return (
-                pilot._unavailable(reason, amplitude=True)
-                if reason
-                else pilot._amplitude_errors(prediction, truth, amplitude)
-            )
-        return main.curve_metrics(prediction, truth, amplitude, reason=reason)
+        if not late:
+            return main.curve_metrics(prediction, truth, amplitude, reason=reason)
+        if reason:
+            return pilot._unavailable(reason, amplitude=True)
+        # Reuse power-of-two scaling before subtracting near-equal binary64
+        # values. A relative L2 error is not an endpoint for these grids.
+        result = main.curve_metrics(prediction, truth, amplitude)
+        rms, peak = result["rms_over_amplitude"], result["max_over_amplitude"]
+        available = rms is not None and peak is not None
+        return {
+            "status": "available" if available else "numerical_unresolved",
+            "reason": None if available else "amplitude_error_out_of_range",
+            "rms_over_amplitude": rms,
+            "max_over_amplitude": peak,
+        }
 
     errors = {
         role: metric(role, part=slice(SHORT) if role == "training" else slice(None))

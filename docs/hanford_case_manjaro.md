@@ -20,7 +20,7 @@ Die Ausführung benötigt zusätzlich die [Steuerung aus PR #126](https://github
 Im selben Verzeichnis liegen die unveränderten Originale
 `hanford-messdaten-20261212-075225Z.zip` und `hanford-e64-001.zip`.
 Die folgenden Blöcke nehmen dafür `$HOME/Downloads` an. Bei anderer
-Ablage vor der Einrichtung `HANFORD_ARCHIVE` auf das Verzeichnis setzen.
+Ablage vor der Einrichtung den Verzeichnispfad als `HANFORD_ARCHIVE` exportieren.
 Für den bisherigen Basisordner gilt `$HOME/Projects` oder der vorab
 exportierte Wert von `RINGDOWN_PROJECTS`. Die für den synthetischen
 Fenstervergleich eingerichtete Git-Arbeitskopie liefert das Repository.
@@ -85,6 +85,7 @@ cd "${RINGDOWN_PROJECTS:-$HOME/Projects}/ringdown-hanford-case"
 bash scripts/run_hanford_case_manjaro.sh technical "$(cat results/hanford.commit)" "$(cat results/hanford.archive-path)"
 tech=results/hanford-case-technical-manjaro-001
 check=$(mktemp "$tech-check-XXXXXX.json")
+printf 'Protokoll der Gegenrechnung in %s.log\n' "$check"
 { time uv run --locked --no-sync --python 3.12.14 python -B scripts/check_hanford_technical.py "$tech" > "$check"; } 2> "$check.log"
 cat "$check.log"
 head -n 15 "$check"
@@ -143,7 +144,11 @@ frühe Kurve, die späten Werte, die Rang- und Definitionsbereichsnachweise
 und die Paarung. Die [Grafiken](../scripts/hanford_plots.py) enthalten
 die Messpunkte, die freie Formel und den passenden klassischen Vergleich.
 Die langen Formeln bekommen eine eigene späte Bewertung. Ausfälle bleiben
-in der Übersicht. Der Lauf erzeugt Originalarchiv und Auswertung und
+in der Übersicht. Für RMS/A und Max/A im späten Abschnitt und an den
+Rändern erfolgt die Subtraktion mit derselben Zweierpotenzskalierung
+wie beim primären Fehler. Das vermeidet einen zusätzlichen Rundungsschritt
+durch Division beider Kurven durch die Amplitude vor der Differenzbildung.
+Der Lauf erzeugt Originalarchiv und Auswertung und
 endet mit einem getrennten, lesenden `verify`-Aufruf.
 
 ## Rein lesende Anzeige im zweiten Terminal
@@ -183,6 +188,10 @@ die Abschlussprüfung im ersten Terminal und die Archivprüfsummen.
 - Die Protokolle enthalten getrennte Messungen für die Aufrufe, Vorbereitung,
   Referenzfits, Grafik und Archivierung. Die Gesamtzeit eines Aufrufs
   enthält diese Phasen. Fitzeiten und Workerzeiten überlappen ebenfalls.
+  `search_calls` und `new_package_costs` im Abschlussbericht zählen
+  die regulären Pakete. Zusätzliche Teilversuche sind unter `attempts`
+  einzeln belegt. Bei Abbrüchen auch die Workerdateien im Vollarchiv
+  für die bereits gemessenen Verlustaufrufe der Teilversuche aufbewahren.
   Fehlende Messungen nach einem harten Abbruch bleiben unbekannt.
 
 ## Separate Verifikation und Übergabe
