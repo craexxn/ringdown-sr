@@ -18,6 +18,11 @@ Auf `codex/hanford-case-runner` implementiert
 Registrierung, die Paketfolge und die Auswertung. Der
 [Manjaro-Starter](hanford_case_manjaro.md), die lesende Anzeige und die
 Gegenrechnung folgten auf `e720339d1738ac034dbe3d1cf755915f2d138f04`.
+Der [technische Probelauf in der Cloud](results_index.md#hanford-o3b-fallstudie-technik-cloud-001)
+bestätigte alle acht Worker. Nach Korrektur der zusätzlichen
+Kostenprüfung und der Normierung an den Rändern und späten Zeiten
+wurden die gespeicherten Ausgaben auf
+`5cff0c289aa23fe57f57a5356d5916c26630f7f2` nachgerechnet.
 Nach Abschlussprüfung und Merge folgen die technische Abnahme auf dem
 Laptop und die lokale Serie. Alle 224 wissenschaftlichen Starts stehen aus.
 

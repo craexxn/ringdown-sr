@@ -10,6 +10,10 @@ vorgesehen. Die Fallstudie umfasst sieben Zeitpunkte, zwei Signale, je
 zwei Fenster und Gewichtungen sowie vier Starts pro Paket. Das ergibt
 56 Pakete, 224 reguläre Starts und 56 analytische Referenzen.
 
+Die [technische Erprobung in der Cloud](results_index.md#hanford-o3b-fallstudie-technik-cloud-001)
+verwendete dieselben Entwicklungsdaten. Die Technikprüfung auf dem Laptop
+bindet die dortige Umgebung und den endgültigen Softwarestand.
+
 ## Voraussetzungen und Einrichtung
 
 Nach vollständiger CI und Merge den freigegebenen **40-stelligen
