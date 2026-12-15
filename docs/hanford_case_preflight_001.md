@@ -61,6 +61,24 @@ Die letzten 102 Werte tragen im Modell mit C₂₀₅ gegenüber dessen führend
 103er-Block 8,16 % bzw. 8,80 % der gesamten Information zur bekannten
 Amplitude bei. Der Anteil ist kein gemessener Gewinn an Kurvengüte.
 
+Die Gegenrechnung mit den aus den archivierten Injektionen gebildeten Einheitsformen
+h = s / s(0) und direkter Lösung von C u = h zeigt den Einfluss der
+Matrixwahl. Angegeben ist die modellierte Information hᵀu in inversen
+quadrierten Ausgabeeinheiten, gerundet auf ganze Zahlen.
+
+| Signal | Eigene C₁₀₃ | 103er-Block aus C₂₀₅ | Ganze C₂₀₅ |
+| --- | ---: | ---: | ---: |
+| 200 Hz, 4 ms | 5.909 | 4.597 | 5.006 |
+| 250 Hz, 6 ms | 8.847 | 7.157 | 7.847 |
+
+Die beiden rechten Spalten isolieren den Beitrag der zusätzlichen
+Messpunkte unter derselben geschätzten Kovarianz. Vergleicht man
+stattdessen die beiden äußeren Spalten, sinkt der Modellwert um 15,29 %
+bzw. 11,31 % (aus ungerundeten Werten). Dabei ändern sich zugleich
+Trainingszeilen, Matrixdimension und Schrumpfung. Ein tatsächlicher
+Informationsverlust durch die längere Messung lässt sich daraus
+nicht ableiten.
+
 ## Reproduktion des technischen Befunds
 
 Beim ersten Abgleich auf einem Intel Xeon Platinum 8573C stoppte der
@@ -98,6 +116,9 @@ Die lesende Prüfung erzeugte `preflight.json`, `development.pdf` und
 Laufzeitbeleg `run.json` und prüft Skripthashes, Zeiten, Bestand und
 Prüfsummen. Eine neue Ausführung hat eigene Laufzeiten. Die externe
 Archivprüfsumme bindet auch den ursprünglichen Laufzeitbeleg.
+`--verify` allein bestätigt keine identische Softwareumgebung. Die
+Projekt- und Pakethashes des Laufzeitbelegs wurden für diesen Export
+separat gegen den Ausführungsstand geprüft.
 [Archiv und Kosten](results_index.md#hanford-o3b-fallstudie-vorprüfung-001)
 
 ## Bis zum Manjaro-Lauf
