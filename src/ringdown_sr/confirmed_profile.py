@@ -37,7 +37,10 @@ NOISE_PLAN_SHA256 = "2a8e521b7729a668832ca02b0c8dd587d46ddec4010d7657d71e7b4d4d2
 MAIN_TECHNICAL_FORMAT = "ringdown-sr-main-study-technical-member-1"
 MAIN_WIDTH_FORMAT = "ringdown-sr-main-study-width-member-2"
 WINDOW_WIDTH_FORMAT = "ringdown-sr-window-width-member-1"
-_WIDTH_FORMATS = (MAIN_WIDTH_FORMAT, WINDOW_WIDTH_FORMAT)
+HANFORD_WIDTH_FORMAT = "ringdown-sr-hanford-width-member-1"
+_WIDTH_FORMATS = (MAIN_WIDTH_FORMAT, WINDOW_WIDTH_FORMAT, HANFORD_WIDTH_FORMAT)
+HANFORD_PLAN = "docs/hanford_case_study_001.md"
+HANFORD_PLAN_SHA256 = "c5259974d632add7c41b31c7734d1b0ccf66eed49d9853069507bfbff7c067b6"
 WINDOW_PLAN = "docs/synthetic_window_comparison.md"
 WINDOW_PLAN_SHA256 = "60239cf64e3e35e670fcfc9b6c33159758e4daf24cc81c39390b06d336ddd341"
 WIDTH_STATUS = "reference_width_indeterminate"
@@ -114,7 +117,15 @@ def source_hashes(*, request=None):
             if _sha256(raw) != NOISE_PLAN_SHA256:
                 raise ValueError("Changed frozen noise-pilot technical plan.")
             names.add(NOISE_PLAN)
-        elif request["format"] in (MAIN_TECHNICAL_FORMAT, *_WIDTH_FORMATS):
+        elif request["format"] == HANFORD_WIDTH_FORMAT:
+            if _sha256((ROOT / HANFORD_PLAN).read_bytes()) != HANFORD_PLAN_SHA256:
+                raise ValueError("Changed frozen Hanford case study plan.")
+            names.add(HANFORD_PLAN)
+        elif request["format"] in (
+            MAIN_TECHNICAL_FORMAT,
+            MAIN_WIDTH_FORMAT,
+            WINDOW_WIDTH_FORMAT,
+        ):
             raw = (ROOT / MAIN_PLAN).read_bytes()
             if _sha256(raw) != MAIN_PLAN_SHA256:
                 raise ValueError("Changed frozen main-study technical plan.")
@@ -353,6 +364,24 @@ def _check_window_inputs(times, matrix):
         raise ValueError("The window comparison requires its N205 grid and covariance.")
 
 
+def prepare_hanford_width_member(
+    directory, time_s, observed, *, covariance=None, seed, technical=False
+):
+    """Prepare a separate O or E64 member for the H1 protocol, including probes."""
+    return _prepare_width_member(
+        directory, time_s, observed, covariance, seed, technical, HANFORD_WIDTH_FORMAT
+    )
+
+
+def _check_hanford_inputs(times):
+    # The controller binds the observation, O/E64 role, exact matrix and seeds.
+    if (
+        times.size not in (103, 205)
+        or times.tobytes() != (np.arange(times.size) / 4096).tobytes()
+    ):
+        raise ValueError("Hanford requires the exact N103 or N205 grid.")
+
+
 def _prepare_width_member(
     directory, times, target, matrix, seed, technical, member_format
 ):
@@ -377,6 +406,8 @@ def _prepare_member(directory, time_s, observed, covariance, request):
     times, target, matrix = symbolic._inputs(time_s, observed, covariance)
     if request["format"] == WINDOW_WIDTH_FORMAT:
         _check_window_inputs(times, matrix)
+    if request["format"] == HANFORD_WIDTH_FORMAT:
+        _check_hanford_inputs(times)
     arrays = {"time_s": times, "observed": target}
     if matrix is not None:
         arrays["covariance"] = matrix
@@ -430,6 +461,8 @@ def verify_prepared(directory):
     symbolic._inputs(arrays["time_s"], arrays["observed"], arrays.get("covariance"))
     if request["format"] == WINDOW_WIDTH_FORMAT:
         _check_window_inputs(arrays["time_s"], arrays.get("covariance"))
+    if request["format"] == HANFORD_WIDTH_FORMAT:
+        _check_hanford_inputs(arrays["time_s"])
     if request["format"] in (MAIN_TECHNICAL_FORMAT, MAIN_WIDTH_FORMAT) and (
         arrays["time_s"].shape != (103,)
         or not np.array_equal(arrays["time_s"], np.arange(103) / 4096)
