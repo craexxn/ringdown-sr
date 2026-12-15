@@ -1,6 +1,6 @@
 # Ergebnisindex und Archivierungsstand
 
-Stand 12.12.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
+Stand 15.12.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
 nachträglichen Bewertungen. [Ablagerichtlinie](results_archiving.md)
 Serien sind die Indexeinheit, ihre Zellen/Wiederholungen bleiben im Originalbericht.
 Die Aufstellung ist keine Behauptung, dass alle jemals lokal erzeugten Ergebnisse
@@ -26,7 +26,8 @@ Vorlauf, die Bindung der 80 Fälle und der später abgebrochene erste
 Signalabschnitt. Für die Hauptserie Manjaro 002 dokumentiert der
 Abschlussbericht 80 Fälle einschließlich Fortsetzung. Die separate lesende
 Prüfung auf Manjaro bestätigt beide Originalarchive.
-[Hauptserie Manjaro 002](#hauptserie-manjaro-002) · [Abgeschlossene Ergänzungsserie](#synthetische-ergänzungsserie-manjaro-001)
+[Hauptserie Manjaro 002](#hauptserie-manjaro-002) · [Abgeschlossene Ergänzungsserie](#synthetische-ergänzungsserie-manjaro-001) ·
+[Fenstervergleich](#synthetischer-fenstervergleich-manjaro-001)
 
 **Archivierung offen:** Dauerhafte Ablage und eine geprüfte zweite Kopie sind
 hier noch nicht bestätigt. Lokal verfügbare Arbeitskopien werden nicht als
@@ -1453,6 +1454,64 @@ nicht enthalten. Nach Entpacken alle 13 Prüfsummen bestätigt und die
 Gegenrechnung bytegenau reproduziert. Ablage im Cloud-Export,
 dauerhafte Ablage und unabhängige Zweitsicherung offen.
 
+### Synthetischer Fenstervergleich Manjaro 001
+
+Phase 7, Ausführung am 13.–14.12.2026 auf
+`9b5719a23642ecd851a5495a32048cbc6e7fda9f` nach PR123.
+[Plan](synthetic_window_comparison.md) · [Paarungsbeleg](#synthetische-fensterpaarung-001) ·
+[Ablauf](window_comparison_manjaro.md) ·
+[Befund und Prüfweg](window_comparison_results_manjaro_001.md)
+
+Zwei technische Kontrollstarts, dann 320 wissenschaftliche Starts
+mit bekannter Kovarianz. Alle 80 Pakete über 50 ms im ersten Versuch
+abgeschlossen. 79 auswertbare lange und 78 historische kurze Formeln
+ergeben 77 vollständige Paare. Beim neuen Ausfall greift die Breitenregel
+in Block 12 bei 250 Hz unter AR(1). Die Workerzeit der neuen Pakete
+beträgt 138.199,58 s einschließlich des Ausfalls. Der Befund trennt die
+Kosten von Vorlauf, Quellenprüfung, Suche und Abschlussprüfung.
+
+| Originalbeleg | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `window.commit` | 41 | `b301acfd362763cf68dd66eb1e9f303a5ff4c64634708f7b5f79df22b95204f6` |
+| `window-manjaro-001-run-20261213-051153Z-7jfnfq.log` | 72.826 | `2bdcab8d0ab038ece38ba62c7e0a2717ae831dc52ff80e54539d556acf706660` |
+| `window-technical-manjaro-001.zip` | 926.128 | `abd6b4cd0056bd3c2df8eae43f22a121e0d3ead5deff9f1451f935291bae64f4` |
+| `window-technical-manjaro-001-auswertung.tar.gz` | 548.976 | `dcf085bd8650d5f4857ef2eb9a227ee3fdc3840227c15d22c9f800a094dab511` |
+| Technik, `final/results.json` | 332.872 | `184aaaa06e5c6b05d370e81c17fb445766b9235416dfd1c4f190a8e16ad04766` |
+| `window-manjaro-001.zip` | 227.313.051 | `ee4a93d4569fbf809287c34a1050bd12606500cdede27c82591b75219145bced` |
+| `window-manjaro-001-auswertung.tar.gz` | 37.485.230 | `d325b20139914e64c5815f18dd149f8dc7a4854dcdd69f66fe017ce370142896` |
+| Wissenschaft, `final/results.json` | 25.515.107 | `009c98c8984105e5810544b38ed8d26b8c85ef5d8228071b1f9d4ec151456f41` |
+
+Am 15.12.2026 alle vier Prüfsummendateien mit dem Aufrufprotokoll
+abgeglichen. Die ZIP-Größen und Prüfsummen stammen aus den Quittungen
+von Manjaro. Die vollständigen ZIPs lagen in der Cloud nicht vor.
+Die beiden Teile `.part-0000` und `.part-0001` ergeben zusammen den
+unveränderten wissenschaftlichen Transfer. Beide komprimierten Transfers
+und alle 9 bzw. 485 internen SHA-256 bestätigt. Der wissenschaftliche
+Transfer enthält die Originalplots mit Formeln und CSV samt Ausfällen.
+Die wissenschaftliche Registrierung hat SHA-256
+`d24498f2f6917e8dac50bb320dc4c5cb70a23db9cc821ff9aebbdedc36d628fb`.
+
+Die [Nachprüfung](../scripts/check_window_transfer.py) auf
+`d0260e206a552963c40f618f61685c9e89c75b81` reproduziert mit den beiden
+historischen Transfers die Bewertungen und alle Plotdateien. Der
+vollständige Prüfaufruf über uv einschließlich der nachträglichen
+Rang- und Nennerprüfungen dauerte 101,816 s. Die Kontrollrechnungen
+aus Plotdaten und Originalbäumen sind getrennt ausgeführt. Die
+ursprüngliche Kandidatenauswahl ist nur auf Manjaro anhand der
+Workerverzeichnisse überprüft. Keine neue Suche.
+
+Das getrennte Prüfarchiv `window-manjaro-001-nachpruefung.zip`
+(1.052.897 Bytes, SHA-256
+`0e2c9c66c3dd4a99e9f849ece768b938982742678abded118d60a8f808b82793`)
+enthält die vier Prüfprogramme auf
+`17435eec565a482f6f0530605f920b269d4051db`, die maschinenlesbaren
+Nachweise, beide Gegenrechnungen, die Differenzgrafik und zwei
+Fallbeispiele einschließlich unveränderter PDF-, CSV- und Formeldateien.
+Alle 22 internen Prüfsummen im erzeugten ZIP bestätigt. Ausgaben der
+beiden separaten Prüfer bytegleich mit den unabhängigen Kontrollrechnungen.
+Ablage im Cloud-Export. Dauerhafte gemeinsame Ablage und zweite
+unabhängige Sicherung der Originale und der Nachprüfung bleiben offen.
+
 ### Synthetischer Fenstervergleich Technik
 
 Phase 7, 12.12.2026. Der [Manjaro-Ablauf](window_comparison_manjaro.md)
@@ -1462,7 +1521,7 @@ beiden Transfers reproduzierte die 80 K-Bewertungen der kurzen Suche
 einschließlich der zwei fehlenden Ausgaben. Die alten Rohverzeichnisse
 liegen nur auf dem Ausführungsrechner vor. Der vollständige Abgleich
 mit den historischen Prüfern und alle 320 wissenschaftlichen Starts
-stehen aus.
+folgten beim [Manjaro-Lauf](#synthetischer-fenstervergleich-manjaro-001).
 
 Die Cloud-Vorläufe nutzten ausschließlich die zwei technischen
 AR(1)-Fälle mit je einem Start über zehn Iterationen auf 205 Messpunkten.

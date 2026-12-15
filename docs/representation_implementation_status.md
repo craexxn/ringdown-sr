@@ -1,5 +1,20 @@
 # Fortsetzungsstand: Ringdown-Kontrollpfade
 
+## Fenstervergleich auf Manjaro vom 13. bis 15.12.2026
+
+[Phase 7](ringdown_recovery_roadmap.md). Der Lauf auf
+`9b5719a23642ecd851a5495a32048cbc6e7fda9f` und die getrennte
+lesende Prüfung auf Manjaro sind abgeschlossen. Auf
+`codex/window-manjaro-results` reproduziert der Prüfer
+`d0260e206a552963c40f618f61685c9e89c75b81` aus den Transfers
+die Bewertung aller 80 Blöcke einschließlich der Ausfälle.
+Der [Befund](window_comparison_results_manjaro_001.md) trennt
+die 77 gepaarten Fehlerdifferenzen von den nachträglichen
+Formel- und Definitionsbereichsprüfungen. Die
+[Originale und Prüfbelege](results_index.md#synthetischer-fenstervergleich-manjaro-001)
+bleiben separat. Nächster Schritt ist die Festlegung der H1-Fallstudie
+vor jeder Auswertung der dafür reservierten Zeiten.
+
 ## Synthetische Fensterpaarung vom 12.12.2026
 
 [Phase 7](ringdown_recovery_roadmap.md). Auf `codex/synthetic-window-pairing`
