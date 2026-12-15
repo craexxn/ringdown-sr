@@ -153,3 +153,34 @@ def test_width_failure_cannot_keep_a_replacement_selection(audit):
     audit._check_members(failure)
     with pytest.raises(ValueError, match="Wrong width members"):
         audit._check_members({**failure, "reference_width_members": [2]})
+
+
+def test_csv_reduction_and_independent_interval(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    import verify_window_metrics as metrics
+    from scipy.stats import t
+
+    (tmp_path / "checksums.json").write_text("{}")
+    with pytest.raises(ValueError, match="checksums.json"):
+        metrics.verify(tmp_path)
+    actual = metrics.critical_value()
+    assert abs(t.cdf(actual, df=29) - 0.9875) < 1e-14
+    compare = metrics.Comparisons()
+    saved = {
+        "status": "available",
+        "reason": None,
+        "max_over_amplitude": 4,
+        "relative_l2": 1,
+        "rms_over_amplitude": np.sqrt(12.5),
+    }
+    rows = [
+        {"truth": "3", "prediction": "0", "residual": "-3", "reason": ""},
+        {"truth": "4", "prediction": "0", "residual": "-4", "reason": ""},
+    ]
+    metrics.curve(rows, saved, "control", compare)
+    assert sum(compare.counts.values()) == 3
+    with pytest.raises(ValueError, match="control"):
+        metrics.curve(rows, {**saved, "relative_l2": 0.99}, "control", compare)
+    rows[0]["residual"] = "3"
+    with pytest.raises(ValueError, match="plot residual"):
+        metrics.curve(rows, saved, "control", compare)

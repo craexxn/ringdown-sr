@@ -141,3 +141,30 @@ def test_exponent_limit_proves_nothing(check):
 def test_invalid_tree_is_an_input_error(check):
     with pytest.raises(InvalidTreeError):
         check({**op("*", T, T), "operator_index": 1})
+
+
+def test_independent_laplace_expansion_and_bracket(check, tmp_path):
+    from collections import Counter
+
+    import verify_window_rank as independent
+
+    (tmp_path / "results.json").write_text("{}")
+    with pytest.raises(ValueError, match="SHA-256"):
+        independent.verify(tmp_path)
+    iv = independent.MPIntervalContext()
+    iv.dps = 80
+    independent.controls(iv)
+    tree = op("*", T, T)
+    result = check(tree)
+    counts = Counter()
+    independent.rank(iv, tree, result, "short", "quadratic", counts)
+    assert counts["short", "det_nested"] == 2
+    result["certificates"]["sum_grid"]["determinant"]["upper"]["numerator_hex"] = "-0x1"
+    result["certificates"]["sum_grid"]["determinant"]["upper"]["denominator_hex"] = (
+        "0x1"
+    )
+    with pytest.raises(ValueError, match="containment"):
+        independent.rank(iv, tree, result, "short", "quadratic", counts)
+    denominator = op("-", T, q(1 / 64))
+    a, b = independent.bracket(iv, denominator, Fraction(1, 40))
+    assert a < Fraction(1, 64) < b
