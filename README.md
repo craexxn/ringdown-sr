@@ -5,7 +5,7 @@ Regression zur Rekonstruktion kurzer Ringdown-Signale.
 
 ## Projektstatus
 
-12.12.2026, Phase 7. Die synthetische Hauptserie und ihre Ergänzung sind auf Manjaro abgeschlossen.
+15.12.2026, Phase 7. Die synthetische Hauptserie und ihre Ergänzung sind auf Manjaro abgeschlossen.
 Die lesende Verifikation auf dem Ausführungsrechner bestätigt 80 Fälle,
 davon 24 aus dem ursprünglichen Lauf 002 und 56 aus der Fortsetzung.
 316 von 320 Methodenpaketen lieferten einen auswertbaren Rekonstruktionsfehler.
@@ -26,13 +26,17 @@ stärkerem AR(1)-Rauschen wurde die Kovarianz bei jeder Verlängerung in allen
 64 s bei stärkerem Rauschen ließ sich für keines der Signale belegen. Bei
 200 Hz waren 28/30 und bei 250 Hz 30/30 primäre Blockvergleiche auswertbar.
 
-Die [Vorprüfung des synthetischen Fenstervergleichs](docs/window_pairing_001.md)
-bestätigt in allen 80 Blöcken am gemeinsamen Referenzpegel ein bitgleiches
-Präfix der ersten 103 Beobachtungen. Der [Versuchsplan für 25 und 50 ms](docs/synthetic_window_comparison.md)
-sieht 320 neue Starts mit bekannter Kovarianz vor. Der
-[Manjaro-Ablauf](docs/window_comparison_manjaro.md) prüft vorab zwei
-technische Worker und die historischen Originale. Die wissenschaftliche
-Serie ist noch nicht gestartet.
+Der [synthetische Fenstervergleich auf Manjaro](docs/window_comparison_results_manjaro_001.md)
+ist mit 320 neuen Starts und 77 von 80 auswertbaren Paaren abgeschlossen.
+Mit bekannter Kovarianz und AR(1) verbessert die 50-ms-Suche bei 200 Hz
+den relativen Fehler auf den ersten 25 ms in 23 von 30 Paaren
+(mittlere Differenz −0,05240). Bei 250 Hz ist der Unterschied in den
+27 verfügbaren Paaren im Mittel nahezu null. Keine der 157 verfügbaren
+Formeln ist exakt ein einzelner gedämpfter Kosinus.
+[Versuchsplan](docs/synthetic_window_comparison.md) ·
+[Vorprüfung](docs/window_pairing_001.md) ·
+[Ablauf](docs/window_comparison_manjaro.md) ·
+[Prüfnachweise](docs/results_index.md#synthetischer-fenstervergleich-manjaro-001)
 
 Die O3b-Prüfung für Hanford ergibt 295 s und 32 s zusammenhängende H1-Messzeit
 nach allen fünf Hardware-Injektionsmasken und den beiden gewählten Qualitätsflags.
@@ -61,9 +65,9 @@ Eine [blockweise Schätzung der Restkovarianz](docs/hanford_preprocessing_002_be
 brachte die mittlere gewichtete Energie bei beiden Längen in den
 Orientierungsbereich. Vier der 14 Kalibrierungsbedingungen blieben verletzt.
 Damit endet die Erprobung der linearen Vorhersage ohne Empfehlung als Standard.
-Die Methodenentscheidung für die Fallstudie steht aus.
-Die synthetische Untersuchung der Fensterlänge und die abschließende
-Hanford-Fallstudie sind als getrennte Versuche auf Manjaro vorgesehen.
+Nächster Schritt ist die Methodenentscheidung für die begrenzte
+Hanford-Fallstudie auf Manjaro. Die [reservierten Zeiten](docs/hanford_o3b_vorlauf_001.md#messdaten-und-feste-zeitpunkte)
+bleiben von der Methodenwahl und Suchoptimierung ausgenommen.
 [Befund des Budgetvergleichs](docs/hanford_e64_budget_001_befund.md) ·
 [Festlegung](docs/hanford_e64_budget_001.md) ·
 [Ausführung und Nachprüfung](docs/hanford_e64_budget_replay.md) ·

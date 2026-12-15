@@ -1,6 +1,6 @@
 # Leitfaden: wiederholbare Ringdown-Rekonstruktion und Übergang zu Rauschversuchen
 
-Phase 7, Stand 12.12.2026. Die synthetische Hauptserie umfasst 24 ursprüngliche
+Phase 7, Stand 15.12.2026. Die synthetische Hauptserie umfasst 24 ursprüngliche
 und 56 in der Fortsetzung abgeschlossene Fälle. Die vorab festgelegten
 Vergleiche bei 200 und 250 Hz zeigen unter AR(1)-Rauschen keinen verlässlichen
 Rekonstruktionsvorteil durch 4096 gegenüber 64 s Hintergrund. Der Abschlussbericht
@@ -20,7 +20,12 @@ synthetischen Fensterpaare auf Eingabeebene. Der
 die gemeinsame Bewertung auf 25 ms von der zusätzlichen Bewertung
 der langen Formel über 50 ms. Der [Ablauf auf Manjaro](window_comparison_manjaro.md)
 bindet die 205er-Suche an diesen Plan, die beiden technischen Kontrollen
-und die historische Nachrechnung. Die wissenschaftliche Ausführung steht aus.
+und die historische Nachrechnung. Der [abgeschlossene Vergleich](window_comparison_results_manjaro_001.md)
+ergibt bei bekannter Kovarianz unter AR(1) für 200 Hz einen Vorteil
+des längeren Fensters auf dem festen Hauptraster. Für 250 Hz erlaubt
+die unvollständige Paarung nur eine bedingte Beschreibung. Trotz teils
+kleiner Rasterfehler schließen die nachträglichen Rangprüfungen alle
+157 verfügbaren Originalformeln als exakten einzelnen Ringdown aus.
 
 In H1/O3b trägt [ein Dezemberabschnitt](hanford_o3b.md) nach allen
 Ausschlüssen ein Training mit 64 s. Der [E64-Budgetvergleich](hanford_e64_budget_001_befund.md)
@@ -31,9 +36,10 @@ ergab nach linearer Vorhersage bei 25 und 50 ms weiterhin zu große
 normierte Fehler in der konstanten Richtung, bei 50 ms auch für beide
 Ringdowns. Diese Vorverarbeitung wird nicht als Standard empfohlen.
 Eine weitere Abstimmung an den bekannten Kontrollzeiten entfällt.
-Der gepaarte synthetische Fenstervergleich und die H1-Fallstudie
-sind für Manjaro vorgesehen. Die H1-Methodenwahl bleibt offen. Mehrere
-Zeitfenster im Dezember liefern keine unabhängigen Detektorepochen.
+Für die H1-Fallstudie auf Manjaro sind nun die Methoden, die Zahl der
+Zeitpunkte und der Fenstervergleich vor Nutzung der reservierten Zeiten
+festzulegen. Die bekannte synthetische Kovarianz ist dort nicht verfügbar.
+Mehrere Zeitfenster im Dezember liefern keine unabhängigen Detektorepochen.
 
 Stand 25.11.2026. Der erste wissenschaftliche Hauptlauf endete im
 ersten Signalabschnitt beim Replay. Das Teilarchiv wurde auf Manjaro geprüft.
