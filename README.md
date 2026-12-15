@@ -71,10 +71,13 @@ sieben Zeitpunkten für beide Signale die ungewichtete Suche mit E64.
 Primär gelten 25 ms, ergänzend 50 ms im gepaarten Vergleich. Es bleiben
 die veröffentlichten H1-Daten ohne weitere Filterung. Die
 [technische Vorprüfung](docs/hanford_case_preflight_001.md) bestätigt
-die Kalibrierung und die bisherigen Entwicklungseingaben. Die 224 Starts
-auf Manjaro stehen aus. Als Nächstes folgt die Prüfung der Laufsteuerung
-am Entwicklungszeitpunkt. Die reservierten Zeiten bleiben von der
-Methodenwahl und Suchoptimierung ausgenommen.
+die Kalibrierung und die bisherigen Entwicklungseingaben.
+Die [Laufsteuerung auf Manjaro](docs/hanford_case_manjaro.md) prüft
+zuerst acht kurze Suchläufe am Entwicklungszeitpunkt. Im
+[Cloud-Probelauf](docs/results_index.md#hanford-o3b-fallstudie-technik-cloud-001)
+wurden alle acht Worker und 33 Kandidaten nachgeprüft. Die lokale
+Abnahme und alle 224 wissenschaftlichen Starts stehen aus. Die reservierten Zeiten bleiben
+von der Methodenwahl und Suchoptimierung ausgenommen.
 
 [Befund des Budgetvergleichs](docs/hanford_e64_budget_001_befund.md) ·
 [Festlegung](docs/hanford_e64_budget_001.md) ·

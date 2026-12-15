@@ -1429,6 +1429,78 @@ Ergebnisdateien wurden bytegleich reproduziert und alle vier
 Prüfsummen im ZIP bestätigt. Das Paket liegt im Cloud-Export.
 Dauerhafte Ablage und unabhängige Zweitsicherung stehen aus.
 
+### Hanford O3b Fallstudie Technik Cloud 001
+
+Am 15.12.2026 auf `496ae26a50213f51f9b68fedba7de6f06823a861`
+mit dem [Plan](hanford_case_study_001.md) aus
+`f1ccddf4a1839df52c617fe2879395b6fd45e3e6` ausgeführt.
+Die [Vorprüfung](#hanford-o3b-fallstudie-vorprüfung-001) benennt beide
+Eingabearchive. Nur die Entwicklungsinjektion bei GPS 1260703630.
+Je ein Worker mit zehn Iterationen für beide Signale, je zwei Längen
+und Gewichtungen. Alle acht ausgewählten Formeln und die Eingaben
+wurden lesend geprüft. Alle acht Rückgabecodes waren null. Keine
+Unterbrechung der Worker. Der äußere Cloud-Aufruf endete bei der
+anschließenden Anzeige der beiden Protokolle mit Code 1. Die lokale
+Version von `tail` wies `tail -1` mit zwei Dateinamen zurück. Der
+korrigierte Aufruf `tail -n 1` zeigt für die Technik und die separate
+Verifikation jeweils `completed`. Diese Loganzeige ist kein Bestandteil
+des Manjaro-Starters. Die technischen Ausgaben dienen ausschließlich
+dem Funktionstest. Die sieben wissenschaftlichen Fenster blieben für
+die [lokale Ausführung auf Manjaro](hanford_case_manjaro.md) reserviert.
+
+| Messung | Sekunden |
+| --- | ---: |
+| Technischer Aufruf der Steuerung | 738,850 |
+| CPU des Aufrufs einschließlich abgeholter Prozesse | 736,147 |
+| Darin enthaltene Summe der Workerzeiten | 724,147 |
+| Darin enthaltene Summe der Fitzeiten | 450,265 |
+| Getrennte lesende Abschlussverifikation | 9,955 |
+
+1.375.442 Verlustaufrufe während der Fits. Die Steuerungsmessung
+beginnt nach dem äußeren Python-/Julia-Launcher und den Importen.
+Sie umfasst die Kalibrierung, acht Referenzen, Worker, Grafik und
+Archivierung. Der Cloud-Lauf verwendete die gebundene Umgebung mit
+einer CPU und dem NumPy-Profil der Vorprüfung. Die Protokolle enthalten
+auch die getrennten Phasenzeiten. Einrichtung, zusätzliche Gegenrechnungen
+und Verpackung der Belege sind in der Steuerungsmessung nicht enthalten.
+
+Auf `5cff0c289aa23fe57f57a5356d5916c26630f7f2` bestätigte die
+[Gegenrechnung](../scripts/check_hanford_technical.py) alle 33
+Kandidaten, die Auswahl aus den nativen Verlusten, die Eingabepaarung
+und die Kosten. Für die 0,246 s dauernde Nachrechnung wurden die
+gewichteten Verluste direkt mit einem linearen Gleichungssystem
+berechnet. Größte absolute Verlustdifferenz 5,83 × 10⁻¹¹, größte relative
+Differenz bei positivem Verlust 4,17 × 10⁻¹¹. Größte absolute Abweichung
+bei den vorzeichenoffenen Amplitudenschätzungen 2,35 × 10⁻¹² in Einheiten
+von 10⁻²⁰ Strain. Keine Änderung der Auswahl oder der Prüftoleranzen.
+
+Die ursprüngliche zusätzliche Kostenprüfung konnte achtmal 0,1 s
+durch sequenzielle Addition anders runden als die Python-3.12-Summe
+des Berichts. Sie verwendet nun dieselbe Summierung mit unveränderter
+exakter Prüfung. Ein weiterer Regressionstest zeigte, dass die
+Normierung vor der Subtraktion eine Differenz benachbarter
+Gleitkommawerte auslöschen konnte. Die späten und randbezogenen
+Kennzahlen verwenden nun die Zweierpotenzskalierung des Hauptfehlers.
+Die [erneute Bewertung der Originalausgaben](../scripts/verify_hanford_technical_001.py)
+dauerte 6,622 s. Bei 13 von 56 geprüften Hilfswerten
+änderte sich die Rundung, maximal absolut um 5,68 × 10⁻¹⁴.
+Alle übrigen Bewertungsfelder und alle 24 Grafik-, Formel- und
+Plotdatendateien stimmen bytegenau. Keine Neusuche. Die ursprünglichen
+Dateien bleiben auf dem Stand des technischen Aufrufs erhalten.
+
+| Datei | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `hanford-case-technical-cloud-001.zip` | 4.374.105 | `cea6978a60ee5ed4bf8a37724e38cab00449c16520eac1e908a55ff094351455` |
+| `hanford-case-technical-cloud-001-auswertung.tar.gz` | 2.109.659 | `283ff6236b2341fc619e2399a5c164202df18522cdc72ca01f5295fbe8e76026` |
+| `hanford-case-technical-cloud-belege.zip` | 863.485 | `bb86f7cf90886021ceb52b93bfc67f59df27d75df42129e415854b4aa729b599` |
+
+Die beiden Laufarchive wurden aus dem Ergebnisverzeichnis bytegleich
+nachgerechnet. Das ergänzende Belegpaket enthält auch die Aufrufprotokolle,
+die Gegenrechnungen und die acht unveränderten Grafikseiten in einer
+gemeinsamen PDF. Ablage im Cloud-Export. Dauerhafte Sicherung und
+unabhängige Zweitkopie stehen aus. Die technische Prüfung auf Manjaro
+muss den dortigen Ausführungscommit und die lokale Umgebung verwenden.
+
 ### Synthetische Ergänzungsserie Manjaro 001
 
 Am 12.12.2026 ist der Lauf `main-study-matrix-manjaro-001` mit beiden
