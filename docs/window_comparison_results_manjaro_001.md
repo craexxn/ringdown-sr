@@ -104,7 +104,7 @@ der gewichtete Trainingsverlust gegenüber verrauschten Beobachtungen.
 | 200 Hz AR(1) | 30 | 19 / −0,01093 | 20 / −0,02184 | 19 / −0,01034 |
 | 250 Hz AR(1) | 27 | 17 / −0,01107 | 15 / −0,01256 | 15 / −0,00465 |
 | 200 Hz weiß | 10 | 7 / −0,01280 | 8 / −0,02275 | 5 / +0,00634 |
-| 250 Hz weiß | 10 | 8 / −0,01460 | 9 / −0,02548 | 7 / −0,01939 |
+| 250 Hz weiß | 10 | 8 / −0,01460 | 9 / −0,02548 | 7 / −0,01938 |
 
 Gegenüber dem Hauptraster wechselt die Richtung in 8 von 77 Paaren an
 den Messzeiten, in 3 am Stützraster und in 37 an den Rändern. Die
@@ -124,9 +124,9 @@ A = 1 dividiert. Angegeben sind die Mediane der Einzelkennzahlen.
 | Gruppe | n | L₅₀ | RMS / A spät | Max / A spät | RMS / A an 102 späten Messzeiten | Max / A an 102 späten Messzeiten |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 200 Hz AR(1) | 30 | 0,17131 | 0,01887 | 0,03424 | 0,01770 | 0,03531 |
-| 250 Hz AR(1) | 29 | 0,14310 | 0,01840 | 0,03549 | 0,01412 | 0,03494 |
+| 250 Hz AR(1) | 29 | 0,14310 | 0,01840 | 0,03548 | 0,01412 | 0,03494 |
 | 200 Hz weiß | 10 | 0,11606 | 0,01133 | 0,01786 | 0,01133 | 0,01783 |
-| 250 Hz weiß | 10 | 0,10320 | 0,01465 | 0,02926 | 0,01465 | 0,02898 |
+| 250 Hz weiß | 10 | 0,10320 | 0,01465 | 0,02926 | 0,01464 | 0,02898 |
 
 Bei sieben Formeln übersteigt der größte absolute Fehler auf dem späten
 Prüfraster die Anfangsamplitude. An den 102 späten Messpunkten tritt das
@@ -267,7 +267,10 @@ die Kosten, die Zusammenfassung und alle 482 Grafik-, Daten- und
 Formeldateien mit dem Transfer überein. Bei 157 Kandidaten beträgt die
 größte absolute Abweichung der Innovationsrechnung vom nativen Verlust
 6,67 × 10⁻¹⁶ oder weniger. Der Vergleich der Hauptfehler mit einer
-unabhängigen Normberechnung liefert exakte Übereinstimmung.
+unabhängigen Normberechnung liefert exakte Übereinstimmung. Diese
+Abweichungen sind Diagnosewerte. Der Prüfer verlangt unabhängig davon
+exakte Übereinstimmung mit den gespeicherten Vorhersage- und
+Verlustnachweisen.
 
 Die [Gegenrechnung](../scripts/verify_window_metrics.py) aus 160 Plot-CSV
 mit 434.640 Datenzeilen bestätigt alle 628 endlichen Einzelfehler auf den vier gemeinsamen

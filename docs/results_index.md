@@ -1509,7 +1509,11 @@ Nachweise, beide Gegenrechnungen, die Differenzgrafik und zwei
 Fallbeispiele einschließlich unveränderter PDF-, CSV- und Formeldateien.
 Alle 22 internen Prüfsummen im erzeugten ZIP bestätigt. Ausgaben der
 beiden separaten Prüfer bytegleich mit den unabhängigen Kontrollrechnungen.
-Ablage im Cloud-Export. Dauerhafte gemeinsame Ablage und zweite
+
+Die Lesefassung `window-manjaro-001-kurzbefund.pdf` (549.030 Bytes,
+SHA-256 `2b6737d1fc604ae625ff7565248ff64840e5c5e11b162bba8715efb107e19b01`)
+verbindet eine Seite Kurzbefund mit den fünf Originalgrafiken aus der
+Nachprüfung. Ablage beider Dateien im Cloud-Export. Dauerhafte gemeinsame Ablage und zweite
 unabhängige Sicherung der Originale und der Nachprüfung bleiben offen.
 
 ### Synthetischer Fenstervergleich Technik
