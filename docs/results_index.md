@@ -1407,6 +1407,28 @@ Alle 15 Prüfsummen wurden nach dem Entpacken geprüft und der Prüfbericht
 bytegenau reproduziert. Das Paket liegt im Cloud-Export. Die dauerhafte
 Ablage und Zweitsicherung stehen aus.
 
+### Hanford O3b Fallstudie Vorprüfung 001
+
+Am 15.12.2026 auf `d1755aa82bfa586d7a00f6419ddcf93e6a367413`
+in der Cloud ausgeführt. [Plan](hanford_case_study_001.md) und
+[technische Prüfung](hanford_case_preflight_001.md) verwenden das
+[Messdaten-ZIP](#hanford-o3b-messdatenprüfung-001) und das
+[E64-ZIP](#hanford-o3b-e64-budgetvergleich-001) mit geprüften SHA-256.
+Der erste Abgleich brach bei der 200-Hz-Injektion ab (2,771 s äußerer
+Aufruf). Mit dem dokumentierten CPU-Profil stimmen alle historischen
+Eingaben bitgenau. Acht analytische Referenzen am Entwicklungszeitpunkt,
+keine Ausfälle im abgeschlossenen Durchgang. Alle 224 Suchen stehen aus.
+
+`hanford-case-preflight-001.zip`, 93.778 Bytes, SHA-256
+`f717595716a44bc089688b9844275f2830b2f312dce78ead9563f750e2c20ffd`,
+enthält Prüfbericht, Laufzeitbeleg, PDF, CSV und `SHA256SUMS`. Die
+Prüfung einschließlich Grafik und Herkunftsabfrage dauerte 0,953 s
+und 0,940 CPU-s nach Importen, ohne Schreiben und Verpacken.
+Die lesende Nachprüfung dauerte separat 3,075 s über uv. Die drei
+Ergebnisdateien wurden bytegleich reproduziert und alle vier
+Prüfsummen im ZIP bestätigt. Das Paket liegt im Cloud-Export.
+Dauerhafte Ablage und unabhängige Zweitsicherung stehen aus.
+
 ### Synthetische Ergänzungsserie Manjaro 001
 
 Am 12.12.2026 ist der Lauf `main-study-matrix-manjaro-001` mit beiden
