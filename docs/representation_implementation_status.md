@@ -9,8 +9,17 @@ wissenschaftlichen Suche. Die [Vorprüfung](hanford_case_preflight_001.md)
 reproduzierte auf diesem Commit die Entwicklungseingaben und bestätigte
 die acht Amplitudenschätzungen mit einer Gegenrechnung.
 [Archiv und Kosten](results_index.md#hanford-o3b-fallstudie-vorprüfung-001)
-Nächster Schritt ist die Umsetzung und technische Prüfung der lokalen
-Laufsteuerung für beide Fenster und Methoden. Alle 224 Starts stehen aus.
+Der Plan wurde nach der vollständigen
+[CI](https://github.com/craexxn/ringdown-sr/actions/runs/49514664179)
+als `f1ccddf4a1839df52c617fe2879395b6fd45e3e6` übernommen.
+
+Auf `codex/hanford-case-runner` implementiert
+`496ae26a50213f51f9b68fedba7de6f06823a861` den H1-Prüfweg, die
+Registrierung, die Paketfolge und die Auswertung. Der
+[Manjaro-Starter](hanford_case_manjaro.md), die lesende Anzeige und die
+Gegenrechnung folgten auf `e720339d1738ac034dbe3d1cf755915f2d138f04`.
+Nach Abschlussprüfung und Merge folgen die technische Abnahme auf dem
+Laptop und die lokale Serie. Alle 224 wissenschaftlichen Starts stehen aus.
 
 ## Fenstervergleich auf Manjaro vom 13. bis 15.12.2026
 

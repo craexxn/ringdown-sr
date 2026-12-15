@@ -39,8 +39,9 @@ Eine weitere Abstimmung an den bekannten Kontrollzeiten entfällt.
 Die [H1-Fallstudie](hanford_case_study_001.md) vergleicht O und E64 bei
 25 ms sowie ergänzend bei 50 ms für beide Signale an sieben Zeitpunkten.
 Die [Vorprüfung](hanford_case_preflight_001.md) bestätigt die bisherigen
-E64-Eingaben. Vor den 224 Starts auf Manjaro folgt die technische Prüfung
-der Laufsteuerung. Eine bekannte Detektorkovarianz ist nicht verfügbar.
+E64-Eingaben. Die [Manjaro-Anleitung](hanford_case_manjaro.md) trennt
+die acht technischen Worker am Entwicklungszeitpunkt von den 224
+wissenschaftlichen Starts. Eine bekannte Detektorkovarianz ist nicht verfügbar.
 Mehrere Zeitfenster im Dezember liefern keine unabhängigen Detektorepochen.
 
 Stand 25.11.2026. Der erste wissenschaftliche Hauptlauf endete im

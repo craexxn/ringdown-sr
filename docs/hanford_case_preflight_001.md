@@ -123,10 +123,9 @@ separat gegen den Ausführungsstand geprüft.
 
 ## Bis zum Manjaro-Lauf
 
-Offen sind der an diesen Plan gebundene Treiber, die H1-spezifische
-Vorhersageprüfung für beide Längen und Gewichtungen sowie technische
-Worker am Entwicklungszeitpunkt. Die bisherige synthetische Prüfung für
-205 Werte ist auf bekannte Kovarianz ausgelegt. Vor dem wissenschaftlichen
-Start sind außerdem Wiederaufnahme, Suspend-Schutz, Fortschrittsanzeige,
-lesende Verifikation und Archivierung am vollständigen Ablauf zu prüfen.
-Bis dahin bleibt die Reserve von den Suchen ausgeschlossen.
+Die synthetische Prüfung für 205 Werte ist auf bekannte Kovarianz
+ausgelegt. Der [H1-Prüfweg](hanford_case_manjaro.md) deckt beide Längen
+und Gewichtungen ab und behält die Regel zur Referenzbreite bei.
+Vor der wissenschaftlichen Serie werden acht technische Worker am
+Entwicklungszeitpunkt auf dem Ausführungsrechner geprüft. Erst danach
+ist der Zugriff auf die sieben wissenschaftlichen Fenster vorgesehen.
