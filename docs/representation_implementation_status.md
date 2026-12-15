@@ -1,5 +1,17 @@
 # Fortsetzungsstand: Ringdown-Kontrollpfade
 
+## Hanford-Fallstudie vom 15.12.2026
+
+[Phase 7](ringdown_recovery_roadmap.md). Auf `codex/hanford-case-protocol`
+bindet `d1755aa82bfa586d7a00f6419ddcf93e6a367413` den
+[Versuchsplan](hanford_case_study_001.md) und die 56 Pakete vor jeder
+wissenschaftlichen Suche. Die [Vorprüfung](hanford_case_preflight_001.md)
+reproduzierte auf diesem Commit die Entwicklungseingaben und bestätigte
+die acht Amplitudenschätzungen mit einer Gegenrechnung.
+[Archiv und Kosten](results_index.md#hanford-o3b-fallstudie-vorprüfung-001)
+Nächster Schritt ist die Umsetzung und technische Prüfung der lokalen
+Laufsteuerung für beide Fenster und Methoden. Alle 224 Starts stehen aus.
+
 ## Fenstervergleich auf Manjaro vom 13. bis 15.12.2026
 
 [Phase 7](ringdown_recovery_roadmap.md). Der Lauf auf
@@ -12,8 +24,9 @@ Der [Befund](window_comparison_results_manjaro_001.md) trennt
 die 77 gepaarten Fehlerdifferenzen von den nachträglichen
 Formel- und Definitionsbereichsprüfungen. Die
 [Originale und Prüfbelege](results_index.md#synthetischer-fenstervergleich-manjaro-001)
-bleiben separat. Nächster Schritt ist die Festlegung der H1-Fallstudie
-vor jeder Auswertung der dafür reservierten Zeiten.
+bleiben separat. PR #124 wurde nach der vollständigen
+[CI](https://github.com/craexxn/ringdown-sr/actions/runs/49472260510) als
+`1c78d55f3afe797fc5e36741ff9882ee83951f87` übernommen.
 
 ## Synthetische Fensterpaarung vom 12.12.2026
 

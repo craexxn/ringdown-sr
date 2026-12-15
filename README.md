@@ -65,9 +65,17 @@ Eine [blockweise Schätzung der Restkovarianz](docs/hanford_preprocessing_002_be
 brachte die mittlere gewichtete Energie bei beiden Längen in den
 Orientierungsbereich. Vier der 14 Kalibrierungsbedingungen blieben verletzt.
 Damit endet die Erprobung der linearen Vorhersage ohne Empfehlung als Standard.
-Nächster Schritt ist die Methodenentscheidung für die begrenzte
-Hanford-Fallstudie auf Manjaro. Die [reservierten Zeiten](docs/hanford_o3b_vorlauf_001.md#messdaten-und-feste-zeitpunkte)
-bleiben von der Methodenwahl und Suchoptimierung ausgenommen.
+
+Die [Hanford-Fallstudie](docs/hanford_case_study_001.md) vergleicht an
+sieben Zeitpunkten für beide Signale die ungewichtete Suche mit E64.
+Primär gelten 25 ms, ergänzend 50 ms im gepaarten Vergleich. Es bleiben
+die veröffentlichten H1-Daten ohne weitere Filterung. Die
+[technische Vorprüfung](docs/hanford_case_preflight_001.md) bestätigt
+die Kalibrierung und die bisherigen Entwicklungseingaben. Die 224 Starts
+auf Manjaro stehen aus. Als Nächstes folgt die Prüfung der Laufsteuerung
+am Entwicklungszeitpunkt. Die reservierten Zeiten bleiben von der
+Methodenwahl und Suchoptimierung ausgenommen.
+
 [Befund des Budgetvergleichs](docs/hanford_e64_budget_001_befund.md) ·
 [Festlegung](docs/hanford_e64_budget_001.md) ·
 [Ausführung und Nachprüfung](docs/hanford_e64_budget_replay.md) ·

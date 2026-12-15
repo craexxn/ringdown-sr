@@ -36,9 +36,11 @@ ergab nach linearer Vorhersage bei 25 und 50 ms weiterhin zu große
 normierte Fehler in der konstanten Richtung, bei 50 ms auch für beide
 Ringdowns. Diese Vorverarbeitung wird nicht als Standard empfohlen.
 Eine weitere Abstimmung an den bekannten Kontrollzeiten entfällt.
-Für die H1-Fallstudie auf Manjaro sind nun die Methoden, die Zahl der
-Zeitpunkte und der Fenstervergleich vor Nutzung der reservierten Zeiten
-festzulegen. Die bekannte synthetische Kovarianz ist dort nicht verfügbar.
+Die [H1-Fallstudie](hanford_case_study_001.md) vergleicht O und E64 bei
+25 ms sowie ergänzend bei 50 ms für beide Signale an sieben Zeitpunkten.
+Die [Vorprüfung](hanford_case_preflight_001.md) bestätigt die bisherigen
+E64-Eingaben. Vor den 224 Starts auf Manjaro folgt die technische Prüfung
+der Laufsteuerung. Eine bekannte Detektorkovarianz ist nicht verfügbar.
 Mehrere Zeitfenster im Dezember liefern keine unabhängigen Detektorepochen.
 
 Stand 25.11.2026. Der erste wissenschaftliche Hauptlauf endete im
