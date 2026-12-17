@@ -319,10 +319,11 @@ Keine Suche, neue Paketauswahl oder Anpassung am Messabschnitt.
   die Fehler aus den CSV-Werten. Alle 55 L₂₅ stimmen exakt. Bei den
   16 Kontrasten stimmen Verfügbarkeit, Richtung, Extremwerte und Mediane,
   die größte absolute Abweichung im Mittel beträgt 2,84 × 10⁻¹⁴.
-  Die direkte LU-Rechnung anstelle der Cholesky-Weißung weicht absolut
-  höchstens um 4,79 × 10⁻¹² bei Â, 3,42 × 10⁻¹⁰ beim gewichteten
+  Die maximalen absoluten Abweichungen zwischen direkter LU-Rechnung
+  und Cholesky-Weißung betragen gerundet 4,79 × 10⁻¹² bei Â,
+  3,42 × 10⁻¹⁰ beim gewichteten
   relativen Fehler, 5,48 × 10⁻¹¹ beim Trainingsverlust und
-  2,75 × 10⁻¹¹ beim Informationsanteil ab. Dies sind gemessene
+  2,75 × 10⁻¹¹ beim Informationsanteil. Dies sind gemessene
   Rundungsdifferenzen ohne Änderung der Prüfkriterien.
 - Die separate Intervallrechnung dauerte 0,927 s. Die [grafische
   Übersicht mit CSV](../scripts/plot_hanford_results.py) ergänzt die
