@@ -1,6 +1,6 @@
 # Leitfaden: wiederholbare Ringdown-Rekonstruktion und Übergang zu Rauschversuchen
 
-Phase 7, Stand 15.12.2026. Die synthetische Hauptserie umfasst 24 ursprüngliche
+Phase 7, Stand 17.12.2026. Die synthetische Hauptserie umfasst 24 ursprüngliche
 und 56 in der Fortsetzung abgeschlossene Fälle. Die vorab festgelegten
 Vergleiche bei 200 und 250 Hz zeigen unter AR(1)-Rauschen keinen verlässlichen
 Rekonstruktionsvorteil durch 4096 gegenüber 64 s Hintergrund. Der Abschlussbericht
@@ -43,6 +43,15 @@ E64-Eingaben. Die [Manjaro-Anleitung](hanford_case_manjaro.md) trennt
 die acht technischen Worker am Entwicklungszeitpunkt von den 224
 wissenschaftlichen Starts. Eine bekannte Detektorkovarianz ist nicht verfügbar.
 Mehrere Zeitfenster im Dezember liefern keine unabhängigen Detektorepochen.
+Im [abgeschlossenen Manjaro-Lauf](hanford_case_results_manjaro_001.md)
+sinkt L₂₅ mit E64 gegenüber O bei 25 ms in fünf von sieben Paaren bei
+200 Hz und sechs von sieben bei 250 Hz. Die längere E64-Suche verbessert
+L₂₅ in fünf von sieben bzw. drei von sechs verfügbaren Paaren. Insgesamt
+liegen drei der 55 freien Formeln unter dem Fehler der Nullkurve.
+Die Intervallprüfung schließt alle 55 als exakte einzelne Ringdowns aus.
+Ein Paket fällt unter die Breitenregel. Damit stehen die gemeinsame
+Auswertung und die [Sicherung der Originale](results_index.md#hanford-o3b-fallstudie-manjaro-001)
+an. Keine weitere Methodenwahl an den sieben Platzierungen.
 
 Stand 25.11.2026. Der erste wissenschaftliche Hauptlauf endete im
 ersten Signalabschnitt beim Replay. Das Teilarchiv wurde auf Manjaro geprüft.

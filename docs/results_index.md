@@ -1,6 +1,6 @@
 # Ergebnisindex und Archivierungsstand
 
-Stand 15.12.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
+Stand 17.12.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
 nachträglichen Bewertungen. [Ablagerichtlinie](results_archiving.md)
 Serien sind die Indexeinheit, ihre Zellen/Wiederholungen bleiben im Originalbericht.
 Die Aufstellung ist keine Behauptung, dass alle jemals lokal erzeugten Ergebnisse
@@ -27,7 +27,8 @@ Signalabschnitt. Für die Hauptserie Manjaro 002 dokumentiert der
 Abschlussbericht 80 Fälle einschließlich Fortsetzung. Die separate lesende
 Prüfung auf Manjaro bestätigt beide Originalarchive.
 [Hauptserie Manjaro 002](#hauptserie-manjaro-002) · [Abgeschlossene Ergänzungsserie](#synthetische-ergänzungsserie-manjaro-001) ·
-[Fenstervergleich](#synthetischer-fenstervergleich-manjaro-001)
+[Fenstervergleich](#synthetischer-fenstervergleich-manjaro-001) ·
+[Hanford-Fallstudie](#hanford-o3b-fallstudie-manjaro-001)
 
 **Archivierung offen:** Dauerhafte Ablage und eine geprüfte zweite Kopie sind
 hier noch nicht bestätigt. Lokal verfügbare Arbeitskopien werden nicht als
@@ -1500,6 +1501,42 @@ die Gegenrechnungen und die acht unveränderten Grafikseiten in einer
 gemeinsamen PDF. Ablage im Cloud-Export. Dauerhafte Sicherung und
 unabhängige Zweitkopie stehen aus. Die technische Prüfung auf Manjaro
 muss den dortigen Ausführungscommit und die lokale Umgebung verwenden.
+
+### Hanford O3b Fallstudie Manjaro 001
+
+[Ergebnisse und Nachrechnung](hanford_case_results_manjaro_001.md) ·
+[Plan](hanford_case_study_001.md) · [Laufweg](hanford_case_manjaro.md)
+
+Am 15. und 16.12.2026 auf `166d944141b63e84acaf58e69b8a074c5c0cb2c9`.
+Eingaben aus der [Messdatenprüfung](#hanford-o3b-messdatenprüfung-001)
+und dem [Entwicklungsversuch](#hanford-o3b-e64-budgetvergleich-001).
+Die technische Abnahme auf Manjaro ergab acht von acht Ausgaben am
+Entwicklungspunkt. Wissenschaftlich 56 abgeschlossene Paketversuche,
+224 Starts und 55 ausgewählte Formeln. In Block 6 bei 250 Hz und
+50 ms blieb E64 wegen der Referenzbreite ohne Auswahl. Beide Läufe
+wurden auf Manjaro lesend verifiziert. Die Zeit- und Kostenangaben
+einschließlich des fehlenden Pakets stehen im Ergebnisbericht.
+
+| Datei | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `hanford-case-technical-manjaro-001.zip` | 4.381.436 | `25f15afe987695b47049dc7b6c7d8e1822afe045b64c0460778f837348b14d1f` |
+| `hanford-case-technical-manjaro-001-auswertung.tar.gz` | 2.110.070 | `6b3c9e754726832e45395392a7a979db217adcc54ef1fb92f5e69adfe3c2a07e` |
+| `hanford-case-manjaro-001.zip` | 152.943.235 | `6000145eadc3a78537d9250ff9611f12ec6a2e9f68f20782df84dca4d7435f19` |
+| `hanford-case-manjaro-001-auswertung.tar.gz` | 15.208.286 | `211856b46c3b11d5b6218e7a9fdb1ba806361ddae6298495b8e125710f66f222` |
+| `hanford-uebergabe-IWcbIY.tar.gz` | 17.314.405 | `a6774f6adb6ff6acce8a24ff6fc15a692913c3425fc979daf26f61f22ae81999` |
+| `hanford-case-001-nachpruefung.zip` | 21.503.653 | `d6df7c3559fd74a994a178bdeeaaa43c77e4029b5535bba7100fd59599e32ca8` |
+
+Die Übergabe enthält beide Auswertungspakete, alle vier Prüfsummendateien,
+Commit, Umgebungs- und Laufprotokolle sowie die technische Gegenrechnung.
+Beide Auswertungspakete wurden am 17.12. byteweise geprüft, die
+Voll-ZIPs nur anhand der Prüfsummendateien und Manjaro-Protokolle
+abgeglichen. Der getrennte Cloud-Export der Nachprüfung auf
+`b98c385681b53e129aea846443732a8ead2e5b78` enthält das unveränderte
+wissenschaftliche Auswertungspaket, die 57 zusammengeführten Originalseiten,
+die Übersicht mit Plotdaten, die Nachrechnungen und `SHA256SUMS`.
+Die ergänzenden Intervallnachweise ändern keine Auswahl.
+Die Vollarchive liegen laut Laufbelegen auf Manjaro. Dauerhafte
+Archivablage und unabhängig geprüfte Zweitkopien sind offen.
 
 ### Synthetische Ergänzungsserie Manjaro 001
 

@@ -5,7 +5,7 @@ Regression zur Rekonstruktion kurzer Ringdown-Signale.
 
 ## Projektstatus
 
-15.12.2026, Phase 7. Die synthetische Hauptserie und ihre Ergänzung sind auf Manjaro abgeschlossen.
+17.12.2026, Phase 7. Die synthetische Hauptserie und ihre Ergänzung sind auf Manjaro abgeschlossen.
 Die lesende Verifikation auf dem Ausführungsrechner bestätigt 80 Fälle,
 davon 24 aus dem ursprünglichen Lauf 002 und 56 aus der Fortsetzung.
 316 von 320 Methodenpaketen lieferten einen auswertbaren Rekonstruktionsfehler.
@@ -66,18 +66,22 @@ brachte die mittlere gewichtete Energie bei beiden Längen in den
 Orientierungsbereich. Vier der 14 Kalibrierungsbedingungen blieben verletzt.
 Damit endet die Erprobung der linearen Vorhersage ohne Empfehlung als Standard.
 
-Die [Hanford-Fallstudie](docs/hanford_case_study_001.md) vergleicht an
-sieben Zeitpunkten für beide Signale die ungewichtete Suche mit E64.
-Primär gelten 25 ms, ergänzend 50 ms im gepaarten Vergleich. Es bleiben
-die veröffentlichten H1-Daten ohne weitere Filterung. Die
-[technische Vorprüfung](docs/hanford_case_preflight_001.md) bestätigt
-die Kalibrierung und die bisherigen Entwicklungseingaben.
-Die [Laufsteuerung auf Manjaro](docs/hanford_case_manjaro.md) prüft
-zuerst acht kurze Suchläufe am Entwicklungszeitpunkt. Im
-[Cloud-Probelauf](docs/results_index.md#hanford-o3b-fallstudie-technik-cloud-001)
-wurden alle acht Worker und 33 Kandidaten nachgeprüft. Die lokale
-Abnahme und alle 224 wissenschaftlichen Starts stehen aus. Die reservierten Zeiten bleiben
-von der Methodenwahl und Suchoptimierung ausgenommen.
+Die [Hanford-Fallstudie auf Manjaro](docs/hanford_case_results_manjaro_001.md)
+ist mit 224 wissenschaftlichen Starts abgeschlossen. Alle 14 primären
+Paare bei 25 ms sind vollständig. E64 verringert den ungewichteten
+Kurvenfehler gegenüber O bei 200 Hz in fünf von sieben und bei 250 Hz
+in sechs von sieben Paaren. Über beide Suchlängen schlagen drei der
+55 verfügbaren Formeln die Nullkurve, alle mit E64 bei 250 Hz. Bei
+bekannter Form gelingt dies allen 28 GLS-Schätzungen. Ein 50-ms-Paket
+blieb wegen der Referenzbreite ohne Auswahl. Keine der 55 Formeln ist
+exakt ein einzelner gedämpfter Kosinus. Die sieben Platzierungen gehören
+zu einem H1-Abschnitt. Es folgt die gemeinsame Interpretation der Serien.
+
+[Plan](docs/hanford_case_study_001.md) ·
+[Vorprüfung](docs/hanford_case_preflight_001.md) ·
+[Cloud-Probelauf](docs/results_index.md#hanford-o3b-fallstudie-technik-cloud-001) ·
+[Manjaro-Ablauf](docs/hanford_case_manjaro.md) ·
+[Prüfnachweise](docs/results_index.md#hanford-o3b-fallstudie-manjaro-001)
 
 [Befund des Budgetvergleichs](docs/hanford_e64_budget_001_befund.md) ·
 [Festlegung](docs/hanford_e64_budget_001.md) ·

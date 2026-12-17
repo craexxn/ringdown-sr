@@ -56,7 +56,7 @@ def receipts(root):
     return technical, science
 
 
-def read_transfer(root, name, receipt):
+def read_transfer(root, name, receipt, *, technical_name=TECH):
     """Authenticate compressed bytes first. Hash members without extracting paths."""
     archive = receipt["archives"]["transfer"]
     raw = (root / archive["name"]).read_bytes()
@@ -94,7 +94,8 @@ def read_transfer(root, name, receipt):
         report["registration_sha256"] == inputs._digest(registration), "registration"
     )
     require(
-        report["status"] == "completed" and report["technical"] is (name == TECH),
+        report["status"] == "completed"
+        and report["technical"] is (name == technical_name),
         "run scope",
     )
     for field in (
@@ -108,14 +109,14 @@ def read_transfer(root, name, receipt):
     return registration, report, files
 
 
-def _check_sources(runtime):
+def _check_sources(runtime, commit=COMMIT):
     software = runtime["software"]
-    require(software["software_commit"] == COMMIT, "execution commit")
+    require(software["software_commit"] == commit, "execution commit")
     cache = sources.GitFileCache()
     names = set()
     for group in (software["source_sha256"], runtime["controller_sha256"]):
         for name, digest in group.items():
-            require(sources.sha256(cache(COMMIT, name)) == digest, name)
+            require(sources.sha256(cache(commit, name)) == digest, name)
             names.add(name)
     return len(names)
 
