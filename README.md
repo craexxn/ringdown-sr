@@ -5,7 +5,13 @@ Regression zur Rekonstruktion kurzer Ringdown-Signale.
 
 ## Projektstatus
 
-17.12.2026, Phase 7. Die synthetische Hauptserie und ihre Ergänzung sind auf Manjaro abgeschlossen.
+17.12.2026, Phase 7. Alle vier Versuchsserien sind abgeschlossen.
+Die [Gesamtauswertung](docs/study_synthesis.md) verbindet die Befunde zu
+Gewichtung, Hintergrunddauer, Rauschpegel, Suchfenster und Formelstruktur.
+Ohne Mehrfachzählung der übernommenen Pakete ergaben 4.384 Suchstarts
+1.083 ausgewählte Ausgaben und 13 Pakete ohne Auswahl.
+
+Die synthetische Hauptserie und ihre Ergänzung sind auf Manjaro abgeschlossen.
 Die lesende Verifikation auf dem Ausführungsrechner bestätigt 80 Fälle,
 davon 24 aus dem ursprünglichen Lauf 002 und 56 aus der Fortsetzung.
 316 von 320 Methodenpaketen lieferten einen auswertbaren Rekonstruktionsfehler.
@@ -75,7 +81,7 @@ in sechs von sieben Paaren. Über beide Suchlängen schlagen drei der
 bekannter Form gelingt dies allen 28 GLS-Schätzungen. Ein 50-ms-Paket
 blieb wegen der Referenzbreite ohne Auswahl. Keine der 55 Formeln ist
 exakt ein einzelner gedämpfter Kosinus. Die sieben Platzierungen gehören
-zu einem H1-Abschnitt. Es folgt die gemeinsame Interpretation der Serien.
+zu einem H1-Abschnitt. Die Vergleiche sind beschreibend.
 
 [Plan](docs/hanford_case_study_001.md) ·
 [Vorprüfung](docs/hanford_case_preflight_001.md) ·
