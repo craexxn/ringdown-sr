@@ -30,6 +30,11 @@ Prüfung auf Manjaro bestätigt beide Originalarchive.
 [Fenstervergleich](#synthetischer-fenstervergleich-manjaro-001) ·
 [Hanford-Fallstudie](#hanford-o3b-fallstudie-manjaro-001)
 
+Die [Gesamtauswertung](study_synthesis.md) führt die vier Befunde und
+die Rechenkosten ohne doppelte Zählung der Übernahmen zusammen.
+Sie verwendet die vorhandenen Auswertungstransfers und erzeugt kein neues
+Versuchsarchiv.
+
 **Archivierung offen:** Dauerhafte Ablage und eine geprüfte zweite Kopie sind
 hier noch nicht bestätigt. Lokal verfügbare Arbeitskopien werden nicht als
 bereits geprüfte Sicherung gezählt. GitHub-Releases sind optional; ein fehlender

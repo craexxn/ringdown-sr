@@ -49,9 +49,10 @@ sinkt L₂₅ mit E64 gegenüber O bei 25 ms in fünf von sieben Paaren bei
 L₂₅ in fünf von sieben bzw. drei von sechs verfügbaren Paaren. Insgesamt
 liegen drei der 55 freien Formeln unter dem Fehler der Nullkurve.
 Die Intervallprüfung schließt alle 55 als exakte einzelne Ringdowns aus.
-Ein Paket fällt unter die Breitenregel. Damit stehen die gemeinsame
-Auswertung und die [Sicherung der Originale](results_index.md#hanford-o3b-fallstudie-manjaro-001)
-an. Keine weitere Methodenwahl an den sieben Platzierungen.
+Ein Paket fällt unter die Breitenregel. Die [Gesamtauswertung](study_synthesis.md)
+schließt die vier Serien ab. Es folgen die wissenschaftliche Darstellung
+und der Nachweis der [dauerhaften Sicherung](results_index.md).
+Keine weitere Methodenwahl an den sieben Platzierungen.
 
 Stand 25.11.2026. Der erste wissenschaftliche Hauptlauf endete im
 ersten Signalabschnitt beim Replay. Das Teilarchiv wurde auf Manjaro geprüft.

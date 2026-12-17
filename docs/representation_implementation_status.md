@@ -1,5 +1,21 @@
 # Fortsetzungsstand: Ringdown-Kontrollpfade
 
+## Gesamtauswertung vom 17.12.2026
+
+[Phase 7](ringdown_recovery_roadmap.md). Die [Hanford-Fallstudie](hanford_case_results_manjaro_001.md)
+auf `166d944141b63e84acaf58e69b8a074c5c0cb2c9` und die lesende Prüfung
+auf Manjaro sind abgeschlossen. PR 127 mit Kopfstand
+`85ba31486ecbd1eefc68e0f52820dbb63f7cc5c5` wurde nach der
+[vollständigen CI](https://github.com/craexxn/ringdown-sr/actions/runs/49984788630)
+als `65a653142a7c9776beec6d9ffcf1833c4af33251` übernommen.
+
+Auf dieser Basis verbindet `codex/study-synthesis` die vier Serien in der
+[Gesamtauswertung](study_synthesis.md). Die lesende Gegenrechnung aus
+den vier Auswertungstransfers bestätigt die Übernahmen, Paketkosten und
+gepaarten Differenzen der Hauptserie. Keine Änderungen an Code, Protokollen
+oder Originalausgaben. Es bleiben die Darstellung in der Arbeit und der
+[Nachweis der Archivkopien](results_index.md).
+
 ## Hanford-Fallstudie vom 15.12.2026
 
 [Phase 7](ringdown_recovery_roadmap.md). Auf `codex/hanford-case-protocol`
@@ -23,8 +39,8 @@ bestätigte alle acht Worker. Nach Korrektur der zusätzlichen
 Kostenprüfung und der Normierung an den Rändern und späten Zeiten
 wurden die gespeicherten Ausgaben auf
 `5cff0c289aa23fe57f57a5356d5916c26630f7f2` nachgerechnet.
-Nach Abschlussprüfung und Merge folgen die technische Abnahme auf dem
-Laptop und die lokale Serie. Alle 224 wissenschaftlichen Starts stehen aus.
+Zum damaligen Stand vor der technischen Abnahme auf dem Laptop
+standen alle 224 wissenschaftlichen Starts noch aus.
 
 ## Fenstervergleich auf Manjaro vom 13. bis 15.12.2026
 
