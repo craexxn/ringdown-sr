@@ -2,11 +2,12 @@
 
 [Phase 7](ringdown_recovery_roadmap.md) · 17.12.2026 · [Originalbelege und Archivstand](results_index.md)
 
-**Eine genauere Kovarianzschätzung führte unter AR(1) nur teilweise zu besseren
-freien Rekonstruktionen.** Bei 200 Hz und bekannter Kovarianz verringerte
-das längere Suchfenster den mittleren Fehler auf den ersten 25 ms.
-Für 250 Hz ist der Vergleich unvollständig. In Hanford verbesserte die
-geschätzte Gewichtung häufig den Fehler gegenüber der ungewichteten Suche.
+**Unter AR(1) ging die genauere Kovarianzschätzung nur in einem Teil der
+Paare mit einer besseren freien Rekonstruktion einher.** Bei 200 Hz und
+bekannter Kovarianz verringerte das längere Suchfenster unter AR(1) den
+mittleren Fehler auf den ersten 25 ms. Für 250 Hz ist der Vergleich
+unvollständig. In Hanford lag der Fehler mit geschätzter Gewichtung
+häufig unter dem der ungewichteten Suche.
 Dennoch lagen bei 25 ms nur zwei der 28 freien Ausgaben unter dem Fehler
 der Nullkurve. Keine der ausgewählten Formeln der vier Serien stellt exakt
 einen einzelnen gedämpften Kosinus dar.
@@ -19,6 +20,8 @@ weder eine neue Formelauswahl noch einen gemeinsamen statistischen Test.
 ## Vergleichsgrundlage und Bezug zum Exposé
 
 - Beide Signale haben Phase null, 200 Hz und 4 ms bzw. 250 Hz und 6 ms.
+  Frequenz und Dämpfungszeit ändern sich zusammen. Ein Unterschied zwischen
+  den Signalen lässt sich daher keiner der beiden Größen allein zuschreiben.
   Bei 4096 Hz enthalten die Suchfenster 103 bzw. 205 Messpunkte. Bei
   Verlängerung bleiben Signalbeginn, Amplitude, die ersten 103 Werte und
   die vier Suchseeds innerhalb eines Paars gleich.
@@ -220,7 +223,7 @@ Einzelwerten der Pakete geprüft.
 Gezählt wurden `status = success` und die Summe von `search_calls`.
 Die Summen von `costs.worker_wall_seconds` und `costs.fit_wall_seconds`
 wurden vor dem Runden durch 3.600 geteilt. Insgesamt sind
-119.913.083.846 Aufrufe von `costs.callback_calls_during_fit` erfasst.
+119.913.083.846 Callback-Aufrufe erfasst (`costs.callback_calls_during_fit`).
 Die summierte Workerzeit umfasst die Ausfälle dieser Pakete. Pilot,
 technische Kontrollen, zusätzliche Abbrucharbeit, Steuerung, Nachprüfung
 und Archivierung bleiben in den jeweiligen Einzelbelegen getrennt.
