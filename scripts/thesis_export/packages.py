@@ -431,7 +431,16 @@ def costs(book, uses, reports):
         labels=labels,
         digits=2,
         evidence="digital/uses.csv",
-        page=(34, 35, 64),
+        units={
+            "worker_h": "h",
+            "cpu_h": "h",
+            "fit_h": "h",
+            "planned": "Pakete",
+            "failed": "Pakete",
+            "selected": "Pakete",
+            "starts": "Starts",
+            "callbacks": "Aufrufe",
+        },
     )
     events = []
 

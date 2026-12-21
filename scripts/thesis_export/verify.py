@@ -117,6 +117,52 @@ def seal(root):
     )
 
 
+def linked_record(u, c, points, sums):
+    """Check links against the original slot, even if a manifest is regenerated."""
+    cid, ms = u["case_id"], u["ms"]
+    if u["series"] in ("main", "matrix"):
+        entry = points[u["points"]]
+        stem = "__".join((cid, u["level"], entry["condition"]))
+        expected = "digital/punkte/" + stem + ".csv.gz"
+        graphic = "digital/fallgrafiken/" + stem + ".html"
+        require(
+            all(
+                entry[k] == u[k]
+                for k in (
+                    "case_id",
+                    "level",
+                    "package_sha256",
+                    "tree_sha256",
+                    "formula",
+                    "status",
+                    "sigma",
+                )
+            ),
+            "Paketbindung " + cid,
+        )
+    else:
+        stem = f"digital/original/{u['series']}/{cid}/" + (
+            f"{ms}ms" if u["series"] == "window" else "curve"
+        )
+        expected = stem + ".csv"
+        graphic = stem + ".pdf"
+        require(
+            u["graphic"] == graphic and stem + ".formula.txt" in sums,
+            "Originalgrafik " + cid,
+        )
+    require(
+        c["graphic"] == graphic
+        and graphic in sums
+        and c["points"] == u["points"] == expected
+        and expected in sums
+        and all(
+            c[k] == u[k]
+            for k in ("use_id", "package_id", "formula", "tree_sha256", "reason")
+        ),
+        "Grafikbindung " + u["use_id"],
+    )
+
+
 def check(root):
     def read(name):
         return json.loads((root / name).read_text(encoding="utf-8"))
@@ -149,14 +195,10 @@ def check(root):
     census(uses, read("digital/structure.json"))
     cases = read("digital/case_index.json")
     require([u["use_id"] for u in uses] == [c["use_id"] for c in cases], "Fallindex")
+    points = {r["points"]: r for r in read("digital/point_index.json")}
+    require(len(points) == 960, "Punktindex")
     for u, c in zip(uses, cases, strict=True):
-        require(
-            c["graphic"] in sums
-            and c["points"] in sums
-            and c["formula"] == u["formula"]
-            and c["tree_sha256"] == u["tree_sha256"],
-            "Grafikbindung " + c["use_id"],
-        )
+        linked_record(u, c, points, sums)
     for r in read("digital/point_index.json"):
         require(r["csv_sha256"] == sums[r["points"]], "Punktdaten")
     for k in (

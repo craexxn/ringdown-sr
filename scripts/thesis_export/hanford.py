@@ -198,6 +198,10 @@ def build(book, reports):
         rule=RULE,
         main=False,
         unit="L₂₅",
+        units={
+            k: "Paare"
+            for k in ("planned", "available", "negative", "positive", "equal")
+        },
         evidence="digital/h1_blocks.csv",
         labels={
             "id": "Hz · Kontrast",
@@ -270,7 +274,12 @@ def build(book, reports):
                 zorder=3,
             )
     axes[0].set_ylabel("Relativer Fehler L₂₅ (logarithmisch)")
-    axes[0].legend(loc="lower center", frameon=False)
+    fig.legend(
+        *axes[0].get_legend_handles_labels(),
+        loc="outside upper center",
+        ncols=3,
+        frameon=False,
+    )
     book.figure(
         "h1_pairs",
         fig,

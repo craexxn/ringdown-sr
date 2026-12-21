@@ -216,6 +216,7 @@ def bind_cases(book, original, views):
     proofs = {
         (r["case_id"], r["search_ms"]): r["family_posthoc"]
         for r in book.datasets["window_proofs"]
+        if r["end_ms"] == r["search_ms"]
     }
     cases = []
     html = []
@@ -247,7 +248,7 @@ def bind_cases(book, original, views):
         ):
             raise ValueError("Missing linked evidence " + key)
         rank = (
-            proofs.get((u["case_id"], u["ms"]))
+            (proofs[u["case_id"], u["ms"]] if u["formula"] else "not_assessed")
             if u["series"] == "window"
             else s["posthoc_rank"]
         )

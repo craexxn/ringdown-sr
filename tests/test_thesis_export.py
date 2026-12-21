@@ -150,3 +150,67 @@ def test_missing_science_evidence_stays_missing(api, tmp_path):
     )
     api.manuscript.availability_cells(b)
     assert not b.cells and b.issues[0]["blocking"]
+
+
+@pytest.mark.parametrize("column", ["graphic", "points", "package_id"])
+def test_swapped_valid_assets_are_rejected(api, column):
+    def item(code):
+        stem = f"digital/original/window/{code}/25ms"
+        return {
+            "case_id": code,
+            "series": "window",
+            "ms": 25,
+            "use_id": code,
+            "package_id": "old." + code,
+            "graphic": stem + ".pdf",
+            "points": stem + ".csv",
+            "tree_sha256": "same",
+            "formula": "t",
+            "reason": None,
+        }
+
+    a, b = item("a"), item("b")
+    sums = {
+        f"digital/original/window/{code}/25ms.{ext}": "hash"
+        for code in ("a", "b")
+        for ext in ("csv", "pdf", "formula.txt")
+    }
+    api.verify.linked_record(a, a, {}, sums)
+    with pytest.raises(ValueError, match="Grafikbindung"):
+        api.verify.linked_record(a, {**a, column: b[column]}, {}, sums)
+
+
+def test_count_and_error_units_are_distinct(api, tmp_path):
+    b = api.book.Book(tmp_path)
+    b.table(
+        "h",
+        "H1",
+        [{"id": "f", "n": 7, "mean": 0.1}],
+        source="example",
+        rule="example",
+        unit="L₂₅",
+        units={"n": "Paare"},
+    )
+    assert b.metrics["h.f.n"]["unit"] == "Paare"
+    assert b.metrics["h.f.mean"]["unit"] == "L₂₅"
+
+
+def test_no_implicit_pilot_failure(api, tmp_path):
+    b = api.book.Book(tmp_path)
+    b.pdf_pages = {33: "Tab. 5: unknown layout"}
+    b.table(
+        "availability",
+        "test",
+        [{"id": "row", "success": 0}],
+        source="fixture",
+        rule="test",
+    )
+    b.table(
+        "pilot_confirmation",
+        "pilot",
+        [{"id": "row", "n": None}],
+        source="fixture",
+        rule="test",
+    )
+    b.cell("pilot_confirmation.row.n", "10", 31, note="Beleg fehlt")
+    assert api.manuscript.compare(b) == {"fehlender Beleg": 1}

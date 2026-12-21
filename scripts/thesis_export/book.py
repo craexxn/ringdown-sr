@@ -159,6 +159,7 @@ class Book:
         kind="empirisch",
         main=True,
         labels=None,
+        units=None,
         evidence="",
     ):
         rows = list(rows)
@@ -179,6 +180,7 @@ class Book:
             "number": number,
             "target": target,
             "labels": labels,
+            "units": units or {},
             "evidence": evidence,
         }
         for r in rows:
@@ -192,7 +194,7 @@ class Book:
                     label=f"{title} · {r['id']} · {labels.get(k, k)}",
                     page=page,
                     source=source,
-                    unit=unit,
+                    unit=(units or {}).get(k, unit),
                     rule=rule,
                     digits=places,
                     kind=kind,

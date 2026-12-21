@@ -136,7 +136,12 @@ def add_examples(book):
         expected="23 von 30",
     )
     for col, expected in [("worker_h", "253,04"), ("cpu_h", "251,94")]:
-        book.metrics["effort.matrix." + col]["expected"] = expected
+        book.metrics["effort.matrix." + col].update(expected=expected, page=[34])
+    for key in ("O", "E64", "E512", "E4096", "K"):
+        book.metrics[f"effort.matrix · {key} · 25 ms.worker_h"]["page"] = [34]
+    for ms in (25, 50):
+        for col in ("starts", "worker_h", "cpu_h", "callbacks"):
+            book.metrics[f"effort.window · K · {ms} ms.{col}"]["page"] = [64]
     for row, page, wall, cpu in [
         ("matrix · Ausfälle", 34, "2,59", "2,57"),
         ("250 Hz · σ = 0,05", 34, "52,75", "52,51"),

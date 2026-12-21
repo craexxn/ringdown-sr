@@ -63,6 +63,20 @@ bleiben offen. Die Aufstellung bezieht sich auf den derzeit implementierten Umfa
 | `hanford-preprocessing-001.zip`, `hanford-preprocessing-002.zip` | Kontrollfenster der Vorverarbeitung |
 | `julia-loss-154080771461.log` | Auszug des [CI-Jobs](https://github.com/craexxn/ringdown-sr/actions/runs/49984788630/job/154080771461) zum technischen Verlustvergleich, beschränkte Druckpräzision |
 
+Für die zweite Bestätigung können die vier Übertragungsteile
+im Eingabeordner wieder zusammengesetzt werden. Das bereits vorhandene
+Original hat Vorrang. Die Eingabeprüfung vergleicht den SHA-256 auch
+unabhängig von der beigelegten Prüfsummendatei mit dem [Ergebnisindex](results_index.md).
+
+```bash
+(
+  set -eC
+  name=restart-budget-confirmation-manjaro-001.tar.gz
+  cat "$name".part-00{0,1,2,3} > "$name"
+  sha256sum --check "$name.sha256"
+)
+```
+
 Der [abgebrochene Lauf 001](results_index.md#hauptserie-manjaro-001)
 ist im Ergebnisindex dokumentiert. Für die erneute Berechnung seiner
 Dauer fehlen die Originalzeitbelege. Der SHA-256 des dort genannten
@@ -165,10 +179,14 @@ etwa 256 × Maschinenpräzision × max(1, |x|, |y|) für die unabhängigen
 skalaren H1- und Fensterrechnungen. Direkte LU-Gegenrechnungen bleiben
 separate Diagnosen. Die PDF-Druckprüfung verwendet die tatsächlich
 angegebene Dezimalstelle, einschließlich des Exponenten.
-Im Weißrauschvergleich der Tabelle 14 stimmen die Zellen des Entwurfs
-bei Druckpräzision mit jeweils versetzten Methoden überein. Das
-Änderungsprotokoll steht in `digital/white_audit.csv`. Die Ausgabetabelle
-berechnet die in den Spaltenüberschriften angegebenen Methoden.
+Im Weißrauschvergleich der Tabelle 14 (PDF-Seite 49, Druckseite 43)
+passen die drei Spalten des Entwurfs bei Druckpräzision zu K − O,
+E64 − O und E512 − O. Die Überschriften verlangen E64 − O, E512 − O
+und E4096 − O. Von 30 Werten weichen 28 ab, zwei Anzahlen stimmen
+zufällig überein. Die Zuordnung steht in `digital/white_audit.csv`.
+`haupttext/white_ordinary.html` berechnet die in den Überschriften
+angegebenen Methoden. Auch die zugehörigen Textaussagen sind vor
+Übernahme zu prüfen.
 
 `digital/series_inventory.csv` erschließt die früheren Studien und
 technischen Vorprüfungen im [Ergebnisindex](results_index.md).
