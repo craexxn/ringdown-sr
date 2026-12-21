@@ -1,6 +1,10 @@
 # Leitfaden: wiederholbare Ringdown-Rekonstruktion und Übergang zu Rauschversuchen
 
-Phase 7, Stand 17.12.2026. Die synthetische Hauptserie umfasst 24 ursprüngliche
+Phase 7, Stand 21.12.2026. Der [lesende Export](thesis_export.md)
+verknüpft die vier abgeschlossenen Serien mit der Manuskriptfassung
+vom 21.12. und trennt die Nachrechnung von der noch offenen Textprüfung.
+
+Die synthetische Hauptserie umfasst 24 ursprüngliche
 und 56 in der Fortsetzung abgeschlossene Fälle. Die vorab festgelegten
 Vergleiche bei 200 und 250 Hz zeigen unter AR(1)-Rauschen keinen verlässlichen
 Rekonstruktionsvorteil durch 4096 gegenüber 64 s Hintergrund. Der Abschlussbericht

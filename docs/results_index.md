@@ -1,6 +1,6 @@
 # Ergebnisindex und Archivierungsstand
 
-Stand 17.12.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
+Stand 21.12.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
 nachträglichen Bewertungen. [Ablagerichtlinie](results_archiving.md)
 Serien sind die Indexeinheit, ihre Zellen/Wiederholungen bleiben im Originalbericht.
 Die Aufstellung ist keine Behauptung, dass alle jemals lokal erzeugten Ergebnisse
@@ -34,6 +34,13 @@ Die [Gesamtauswertung](study_synthesis.md) führt die vier Befunde und
 die Rechenkosten ohne doppelte Zählung der Übernahmen zusammen.
 Sie verwendet die vorhandenen Auswertungstransfers und erzeugt kein neues
 Versuchsarchiv.
+
+Der [Export für die Masterarbeit](thesis_export.md) verwendet dieselben
+vier Transfers, die Messdaten und verfügbare Zusatzbelege. Der
+Zellabgleich der Fassung vom 21.12.2026 zeigt bei Tabelle 14 eine
+Abweichung der Zuordnung zu den Methoden. Der Export weist sie getrennt
+von Rundungen und fehlenden Pilotbelegen aus. Er verändert die
+Originalberichte nicht. Die lokalen Ausgaben sind kein Sicherungsnachweis.
 
 **Archivierung offen:** Dauerhafte Ablage und eine geprüfte zweite Kopie sind
 hier noch nicht bestätigt. Lokal verfügbare Arbeitskopien werden nicht als
@@ -1241,6 +1248,13 @@ für `main-study-manjaro-002-shared.tar.gz`. Der Abschlussbericht bindet
 dieselbe Shared-Prüfsumme. Die vollständigen Archivdateien liegen auf dem
 Ausführungsrechner. Ihr Byteabgleich ist im Manjaro-Protokoll belegt.
 Die dauerhafte Ablage und eine geprüfte zweite Kopie sind offen.
+
+Für den [Export des technischen Vorlaufs](thesis_export.md#technischen-vorlauf-002-lokal-einbinden)
+bindet `source_receipt.technical_report_sha256` in `final/results.json`
+den Einzelbericht `main-study-manjaro-002/technical/completion/assessment_report.json`
+mit SHA-256 `78151ca29a0a3392bcbd1f1709304550aea65bbdebe01c2b559489f0e63fb050`.
+Diese Identität kann unabhängig von einer Übertragung des Shared-Archivs
+geprüft werden.
 
 Die separate nachträgliche Familienprüfung vom 03.12.2026 schließt alle 284
 ursprünglich ungeklärten vollständigen Formeln als exakte einzelne Ringdowns
