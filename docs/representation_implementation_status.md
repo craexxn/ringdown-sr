@@ -1,5 +1,17 @@
 # Fortsetzungsstand: Ringdown-Kontrollpfade
 
+## Manuskriptabgleich vom 21.12.2026
+
+[Phase 7](ringdown_recovery_roadmap.md). Auf `codex/thesis-export`
+entsteht der [lesende Export](thesis_export.md) auf Basis von
+`338d8be699f8eac988bacd89d9a3810cc572c36b`. Die erste
+Integrationsprüfung mit allen vier Transfers bestätigt die Bilanz und
+die 2.400 synthetischen Blockkontraste. Beim Weißrauschvergleich in
+Tabelle 14 passen die Zellen zu versetzten Methoden. Der weitere
+Abgleich benötigt ergänzende Pilotbelege, Sichtprüfung und die endgültige
+Manuskriptfassung. Keine neuen Suchen oder Änderungen der Versuchspläne.
+Der PR dokumentiert den geprüften Code- und CI-Stand.
+
 ## Gesamtauswertung vom 17.12.2026
 
 [Phase 7](ringdown_recovery_roadmap.md). Die [Hanford-Fallstudie](hanford_case_results_manjaro_001.md)

@@ -1,6 +1,6 @@
 # Ergebnisindex und Archivierungsstand
 
-Stand 17.12.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
+Stand 21.12.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
 nachträglichen Bewertungen. [Ablagerichtlinie](results_archiving.md)
 Serien sind die Indexeinheit, ihre Zellen/Wiederholungen bleiben im Originalbericht.
 Die Aufstellung ist keine Behauptung, dass alle jemals lokal erzeugten Ergebnisse
@@ -34,6 +34,13 @@ Die [Gesamtauswertung](study_synthesis.md) führt die vier Befunde und
 die Rechenkosten ohne doppelte Zählung der Übernahmen zusammen.
 Sie verwendet die vorhandenen Auswertungstransfers und erzeugt kein neues
 Versuchsarchiv.
+
+Der [Export für die Masterarbeit](thesis_export.md) verwendet dieselben
+vier Transfers, die Messdaten und verfügbare Zusatzbelege. Der
+Zellabgleich der Fassung vom 21.12.2026 zeigt bei Tabelle 14 eine
+Abweichung der Zuordnung zu den Methoden. Der Export weist sie getrennt
+von Rundungen und fehlenden Pilotbelegen aus. Er verändert die
+Originalberichte nicht. Die lokalen Ausgaben sind kein Sicherungsnachweis.
 
 **Archivierung offen:** Dauerhafte Ablage und eine geprüfte zweite Kopie sind
 hier noch nicht bestätigt. Lokal verfügbare Arbeitskopien werden nicht als
