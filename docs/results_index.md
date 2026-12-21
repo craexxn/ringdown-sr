@@ -1249,6 +1249,13 @@ dieselbe Shared-Prüfsumme. Die vollständigen Archivdateien liegen auf dem
 Ausführungsrechner. Ihr Byteabgleich ist im Manjaro-Protokoll belegt.
 Die dauerhafte Ablage und eine geprüfte zweite Kopie sind offen.
 
+Für den [Export des technischen Vorlaufs](thesis_export.md#technischen-vorlauf-002-lokal-einbinden)
+bindet `source_receipt.technical_report_sha256` in `final/results.json`
+den Einzelbericht `main-study-manjaro-002/technical/completion/assessment_report.json`
+mit SHA-256 `78151ca29a0a3392bcbd1f1709304550aea65bbdebe01c2b559489f0e63fb050`.
+Diese Identität kann unabhängig von einer Übertragung des Shared-Archivs
+geprüft werden.
+
 Die separate nachträgliche Familienprüfung vom 03.12.2026 schließt alle 284
 ursprünglich ungeklärten vollständigen Formeln als exakte einzelne Ringdowns
 aus. Einschließlich der 32 ursprünglichen Ausschlüsse ergibt das 316/316

@@ -873,5 +873,10 @@ def build(book, reports):
     _settings(book, reports["h1"])
     _h1(book)
     _controls(book)
+    if (
+        reports["main"]["source_receipt"]["technical_report_sha256"]
+        != PILOT_ARCHIVES[pilot.PREFLIGHT]
+    ):
+        raise ValueError("Unexpected N103 preflight digest in the 002 receipt.")
     pilot.build(book)
     _table_cells(book)

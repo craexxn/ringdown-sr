@@ -2,7 +2,9 @@
 
 import hashlib
 import io
+import json
 import math
+import subprocess
 import tarfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -164,18 +166,102 @@ def test_reject_incomplete_pilot_archive_even_under_fixture_digest(
         pilot.build(book)
 
 
-def test_technical_identity_rejects_missing_worker(setup, tmp_path):
+@pytest.mark.parametrize(
+    "kind", ["single", "archive", "both", "missing", "seed", "duplicate", "changed"]
+)
+def test_technical_identity_and_transport(setup, tmp_path, monkeypatch, kind):
     methods, book = setup
     pilot = methods.pilot
+    arms = methods.inputs.ARMS
+    members = {
+        f"{s['id']}/{arm}": {
+            "status": "completed",
+            "technical": True,
+            "requested_iterations": 10,
+            "seed": s["search_seeds"][0],
+        }
+        for s in methods.inputs.case_specs(purpose="technical")
+        for arm in arms
+    }
+    if kind == "missing":
+        members.popitem()
+    if kind == "seed":
+        next(iter(members.values()))["seed"] += 1
+    data = json.dumps(
+        {
+            "format": pilot.main_study_technical.FORMAT,
+            "status": "completed",
+            "technical": True,
+            "scientific_success_assessed": False,
+            "arms": list(arms),
+            "search_calls": 8,
+            "n_samples": 103,
+            "members": members,
+        }
+    ).encode()
+    monkeypatch.setitem(
+        pilot.PILOT_ARCHIVES, pilot.PREFLIGHT, hashlib.sha256(data).hexdigest()
+    )
     fixture = tmp_path / "fixture.tar.gz"
-    with tarfile.open(fixture, "w:gz") as t:
-        entry = tarfile.TarInfo("fixture/technical/completion/assessment_report.json")
-        data = b'{"format":"ringdown-sr-main-study-technical-2","status":"completed","technical":true,"members":{}}'
-        entry.size = len(data)
-        t.addfile(entry, io.BytesIO(data))
-    book.pilot_archives[pilot.SHARED] = fixture
-    with pytest.raises(ValueError, match="N103 preflight"):
+    if kind != "single":
+        with tarfile.open(fixture, "w:gz") as t:
+            for _ in range(2 if kind == "duplicate" else 1):
+                entry = tarfile.TarInfo(pilot.PREFLIGHT_MEMBER)
+                entry.size = len(data)
+                t.addfile(entry, io.BytesIO(data))
+        book.pilot_archives[pilot.SHARED] = fixture
+    if kind in {"single", "both", "changed"}:
+        single = tmp_path / pilot.PREFLIGHT
+        single.write_bytes(data + (b" " if kind == "changed" else b""))
+        book.pilot_archives[pilot.PREFLIGHT] = single
+    if kind in {"missing", "seed", "duplicate", "changed"}:
+        with pytest.raises(ValueError, match="N103 preflight"):
+            pilot._technical(book)
+        assert "pilot_n103" not in book.tables
+    else:
         pilot._technical(book)
+        assert len(book.tables["pilot_n103"]) == 8
+        assert {r["id"] for r in book.tables["pilot_n103"]} == set(members)
+        assert ("Einzelbericht" in book.metadata["pilot_n103"]["source"]) == (
+            kind == "single"
+        )
+
+
+@pytest.mark.parametrize("kind", ["direct", "archive"])
+def test_local_technical_copy_checks_digest_and_never_overwrites(setup, tmp_path, kind):
+    methods, _ = setup
+    pilot = methods.pilot
+    data = b'{"fixture":true}'
+    source = tmp_path / "source tree"
+    original = source / pilot.PREFLIGHT_MEMBER
+    original.parent.mkdir(parents=True)
+    original.write_bytes(data)
+    source = source / "main-study-manjaro-002"
+    if kind == "archive":
+        source = tmp_path / pilot.SHARED
+        with tarfile.open(source, "w:gz") as packed:
+            packed.add(original, arcname=pilot.PREFLIGHT_MEMBER)
+    target = tmp_path / "input folder"
+    script = Path(__file__).resolve().parents[1] / "scripts/copy_thesis_preflight.sh"
+    test_script = tmp_path / "test-only.sh"
+    digest = pilot.PILOT_ARCHIVES[pilot.PREFLIGHT]
+    assert digest in script.read_text()
+    test_script.write_text(
+        script.read_text().replace(digest, hashlib.sha256(data).hexdigest())
+    )
+    dest = target / pilot.PREFLIGHT
+
+    def run(file):
+        return subprocess.run(
+            ["bash", file, source, target], capture_output=True, check=False
+        ).returncode
+
+    assert run(script) != 0 and not dest.exists()
+    assert run(test_script) == 0 and dest.read_bytes() == data
+    assert run(test_script) == 0
+    dest.write_bytes(b"keep")
+    assert run(test_script) != 0 and dest.read_bytes() == b"keep"
+    assert list(target.iterdir()) == [dest]
 
 
 def test_development_error_decomposition_does_not_change_selection(setup):

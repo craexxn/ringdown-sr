@@ -54,14 +54,51 @@ bleiben offen. Die Aufstellung bezieht sich auf den derzeit implementierten Umfa
 | `restart-confirmation-manjaro-001.tar.gz` | Erste rauschfreie Bestätigung |
 | `restart-budget-confirmation-manjaro-001.tar.gz` | Zweite Bestätigung, Erfolgszahlen in Tabelle 4 |
 | `noise-pilot-manjaro-001.tar.gz` | Rauschpilot, damals gültiges Fehlermaß |
-| `noise-followup-manjaro-001-duration.tar.gz` | Folgestudie zur Trainingsdauer |
-| `main-study-manjaro-002-shared.tar.gz` | Acht technische 103er-Worker der Hauptserie |
+| `noise-followup-manjaro-001-duration.tar.gz` | Folgestudie zur Dauer des Rauschhintergrunds |
+| `assessment_report.json` oder `main-study-manjaro-002-shared.tar.gz` | Acht technische Worker mit 103 Messwerten, Einzelbericht genügt |
 | `continuation.zip`, `matrix-supplement.zip` | Bindung der beiden vollständigen synthetischen Originalgalerien |
 | `window-manjaro-001.zip`, `hanford-case-manjaro-001.zip` | SHA-256 der Vollarchive, keine erneute Auswahl unter allen Kandidaten |
 | `window-manjaro-001-run-20261213-051153Z-7jfnfq.log`, `hanford-case-manjaro-001-run-20261215-150926Z-QtnvQi.log` | Getrennte Aufruf- und Prüfdauern |
 | `hanford-messdaten-20261212-075225Z.zip`, `hanford-e64-001.zip` | Kalibrierung, Entwicklungsvergleich und unabhängige H1-Prüfung |
 | `hanford-preprocessing-001.zip`, `hanford-preprocessing-002.zip` | Kontrollfenster der Vorverarbeitung |
 | `julia-loss-154080771461.log` | Auszug des [CI-Jobs](https://github.com/craexxn/ringdown-sr/actions/runs/49984788630/job/154080771461) zum technischen Verlustvergleich, beschränkte Druckpräzision |
+
+### Technischen Vorlauf 002 lokal einbinden
+
+Für den Vorlauf auf PDF-Seite 32 genügt die unveränderte Datei
+`technical/completion/assessment_report.json` des ursprünglichen Laufs
+`main-study-manjaro-002`. Das große Shared-Archiv mit Eingaben und
+Grafiken bleibt in der Forschungsablage. Allein die 80 wissenschaftlichen
+Hintergrundreihen mit je 4096 s bei 4096 Hz belegen unkomprimiert
+[10 GiB](main_study.md#umfang-speicher-und-reihenfolge). Für die
+Kennzahlen der vier wissenschaftlichen Serien reichen die vier oben
+genannten Transfers aus.
+
+Mit dem ursprünglichen Laufordner oder alternativ dem vollständigen
+Pfad zum Shared-Archiv als erstem Argument aus dem Repository ausführen.
+
+```bash
+quelle="$HOME/Projects/ringdown-main-study-run-002/results/main-study-manjaro-002"
+bash scripts/copy_thesis_preflight.sh "$quelle" "$HOME/Ringdown/Belege"
+```
+
+Das Skript liest zuerst die Einzeldatei, andernfalls das Archiv im
+Unterordner `archives`. Es stellt nur den geprüften Bericht bereit und
+überschreibt keine vorhandene Datei. Das Originalarchiv bleibt unverändert.
+Wer das Archiv selbst in den Eingabeordner verlinkt, veranlasst zusätzlich
+die vollständige SHA-256-Prüfung und das Lesen des Archivs. Der Export
+prüft auch bei beiden Eingaben die Bindung an
+`final/results.json → source_receipt.technical_report_sha256` aus
+`lauf-002-auswertung.tar.gz`. Der Einzelbericht belegt Workerstatus,
+Seeds und Iterationen. Der Abgleich des gesamten Shared-Archivs oder
+eine neue Prüfung der einzelnen Workerdateien ist damit nicht belegt.
+
+### Zusätzliche Pilotarchive
+
+Bei Rauschpilot und Folgestudie wird die Prüfkopie des Serienberichts
+über ihren eigenen Archivpfad auf Bytegleichheit kontrolliert. Für die
+Auswertung zählt jede Serie einmal. Die Zuordnung der Einzelberichte
+erfolgt über Fallkennung und SHA-256 im Serienbericht.
 
 Für die zweite Bestätigung können die vier Übertragungsteile
 im Eingabeordner wieder zusammengesetzt werden. Das bereits vorhandene

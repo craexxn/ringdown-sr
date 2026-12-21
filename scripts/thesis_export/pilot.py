@@ -31,7 +31,11 @@ JULIA = "julia-loss-154080771461.log"
 MEASUREMENTS = "hanford-messdaten-20261212-075225Z.zip"
 
 SHARED = "main-study-manjaro-002-shared.tar.gz"
+PREFLIGHT = assessment_publication.REPORT
+PREFLIGHT_MEMBER = f"main-study-manjaro-002/technical/completion/{PREFLIGHT}"
 PILOT_ARCHIVES = {
+    # final/results.json, source_receipt.technical_report_sha256 (002).
+    PREFLIGHT: "78151ca29a0a3392bcbd1f1709304550aea65bbdebe01c2b559489f0e63fb050",
     SHARED: "c314e22dabe0258c6885eb497465d50cf0aa120844742244252c19af6dd633fc",
     LOCAL: "1ab8c0aa91436c4b169c6c6efa8053e04c47ef57d07915f36ac476483276866d",
     FIRST: "cc5eec6e2fd0a0407f2371c7d6b7591e84e9c2e2cc850b509ed201ba59003468",
@@ -110,9 +114,26 @@ def inventory(book):
 
 
 def read_reports(path, name):
-    """Read only authenticated originals, skipping repeated verification exports."""
+    """Read authenticated originals and check the separate noise verification copies."""
     expected = PILOT_ARCHIVES[name]
     documents = []
+    replay = {}
+    if name in (NOISE, FOLLOW):
+        # The pilot publishes the verification inside completion/, the follow-up
+        # publishes directly to verification-duration/. Neither is a second run.
+        root = name.removesuffix(".tar.gz").removesuffix("-duration")
+        series = "series" if name == NOISE else "duration"
+        verified = (
+            "verification/completion" if name == NOISE else "verification-duration"
+        )
+        filename = assessment_publication.REPORT
+        original = f"{root}/{series}/completion/{filename}"
+        verification = f"{root}/{verified}/{filename}"
+        adapter = noise_pilot if name == NOISE else noise_followup
+        case_paths = {
+            f"{root}/{series}/cases/{s['id']}/completion/{filename}": s["id"]
+            for s in adapter.inputs.case_specs()
+        }
     with Path(path).open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != expected:
             raise ValueError(f"Changed pilot archive {name}")
@@ -120,6 +141,23 @@ def read_reports(path, name):
         with tarfile.open(fileobj=f, mode="r|gz") as tar:
             for member in tar:
                 if not member.isfile():
+                    continue
+                if name in (NOISE, FOLLOW):
+                    key = Path(member.name).as_posix()
+                    if key not in (original, verification) and key not in case_paths:
+                        continue
+                    if key in replay or member.size > 128 * 1024 * 1024:
+                        raise ValueError(f"Duplicate or oversized noise report {key}.")
+                    raw = tar.extractfile(member).read()
+                    replay[key] = sources.sha256(raw)
+                    if key != verification:
+                        record = sources.read_json(raw)
+                        if (
+                            key in case_paths
+                            and record["case"]["id"] != case_paths[key]
+                        ):
+                            raise ValueError(f"Wrong noise case identity in {key}.")
+                        documents.append((replay[key], record))
                     continue
                 parts = Path(member.name).parts
                 if (name == LOCAL and parts[-1] == "report.json") or (
@@ -132,14 +170,15 @@ def read_reports(path, name):
                     record = sources.read_json(raw)
                     if record.get("format") in (
                         local_optimizer.FORMAT,
-                        noise_pilot.FORMAT,
-                        noise_pilot.CASE_FORMAT,
-                        noise_followup.FORMAT,
-                        noise_followup.CASE_FORMAT,
                         restart_budget_confirmation.FORMAT,
                         restart_confirmation.FORMAT,
                     ):
                         documents.append((sources.sha256(raw), record))
+    if name in (NOISE, FOLLOW):
+        if set(replay) != {original, verification, *case_paths}:
+            raise ValueError(f"Incomplete noise reports in {name}.")
+        if replay[original] != replay[verification]:
+            raise ValueError(f"Noise verification differs from original in {name}.")
     return documents
 
 
@@ -271,30 +310,47 @@ def _local(book, documents):
 def _noise(book, documents, *, duration):
     adapter = noise_followup if duration else noise_pilot
     name = FOLLOW if duration else NOISE
-    (report,) = [
+    series = [
         r
         for _, r in documents
         if r["format"] == adapter.FORMAT
         and r.get("technical") is False
         and (not duration or r["block"] == "duration")
     ]
-    if report["status"] != "completed":
-        raise ValueError("Missing pilot completion.")
+    if len(series) != 1 or series[0]["status"] != "completed":
+        raise ValueError("Expected exactly one completed noise series.")
+    report = series[0]
     records = report["assessments"]
     summary = adapter.assessment.summary(
         records, **({"block": "duration"} if duration else {})
     )
     if summary != report["summary"]:
         raise ValueError("Changed pilot summary.")
-    cases = {sha: r for sha, r in documents if r["format"] == adapter.CASE_FORMAT}
+    cases = {}
+    for sha, case in documents:
+        if case["format"] != adapter.CASE_FORMAT:
+            continue
+        cid = case["case"]["id"]
+        if (
+            cid in cases
+            or report["case_reports_sha256"].get(cid) != sha
+            or case["preparation_sha256"] != report["preparation_sha256"]
+            or case["status"] != "completed"
+            or (duration and case["block"] != "duration")
+        ):
+            raise ValueError(f"Wrong noise case binding for {cid}.")
+        cases[cid] = case
+    expected = {s["id"] for s in adapter.inputs.case_specs()}
+    if set(cases) != expected or set(report["case_reports_sha256"]) != expected:
+        raise ValueError("Incomplete noise case bindings.")
     rows = []
     for r in records:
         meta = r["source_identity"]
         model, block = meta["model"], meta["block"]
         arm = meta["condition" if duration else "arm"]
         cid = f"{model}-{block:02d}"
-        case = cases[report["case_reports_sha256"][cid]]
-        if case["status"] != "completed" or r not in case["assessments"]:
+        case = cases[cid]
+        if r not in case["assessments"]:
             raise ValueError("Case report differs from pilot series.")
         covariance = case["preparation_record"]["covariance_diagnostics"]
         if duration:
@@ -310,6 +366,7 @@ def _noise(book, documents, *, duration):
         rows.append(
             dict(
                 case_id=cid,
+                case_report_sha256=report["case_reports_sha256"][cid],
                 model=model,
                 block=block,
                 method=arm,
@@ -340,7 +397,10 @@ def _noise(book, documents, *, duration):
             page=32,
             label=label,
             rule=rule,
-            source=name + " · assessment_report.json",
+            source=name
+            + " · "
+            + ("duration" if duration else "series")
+            + "/completion/assessment_report.json",
             evidence=f"digital/{key}_blocks.csv",
             **kwargs,
         )
@@ -405,26 +465,38 @@ def _noise(book, documents, *, duration):
 
 
 def _technical(book):
-    """Read the measured technical preflight in the already authenticated 002 archive."""
+    """Bind the unmodified preflight report, with or without the large input archive."""
     path = book.pilot_archives.get(SHARED)
-    if path is None:
+    single = book.pilot_archives.get(PREFLIGHT)
+    if path is None and single is None:
         book.issue(
             "technical_n103",
             "Technischer N103-Vorlauf 002 auf Manjaro laut Ergebnisindex bestätigt. Die Originaldaten des Vorlaufs wurden hier nicht erneut geprüft.",
             page=32,
-            need=SHARED,
+            need=f"{PREFLIGHT} aus {PREFLIGHT_MEMBER} oder {SHARED}",
         )
         return
-    # The input module has hashed the large shared archive. Read only the technical report.
-    with tarfile.open(path, mode="r|gz") as tar:
-        records = [
-            sources.read_json(tar.extractfile(m).read())
-            for m in tar
-            if m.isfile()
-            and Path(m.name).parts[-3:]
-            == ("technical", "completion", assessment_publication.REPORT)
-        ]
-    (report,) = records
+    expected_hash = PILOT_ARCHIVES[PREFLIGHT]
+    if single is not None:
+        raw = single.read_bytes()
+        if sources.sha256(raw) != expected_hash:
+            raise ValueError("Wrong N103 preflight report digest.")
+        source = PREFLIGHT + " · Einzelbericht aus " + PREFLIGHT_MEMBER
+    if path is not None:
+        # inputs.load has independently authenticated the entire archive.
+        with tarfile.open(path, mode="r|gz") as tar:
+            records = [
+                tar.extractfile(m).read()
+                for m in tar
+                if m.isfile() and m.name == PREFLIGHT_MEMBER
+            ]
+        if len(records) != 1 or sources.sha256(records[0]) != expected_hash:
+            raise ValueError(
+                "Missing, duplicate or wrong N103 preflight in shared archive."
+            )
+        raw = records[0]
+        source = SHARED + " · " + PREFLIGHT_MEMBER
+    report = sources.read_json(raw)
     expected = {
         f"{s['id']}/{arm}": s
         for s in main_study_inputs.case_specs(technical=True)
@@ -434,6 +506,8 @@ def _technical(book):
         report.get("format") != main_study_technical.FORMAT
         or report.get("technical") is not True
         or report["status"] != "completed"
+        or report.get("scientific_success_assessed") is not False
+        or report.get("arms") != list(main_study_inputs.ARMS)
         or set(report["members"]) != set(expected)
         or report["n_samples"] != main_study_inputs.N_SAMPLES
         or report["search_calls"] != len(expected)
@@ -461,7 +535,7 @@ def _technical(book):
         "pilot_n103",
         "Technischer Vorlauf auf Manjaro 002",
         rows,
-        source=SHARED + " · technical/completion/assessment_report.json",
+        source=source + " · 002 source_receipt.technical_report_sha256",
         labels={
             "id": "Technischer Fall und Arm",
             "iterations": "Iterationen",
@@ -470,6 +544,7 @@ def _technical(book):
         },
         page=32,
         main=False,
+        units={"iterations": "Iterationen"},
         rule="Archivierte Workerstatus mit dem separaten technischen Fallplan abgeglichen. Keine Bewertung der wissenschaftlichen Qualität.",
     )
 

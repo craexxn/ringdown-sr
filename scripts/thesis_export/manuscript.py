@@ -5,6 +5,7 @@ import subprocess
 from collections import Counter, defaultdict
 from decimal import Decimal
 
+from . import pilot
 from .book import digest
 from .inputs import MANUSCRIPT
 
@@ -110,7 +111,109 @@ def availability_cells(book):
             book.cell(f"availability.{row['id']}.{col}", token, 33)
 
 
+def _pilot_text(book):
+    """Bind the normalized prose targets on pages 31–32 to their original roles."""
+    if not book.pdf_pages:
+        return
+    for key, printed in {
+        "local_iterations": "200",
+        "local_profiles": "4",
+        "local_seeds": "5",
+        "confirm_grid": "128",
+        "confirm_diag": "889",
+        "confirm_rms": "0,001",
+        "confirm_max": "0,01",
+        "confirm_iters": "4 000",
+        "confirm_min": "8",
+        "pilot_n": "128",
+        "pilot_ar1": "6",
+        "pilot_train": "64",
+        "preflight_cases": "2",
+        "preflight_iterations": "10",
+    }.items():
+        book.metrics["setup." + key]["expected"] = printed
+
+    def bind(key, printed, archive, page, label):
+        # Some optional readers omit an entire table if there is no archive.
+        if key not in book.metrics:
+            if archive in book.pilot_archives:
+                raise ValueError(f"Missing pilot metric for supplied archive: {key}")
+            book.metric(
+                key,
+                None,
+                label=label,
+                page=page,
+                source=archive,
+                rule="Prüfung der Textangabe erfordert das Originalarchiv.",
+            )
+        book.metrics[key]["expected"] = printed
+
+    for arm in ("local_100_2", "local_300_2", "local_100_5", "local_300_5"):
+        bind(f"pilot_local.{arm}.planned", "5", pilot.LOCAL, 31, arm + " · Startwerte")
+        bind(
+            f"pilot_local.{arm}.supported",
+            "1",
+            pilot.LOCAL,
+            31,
+            arm + " · auch Struktur und Parameter",
+        )
+    for arm, count in (("local_100_2", "1"), ("local_300_5", "3")):
+        bind(
+            f"pilot_local.{arm}.curve", count, pilot.LOCAL, 31, arm + " · Kurvenerfolge"
+        )
+    # First confirmation: the joint count belongs to R, not I or the curve alone.
+    book.metrics["pilot_restart.variant_high.planned"]["expected"] = "10"
+    book.metrics["pilot_restart.variant_high.restart"]["expected"] = "4"
+    # Table 4 and its following prose share the same joint count.
+    book.metrics["pilot_confirmation.confirm_high.restart"]["expected"] = "9"
+    bind(
+        "pilot_confirmation.confirm_high.curve",
+        "10",
+        pilot.CONFIRM,
+        31,
+        "Zweite Bestätigung · confirm_high · Kurvenerfolge im Viererpaket",
+    )
+    for metric, printed, label in (
+        ("training", "1,40 %", "AR(1) · Block 5 · K · Messpunkte"),
+        ("irregular", "9,00 %", "AR(1) · Block 5 · K · unregelmäßiges Raster"),
+        ("fits", "36", "Erfolgreiche klassische Fits"),
+    ):
+        bind("pilot_noise." + metric, printed, pilot.NOISE, 32, label)
+    bind(
+        "pilot_duration.matrix",
+        "20",
+        pilot.FOLLOW,
+        32,
+        "Folgestudie · genauere Matrixschätzungen",
+    )
+    bind(
+        "pilot_duration.curve",
+        "8",
+        pilot.FOLLOW,
+        32,
+        "Folgestudie · kleinere Kurvenfehler",
+    )
+    interval = None
+    if "pilot_duration_blocks" in book.datasets:
+        lower, upper = (
+            book.metrics["pilot_duration." + k]["value"] for k in ("lower", "upper")
+        )
+        if lower is not None and upper is not None:
+            interval = "ja" if lower <= 0 <= upper else "nein"
+    book.metric(
+        "pilot_duration.includes_zero",
+        interval,
+        expected="ja",
+        page=32,
+        label="Folgestudie · enthält das Intervall der mittleren Fehlerdifferenz null?",
+        source=pilot.FOLLOW,
+        rule="AR(1), 4096 s minus 64 s. Prüfen, ob pilot_duration.lower ≤ 0 ≤ pilot_duration.upper.",
+        evidence=book.metrics["pilot_duration.curve"]["evidence"],
+    )
+
+
 def add_examples(book):
+    _pilot_text(book)
     rows = [
         r
         for r in book.datasets["window_blocks"]

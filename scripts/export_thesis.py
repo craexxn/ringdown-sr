@@ -58,6 +58,8 @@ def main():
         from thesis_export import pipeline
 
         if args.check_inputs:
+            from thesis_export.pilot import PREFLIGHT, SHARED
+
             for k, (name, sha, *_) in inputs.INPUTS.items():
                 print(k, inputs.check(args.input / name, sha), sha)
             for name, sha in {
@@ -69,9 +71,12 @@ def main():
                 p = args.input / name
                 if p.exists():
                     inputs.check(p, sha)
-                print(
-                    "geprüft" if p.exists() else "fehlt für Zusatznachweis", name, sha
-                )
+                    label = "geprüft"
+                elif name in (PREFLIGHT, SHARED):
+                    label = "optional für Vorlauf 002, eine der beiden Dateien genügt"
+                else:
+                    label = "fehlt für Zusatznachweis"
+                print(label, name, sha)
             return 0
         if not args.output:
             parser.error("--output fehlt")
