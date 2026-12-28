@@ -391,3 +391,44 @@ def test_share_and_alias_are_separate_from_fit(modules):
     }
     assert compute("alias", data) == pytest.approx(3)
     assert compute("frequency", data) == pytest.approx(19)
+
+
+def test_strict_bound_precedes_rounding(modules):
+    l, _ = modules
+    bundle, metrics, *_ = example(l)
+    item = dict(bundle["inventory"]["items"][0], printed="4")
+    for v in (4.0, 3.96, 4.01):
+        row = l.evaluate(
+            item,
+            {"condition": "bound", "relation": "gt"},
+            dict(metrics["toy"], value=v),
+            None,
+        )
+        assert row["comparison"] == ("Aussage prüfen" if v > 4 else "abweichend")
+
+
+def test_amplitudes_require_matching_origin(modules):
+    l, _ = modules
+    from thesis_export.figure_checks import replay
+
+    for t0, ref in [(0.0, 1.0), (1.0, 1.0), (0.0, 2.0)]:
+        rows = [
+            {
+                "t0": t0,
+                "A": 2.0,
+                "initial_truth": 2.0,
+                "initial_ref": ref,
+                "estimate": 1.0,
+            }
+        ]
+        rec = {
+            "operation": "GLS",
+            "planned": 1,
+            "rows_sha256": l.stamp(rows),
+            "rows": rows,
+        }
+        if t0 or ref != 1:
+            with pytest.raises(ValueError, match="Zeitursprung"):
+                replay(rec)
+        else:
+            assert replay(rec) == 1.0

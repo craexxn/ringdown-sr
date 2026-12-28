@@ -316,14 +316,20 @@ def evaluate(item, b, m, recipe):
     state, diff = compare(val, printed, unit, applicable=not b.get("na", False))
     if b.get("condition") and val is not None and state != "Einheit prüfen":
         # Explicit relations express bounds, not a licence to ignore a mismatch.
-        if item.get("token") == "claim" or state in PASS:
-            state = "Aussage prüfen"
-        elif b.get("relation") == "gt" and diff is not None:
-            state = "Aussage prüfen" if Decimal(diff) < 0 else "abweichend"
+        if b.get("relation") == "gt":
+            state = (
+                "Aussage prüfen"
+                if diff is not None and Decimal(diff) < 0
+                else "abweichend"
+            )
         elif (
-            b.get("relation") == "contains_zero"
-            and val == "ja"
-            and normalized(printed) == "0"
+            item.get("token") == "claim"
+            or state in PASS
+            or (
+                b.get("relation") == "contains_zero"
+                and val == "ja"
+                and normalized(printed) == "0"
+            )
         ):
             state = "Aussage prüfen"
     if len({unit_id(u) for u in (item.get("unit"), unit, m["unit"]) if u}) > 1:

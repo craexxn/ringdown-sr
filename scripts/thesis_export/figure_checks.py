@@ -39,12 +39,18 @@ def replay(recipe):
             if op == "left_ms"
             else min(v for v in times if v > t)
         )
-    if op == "amplitude":
-        return r["A"]
-    if op == "GLS":
-        return r["estimate"]
-    if op == "amplitude_ratio":
-        return r["estimate"] / r["A"]
+    if op in ("amplitude", "GLS", "amplitude_ratio"):
+        if (
+            r["t0"] != 0
+            or r["initial_truth"] != r["A"]
+            or r["initial_ref"] != r["estimate"]
+        ):
+            raise ValueError("Amplituden am Zeitursprung stimmen nicht überein")
+        if op == "amplitude":
+            return r["initial_truth"]
+        if op == "GLS":
+            return r["initial_ref"]
+        return r["initial_ref"] / r["initial_truth"]
     if op == "delta":
         return r["L25"] - r["ref"]
     c = r["constants"]
@@ -155,6 +161,19 @@ def add(book, reports, recipes):
                     else None,
                 )
             ]
+        at_origin = op in ("amplitude", "GLS", "amplitude_ratio")
+        if at_origin:
+            with (book.root / src).open() as stream:
+                (origin,) = (
+                    x
+                    for x in csv.DictReader(stream)
+                    if x["grid"] == "training" and int(x["index_zero_based"]) == 0
+                )
+            rows[0].update(
+                t0=float(origin["time_s"]),
+                initial_truth=float(origin["truth"]),
+                initial_ref=float(origin["reference"]),
+            )
         recipe = {
             "engine": "figure",
             "series": "h1",
@@ -164,8 +183,12 @@ def add(book, reports, recipes):
             "rows": rows,
             "result": m["value"],
             "rule": m["rule"],
-            "level": "Aus Originalkonstanten, Einzelwerten oder Rasterpunkten nachgerechnet",
-            "check": "Alle Gitterpunkte der angegebenen Teilmenge bzw. Konstanten in Baumreihenfolge aus dem einzelnen ausgewählten Fall.",
+            "level": "Amplituden mit dem ersten archivierten Rasterwert abgeglichen"
+            if at_origin
+            else "Aus Originalkonstanten, Einzelwerten oder Rasterpunkten nachgerechnet",
+            "check": "Bei Phase null ist der Modellwert bei t=0 gleich der Amplitude. Gegenprobe an truth und reference der ersten Messzeit. Keine erneute Parameterschätzung."
+            if at_origin
+            else "Alle Gitterpunkte der angegebenen Teilmenge bzw. Konstanten in Baumreihenfolge aus dem einzelnen ausgewählten Fall.",
             "function": "thesis_export.figure_checks.replay",
         }
         if replay(recipe) != m["value"]:
