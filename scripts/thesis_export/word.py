@@ -465,6 +465,16 @@ def inventory(docx: Path | None, pdf: Path | None, root: Path):
         uid = hashlib.sha256(repr(identity).encode()).hexdigest()[:20]
         counts[uid] += 1
         item["id"] = f"{item['kind']}-{uid}-{counts[uid]}"
+    if (
+        docx
+        and any(re.search(r"anhangsverzeichnis", s, re.IGNORECASE) for s in sections)
+        and not any(
+            re.search(r"\b(?:anhang|appendix)\b", s, re.IGNORECASE) for s in sections
+        )
+    ):
+        warnings.append(
+            "Anhangsverzeichnis erkannt, aber kein eigener Anhangsabschnitt. Verweise und beigefügte Anlagen kontrollieren."
+        )
     return {
         "sources": sources,
         "sections": sections,

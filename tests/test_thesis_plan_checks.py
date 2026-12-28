@@ -79,3 +79,14 @@ def test_no_duplicate_cases_even_with_the_same_number_of_starts(plan):
     assert _replay(plan, "workers", rows) == 2
     with pytest.raises(ValueError, match="Duplicate"):
         _replay(plan, "workers", rows + [rows[0]])
+
+
+def test_design_duration_omits_incomplete_final_vector(plan):
+    rows = [{"start": 2, "stop": 5, "samples_per_second": 8, "step": 5}]
+    assert _replay(plan, "duration", rows) == 4
+
+
+def test_optional_pilots_absent(plan):
+    from types import SimpleNamespace
+
+    plan._pilots(SimpleNamespace(datasets={}), lambda *_: pytest.fail("No archive"))

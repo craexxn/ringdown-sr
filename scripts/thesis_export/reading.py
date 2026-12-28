@@ -71,7 +71,11 @@ def inventory_only(root, docx, pdf, previous=None):
         verify.check(previous)
         if (previous / BUNDLE).exists():
             before = load(previous / BUNDLE)
-            bound, _ = ledger.read_bindings(before["inventory"], before["mapping"])
+            bound, _ = ledger.read_bindings(
+                before["inventory"],
+                before["mapping"],
+                ledger.index(load(previous / "digital/metrics.json"), "key"),
+            )
             fresh = ledger.index(inv["items"])
             # This file deliberately cannot be consumed as a map.
             proposals = [
@@ -201,6 +205,10 @@ def recalc(recipe):
         from .pilot_checks import replay
     elif recipe.get("engine") == "plan":
         from .plan_checks import replay
+    elif recipe.get("engine") == "example":
+        from .example_checks import replay
+    elif recipe.get("engine") == "cost":
+        from .cost_checks import replay
     elif recipe.get("engine") == "contrast":
         from .contrast_checks import replay
     else:
@@ -210,9 +218,14 @@ def recalc(recipe):
 
 def validate_recipes(metrics, recipes):
     for k, r in recipes.items():
+        if r.get("engine") == "example":
+            from verify_window_metrics import Comparisons
+
+            Comparisons()(k, r["direct"], r["result"])
         if (
             k not in metrics
-            or recalc(r) != r["result"]
+            or recalc(r)
+            != (r["direct"] if r.get("engine") == "example" else r["result"])
             or r["result"] != metrics[k]["value"]
         ):
             raise ValueError("Rechenweg inkonsistent · " + k)
@@ -230,6 +243,8 @@ def assets(root):
 def build(book, reports, bundle, code, previous):
     from . import (
         contrast_checks,
+        cost_checks,
+        example_checks,
         extra_cells,
         figure_checks,
         hanford_figures,
@@ -250,6 +265,8 @@ def build(book, reports, bundle, code, previous):
     plan_checks.add(book, reports, recipes)
     contrast_checks.add(book, recipes)
     structural_checks.add(book, recipes)
+    example_checks.add(book, recipes)
+    cost_checks.add(book, recipes)
     for m in book.metrics.values():
         m.update(page=[], expected="")
     for m in [*book.figures.values(), *book.metadata.values()]:
@@ -261,7 +278,7 @@ def build(book, reports, bundle, code, previous):
     bundle["evidence"] = {
         k: digest(book.root / "digital" / (k + ".json")) for k in book.datasets
     }
-    bound, _ = ledger.read_bindings(inv, bundle["mapping"])
+    bound, _ = ledger.read_bindings(inv, bundle["mapping"], book.metrics)
     for item in inv["items"]:
         for entry in bound.get(item["id"], []):
             m = book.metrics.get(entry.get("key"))
@@ -409,7 +426,8 @@ def inspect(root, key):
         c["key"] for row in sites if row["id"] == key for c in row["checks"]
     } or {key}
     metrics = ledger.index(load(root / "digital/metrics.json"), "key")
-    result = True
+    requested = next((r for r in sites if r["id"] == key), None)
+    result = requested["closed"] if requested else True
     for name in sorted(selected):
         if name not in metrics:
             matches = [r for r in sites if r["id"] == name]
@@ -440,10 +458,13 @@ def inspect(root, key):
                     raise ValueError("Rangzertifikate geändert")
             for row in recipe["rows"]:
                 print(json.dumps(row, ensure_ascii=False))
-            print("Nachgerechnet", recalc(recipe), "· Exportwert", metric["value"])
+            label = "Nachgerechnet" if recipe.get("verified", True) else "Archivwert"
+            result &= recipe.get("verified", True)
+            print(label, recalc(recipe), "· Exportwert", metric["value"])
         for row in sites:
             for c in row["checks"]:
                 if c["key"] == name:
                     print(row["id"], c["printed"], c["comparison"])
-                    result &= c["comparison"] in ledger.PASS
+                    if not requested or row["id"] == key:
+                        result &= row["closed"]
     return 0 if result else 2

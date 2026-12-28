@@ -1,5 +1,6 @@
 """Independent arithmetic and topology audits of the recorded selections."""
 
+import csv
 import math
 from collections import Counter, defaultdict
 from fractions import Fraction
@@ -7,6 +8,7 @@ from fractions import Fraction
 import verify_hanford_rank as h1
 import verify_window_rank as independent
 import window_rank
+from verify_window_metrics import Comparisons
 
 from ringdown_sr.structure import _validated_tree
 from ringdown_sr.structure_algebra import Algebra
@@ -134,8 +136,30 @@ def replay(recipe):
         return len(set(values))
     if op == "fraction":
         return f"{sum(values)}/{len(values)}"
-    if op == "value" and len(rows) == 1:
-        return values[0]
+    if op.startswith("point."):
+        col = op.split(".")[1]
+        r = rows[0]
+        if col == "ref":
+            Comparisons()(r["use_id"], abs(r["estimate"] / r["A"] - 1), r["ref"])
+        elif col in ("L25", "percent"):
+            direct = r["scale"] * math.sqrt(
+                r["sum_scaled_error_squared"] / r["sum_truth_squared"]
+            )
+            Comparisons()(r["use_id"], direct, r["L25"])
+            if col == "percent":
+                return 100 * r["L25"]
+        elif col in ("peak", "L50"):
+            if len(rows) != (1024 if col == "peak" else 2048):
+                raise ValueError("Unvollständiges Zusatzraster")
+            residuals = [v["prediction"] - v["truth"] for v in rows]
+            direct = (
+                max(map(abs, residuals)) / r["A"]
+                if col == "peak"
+                else math.hypot(*residuals) / math.hypot(*(v["truth"] for v in rows))
+            )
+            Comparisons()(r["use_id"], direct, r["archive"])
+            return r["archive"] * (100 if col == "peak" else 1)
+        return r[col]
     if op == "max":
         return max(values)
     if op == "min":
@@ -174,6 +198,16 @@ def build(book, reports, recipes):
             "level": level,
             "check": "Einzelzeilen erneut auswerten. Kein Rückgriff auf das Druckergebnis.",
         }
+        if op in ("point.estimate", "point.A"):
+            rec.update(
+                verified=False,
+                level="Archivwert ausgelesen",
+                check="Keine unabhängige Neuschätzung der Amplitude.",
+            )
+        elif op.startswith("point."):
+            rec["check"] = (
+                "Gegenrechnung gegen Archivwert mit 256 × ulp(1) × max(1, |a|, |b|). Unveränderter Archivwert für die Darstellung. Punktsummen aus digital/l25_check.csv."
+            )
         value = replay(rec)
         if key not in book.metrics:
             book.metric(
@@ -485,17 +519,20 @@ def _references(book, add):
             data="h1_metrics",
             unit="%",
         )
+    controls = {x["use_id"]: x for x in book.datasets["l25_check"]}
     for r in pairs:
         for col in ["ref", "L25", "estimate", "A"]:
             if r[col] is not None:
                 add(
                     r["use_id"] + "." + col,
-                    "value",
-                    [dict(r, value=r[col])],
+                    "point." + col,
+                    [{**r, **controls[r["use_id"]]}],
                     title=r["use_id"] + " · " + col,
                     rule="Einzelwert am gemeinsamen Prüfraster bzw. Amplitude. Referenzfehler mit |Â/A − 1| kontrolliert.",
                     data="h1_metrics",
-                    level="Archivwert mit gesonderter Kontrolle der Referenz",
+                    level="Fehler aus skalierten Quadratsummen kontrolliert"
+                    if col == "L25"
+                    else "Amplitudenfehler direkt kontrolliert",
                 )
 
 
@@ -577,23 +614,59 @@ def _h1_groups(book, reports, add):
                                 "Relativer Fehler über beide Fensterhälften, errors.full.relative_l2.",
                             ),
                         ]:
+                            with (
+                                book.root
+                                / "digital"
+                                / "original"
+                                / "h1"
+                                / r["case_id"]
+                                / "curve.csv"
+                            ).open() as stream:
+                                points = [
+                                    {
+                                        "use_id": uid,
+                                        "package_id": uid,
+                                        "grid": x["grid"],
+                                        "A": r["amplitude"],
+                                        "archive": row["max_grid"]
+                                        if k == "peak"
+                                        else y,
+                                        **{
+                                            field: float(x[field])
+                                            for field in (
+                                                "time_s",
+                                                "prediction",
+                                                "truth",
+                                            )
+                                        },
+                                    }
+                                    for x in csv.DictReader(stream)
+                                    if x["grid"] == "extra"
+                                    or (x["grid"] == "main" and k == "L50")
+                                ]
                             add(
                                 "h1.extra." + k,
-                                "value",
-                                [dict(row, value=y)],
+                                "point." + k,
+                                points,
                                 title="E64 · 250 Hz · Block 2 · " + k,
                                 rule=rule,
                                 data="h1_metrics",
                                 unit=unit,
-                                level="Archivwert aus dem Zusatzraster",
+                                level="Direkt aus den Vorhersagen des Zusatzrasters kontrolliert",
                             )
                 elif (
                     row["arm"] == "E64" and row["hz"] == 250 and row["block"] in (2, 5)
                 ):
                     add(
                         f"h1.percent.{row['block']}",
-                        "value",
-                        [dict(row, value=v * 100)],
+                        "point.percent",
+                        [
+                            next(
+                                x
+                                for x in book.datasets["l25_check"]
+                                if x["use_id"] == uid
+                            )
+                        ],
                         title="250 Hz · E64 · Block " + str(row["block"]),
                         rule="100 × L₂₅",
                         data="h1_metrics",

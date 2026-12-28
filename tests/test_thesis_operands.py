@@ -107,6 +107,8 @@ def test_equal_numbers_cannot_hide_arm_or_level_swap(modules):
         "use_id_2": ids[1],
     }
     assert syn._rows(reg, [row])[0]["value"] == 0
+    with pytest.raises(ValueError, match="Unpaired arm operands"):
+        syn._rows(reg, [{**row, "left": 4, "right": 4}])
     for uid in (ids[1], syn._uid("a", syn.HIGH, "K")):
         with pytest.raises(ValueError, match="Unpaired arm"):
             syn._rows(reg, [{**row, "use_id_1": uid}])

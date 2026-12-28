@@ -89,6 +89,8 @@ def _rows(reg, raw):
                 "reason",
             )
         }
+        if len(terms) == 2 and (row["left"], row["right"]) != (r["term1"], r["term2"]):
+            raise ValueError(f"Unpaired arm operands {case}")
         if len(terms) == 4:
             row.update({f"term{j}": r[f"term{j}"] for j in range(1, 5)})
         row.update(reg.link(*ids))

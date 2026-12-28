@@ -76,6 +76,15 @@ def replay(recipe):
         return {"samples": n, "count": n // r["n"], "unused": n % r["n"]}[
             op.split(".")[1]
         ]
+    if op == "count":
+        return len(rows)
+    if op == "duration":
+        (row,) = rows
+        return (row["stop"] - row["start"]) * row["samples_per_second"] // row["step"]
+    if op == "members":
+        return _unique(len(set(r["members"])) for r in rows)
+    if op == "signals":
+        return len({r["signal"] for r in rows})
     if op == "value":
         return _unique(r["value"] for r in rows)
     raise ValueError(op)
@@ -154,6 +163,7 @@ def _windows(book, reports, add):
                 * max(float(x["time_s"]) for x in short if x["grid"] == "endpoints"),
                 long_ms=1000
                 * _unique(float(x["time_s"]) for x in long if x["grid"] == "end_50"),
+                total_grid=sum(x["grid"] in ("main", "extra") for x in long),
                 grid=sum(x["grid"] == "main" for x in short),
                 end=1000 * a[-1][1],
                 amplitude=amplitude,
@@ -187,6 +197,13 @@ def _windows(book, reports, add):
             "Je Signal die erste archivierte Kurve je Fenster auswerten. Anzahl und Ende aus training, Abtastrate als Kehrwert des Schritts. Nominale Enden aus endpoints und end_50, Prüfzeiten aus main. σ aus 002 signal_normalization.",
             "window",
         )
+    add(
+        "plan.evaluation",
+        "window.total_grid",
+        params,
+        "Im langen Fenster die CSV-Zeilen von main und extra zählen. Mess- und Randpunkte nicht einbeziehen.",
+        "window",
+    )
     anchor = plan["anchor_signal"]
     for sid, rows in grids.items():
         for key in ["ratio", "reference", "higher_noise"] + (
@@ -294,6 +311,8 @@ def add(book, reports, recipes):
 
     _windows(book, reports, register)
     _hanford(book, reports, register)
+    _protocols(book, reports, register)
+    _pilots(book, register)
     plan = reports["plan"]
     cases = [
         {
@@ -342,3 +361,189 @@ def add(book, reports, recipes):
             "numerical_environment der beiden Lokalserien unabhängig vom jetzigen Prüfcode vergleichen.",
             "h1",
         )
+
+
+def _protocols(book, reports, register):
+    from pathlib import Path
+
+    from hanford_case_plan import PROTOCOL, PROTOCOL_SHA256
+
+    plan = reports["plan"]
+    for i, duration in enumerate(plan["training_durations_seconds"], 1):
+        register(
+            f"plan.background.{i}",
+            "value",
+            [{"position": i, "value": duration}],
+            "Registrierter Matrixplan, training_durations_seconds in ursprünglicher Reihenfolge.",
+            "matrix",
+        )
+
+    def read(path, sha):
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != sha:
+            raise ValueError("Unbound protocol " + path.name)
+        return data.decode()
+
+    path = "docs/main_study_plan.md"
+    main_sha = plan["original_protocol"]["file_sha256"][path]
+    main = read(Path(__file__).resolve().parents[2] / path, main_sha)
+    h1 = read(PROTOCOL, PROTOCOL_SHA256)
+    for key, pattern in [
+        ("phase", r"phi = (\d+) rad"),
+        ("rho", r"rho = ([\d,]+) pro"),
+        ("validation", r"(\d+) unabhängige Validierungsfenster"),
+        ("check", r"(\d+) unabhängige\s+Kontrollfenster"),
+        ("kappa", r"Konditionsgrenze .([\de]+)."),
+        ("maxsize", r"maxsize/maxdepth (\d+)"),
+        ("depth", r"maxsize/maxdepth (\d+)"),
+        ("confidence", r"([\d,]+)%-t-Intervalle\*\*"),
+        ("epoch", r"GPS (\d+) bis ausschließlich"),
+        ("norm", r"A = (\d+) / √"),
+    ]:
+        real = key in ("norm", "epoch")
+        found = re.search(pattern, h1 if real else main)
+        if not found:
+            raise ValueError("Missing protocol parameter " + key)
+        value = float(found[1].replace(",", "."))
+        row = {
+            "file": str(PROTOCOL.name) if real else path,
+            "sha256": PROTOCOL_SHA256 if real else main_sha,
+            "expression": found[0],
+            "value": value,
+        }
+        register(
+            "setup." + key,
+            "value",
+            [row],
+            "Parameterstelle im gebundenen Protokoll mit dem Konfigurationswert vergleichen.",
+            "h1" if real else "main",
+        )
+        if key == "confidence":
+            register(
+                "setup.alpha",
+                "value",
+                [{**row, "value": (100 - value) / 100}],
+                "Fehlerniveau aus dem nominalen Konfidenzniveau des Plans. (100 − Prozentwert) / 100.",
+                "main",
+            )
+    step = int(re.search(r"Schrittweite ([\d.]+)\.", h1)[1].replace(".", ""))
+    rate = int(re.search(r"j/(\d+) s ab Injektionsbeginn", h1)[1])
+    intervals = re.findall(r"\| \[(\d+), (\d+)\) \|", h1)
+    for role, bounds in zip(
+        ("train", "validation", "control", "reserve"), intervals, strict=True
+    ):
+        a, b = map(int, bounds)
+        row = {"role": role, "start": a, "stop": b, "sha256": PROTOCOL_SHA256}
+        for k in ("start", "stop"):
+            register(
+                f"plan.{role}.{k}",
+                "value",
+                [{**row, "value": row[k]}],
+                "Gebundener H1-Plan, Tabelle Sekunden und Zweck, rechts offenes Intervall ab GPS-Ursprung.",
+                "h1",
+            )
+        if role == "reserve":
+            continue
+
+        def duration(key, rate, stride, row=row):
+            register(
+                key,
+                "duration",
+                [{**row, "samples_per_second": rate, "step": stride}],
+                "H1-Plan, Abschnittsdauer × Abtastrate ganzzahlig durch Schrittweite teilen. Für reine Zeitdauern beide Faktoren eins setzen.",
+                "h1",
+            )
+
+        if role == "train":
+            duration("plan.train.length", 1, 1)
+        else:
+            duration(f"plan.{role}.windows", rate, step)
+        for group in book.datasets.get("h1_controls", []):
+            duration(
+                f"h1_controls.{group['id']}.{role}",
+                rate,
+                int(group["id"]) if role == "train" else step,
+            )
+
+
+def _pilots(book, register):
+    from . import pilot
+
+    for series, name, code in [
+        ("pilot_restart_blocks", pilot.FIRST, "first"),
+        ("pilot_confirmation_blocks", pilot.CONFIRM, "second"),
+    ]:
+        rows = book.datasets.get(series, [])
+        if not rows:
+            continue
+        register(
+            f"plan.{code}.signals",
+            "signals",
+            rows,
+            "Verschiedene Signale im archivierten Vergleich zählen.",
+            name,
+        )
+        for arm in ("R",) if code == "first" else ("R", "L"):
+            group = [r for r in rows if r["arm"] == arm]
+            field = "first" if code == "first" else "second." + arm
+            register(
+                "plan." + field + ".members",
+                "members",
+                group,
+                "Zahl der verschiedenen Mitglieder in jedem Block des Arms prüfen.",
+                name,
+            )
+        if code == "second":
+            counts = Counter(r["signal"] for r in group)
+            register(
+                "plan.second.blocks",
+                "value",
+                [{"signal": k, "value": v} for k, v in counts.items()],
+                "Blöcke je Signal in Arm L einzeln zählen.",
+                name,
+            )
+    rows = book.datasets.get("pilot_n103", [])
+    if rows:
+        register(
+            "setup.preflight_iterations",
+            "value",
+            [dict(r, value=r["iterations"]) for r in rows],
+            "Alle Vorlaufberichte, Feld iterations.",
+            pilot.PREFLIGHT,
+        )
+    rows = book.datasets.get("pilot_noise_blocks", [])
+    if rows:
+        ar1 = {r["case_id"]: r for r in rows if r["model"] == "ar1"}
+        register(
+            "setup.pilot_ar1",
+            "count",
+            list(ar1.values()),
+            "Verschiedene AR(1)-Fallkennungen im Rauschpilot zählen.",
+            pilot.NOISE,
+        )
+    rows = book.datasets.get("pilot_local", [])
+    if rows:
+        register(
+            "setup.local_profiles",
+            "count",
+            rows,
+            "Unterschiedliche Profile des archivierten Vergleichs.",
+            pilot.LOCAL,
+        )
+        register(
+            "setup.local_seeds",
+            "value",
+            [dict(r, value=r["planned"]) for r in rows],
+            "Anzahl der Zellen je Profil über die verschiedenen Seeds vergleichen.",
+            pilot.LOCAL,
+        )
+        for r in rows:
+            _, iterations, restarts = r["id"].split("_")
+            for key, value in (("iterations", iterations), ("restarts", restarts)):
+                register(
+                    f"plan.{r['id']}.{key}",
+                    "value",
+                    [{"profile": r["id"], "value": int(value)}],
+                    "Felder aus dem ursprünglichen Profilnamen local_Iterationen_Neustarts gegen die Planparameter prüfen.",
+                    pilot.LOCAL,
+                )

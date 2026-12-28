@@ -28,7 +28,7 @@ function matches(r,f) {
   if(!f)return true;
   if(f==="Offen")return !r.closed;
   if(f==="Abweichend")return r.discrepancy;
-  if(f==="Nachgerechnet")return r.status==="nachgerechnet";
+  if(f==="Nachgerechnet")return r.status.endsWith("nachgerechnet");
   if(f==="Ohne Bezug")return !r.plot&&!r.checks.length;
   if(f==="Mit Bezug")return r.plot||r.checks.length;
   return r.area===f;
@@ -69,6 +69,7 @@ function check(c) {
     '<nav>'+link("../"+m.target+(m.table?"#"+encodeURIComponent(m.row):"#"+encodeURIComponent(k)),"Tabelle oder Kennzahl")+
     (m.evidence?.startsWith("digital/")?link("../"+m.evidence,"Grunddaten"):"")+link("../digital/inputs.csv","Archivbindungen")+'</nav>';
   if(rec){
+    if(rec.direct!==undefined)out+=field("Unabhängige Rechnung",rec.direct);
     out+='<p>'+esc(rec.check)+'</p>'+field("Funktion",rec.function)+
       '<nav>'+link(db.files[k],"Einzelwerte als CSV")+' '+link("rechenwege.json","Rechenwege als JSON")+'</nav>'+
       '<details open><summary>Operanden · '+rec.rows.length+' Zeilen</summary>'+table(rec.rows.slice(0,60))+
@@ -98,7 +99,7 @@ function detail(id){
     const f=db.figures[r.plot];
     out+='<div class="twice">'+image(i.image,"Word")+(f?image(f.target.replace(/\.pdf$/,".png"),"Nachrechnung"):"")+'</div>'+
       (i.pdf_image?link("../"+i.pdf_image,"PDF-Seite prüfen"):"");
-    if(f)out+="<p>"+esc(f.rule)+"</p>"+field("Daten",f.source)+field("Teilbilder",r.panels)+table([db.images[id]])+
+    if(f)out+="<p>"+esc(f.rule)+"</p>"+field("Daten",f.source)+field("Teilbilder",r.panels)+field("Erzeugung","uv run --locked python scripts/export_thesis.py --input \"$eingaben\" --output \"$neuer_ordner\"")+table([db.images[id]])+
       '<nav>'+link("../"+f.evidence,"Plotdaten")+link("../"+f.target,"Vektor-PDF")+link("../digital/faelle.html","Originale")+"</nav>";
     out+="<p>Für jedes Teilbild Reihen, Ausschlüsse und Blocknummern abgleichen. Achsen, Einheit, logarithmische Skalen, Legende, sichtbare Spitzen und unterbrochene Kurven prüfen. Bildrechte dokumentieren.</p>";
   }

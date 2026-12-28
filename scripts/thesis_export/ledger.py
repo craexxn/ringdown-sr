@@ -211,7 +211,7 @@ def category(item):
     return "Einordnung offen"
 
 
-def consistent(item, entry):
+def consistent(item, entry, metrics=None):
     """Check semantic IDs independently of the observed numerical value."""
     key = entry.get("key", "")
     if entry.get("na") and not re.fullmatch(
@@ -228,20 +228,31 @@ def consistent(item, entry):
         signal = vals[0].replace(" ", "").removesuffix("Hz")
         level = {"Rref": "Ref", "Rref/4": "Ref/4"}.get(vals[1])
         if not level and re.fullmatch(r"\d+,\d+[¹²³]?", vals[1]) and signal == "250":
+            ratio = (
+                (metrics or {})
+                .get("signal_levels.signal_250_6ms.ratio", {})
+                .get("value")
+            )
+            if ratio is None or compare(ratio, vals[1].rstrip("¹²³"))[0] not in PASS:
+                return False
             level = "σ0,05"
         stat = "median" if m[2] == "Median" else "decrease"
         return level and key == f"white_ordinary.{signal}.{level}.{stat}_{m[1].lower()}"
     return True
 
 
-def read_bindings(inv, mapping):
+def read_bindings(inv, mapping, metrics=None):
     items = index(inv["items"])
     bound = defaultdict(list)
     if not mapping:
         return bound, []
     sources = inv["sources"]
     primary = "docx" if "docx" in sources else "pdf"
-    if primary not in sources or mapping.get(primary) != sources[primary]["sha256"]:
+    if (
+        primary not in sources
+        or mapping.get(primary) != sources[primary]["sha256"]
+        or any(k in mapping and mapping[k] != v["sha256"] for k, v in sources.items())
+    ):
         return bound, [
             "Zuordnungen einer anderen Fassung verworfen. Fundstellen neu prüfen."
         ]
@@ -251,7 +262,7 @@ def read_bindings(inv, mapping):
         if uid not in items or entry.get("anchor") != anchor(items[uid]):
             stale.append(uid + " · Kontext geändert")
             continue
-        if not consistent(items[uid], entry):
+        if not consistent(items[uid], entry, metrics):
             stale.append(uid + " · Spalte, Zeile oder Versuchsplan widersprüchlich")
             continue
         if any(
@@ -282,10 +293,20 @@ def manual_entries(reviews, scope, allowed):
     return decisions, stale
 
 
+def unit_id(name):
+    unit = name.lower()
+    return {
+        "prozent": "%",
+        "prozentpunkte": "pp",
+        "prozentpunkten": "pp",
+        "gps s": "s",
+    }.get(unit, unit)
+
+
 def evaluate(item, b, m, recipe):
     val = m["value"]
     printed = printed_value(item, b)
-    if b.get("part"):
+    if b.get("part") and val is not None:
         if b["part"] not in ("numerator", "denominator") or not re.fullmatch(
             r"\d+/\d+", str(val)
         ):
@@ -293,18 +314,27 @@ def evaluate(item, b, m, recipe):
         val = int(val.split("/")[int(b["part"] == "denominator")])
     unit = b.get("unit", m["unit"])
     state, diff = compare(val, printed, unit, applicable=not b.get("na", False))
-    if item.get("unit") and unit and item["unit"].lower() != unit.lower():
+    if b.get("condition") and val is not None and state != "Einheit prüfen":
+        # Explicit relations express bounds, not a licence to ignore a mismatch.
+        if item.get("token") == "claim" or state in PASS:
+            state = "Aussage prüfen"
+        elif b.get("relation") == "gt" and diff is not None:
+            state = "Aussage prüfen" if Decimal(diff) < 0 else "abweichend"
+        elif (
+            b.get("relation") == "contains_zero"
+            and val == "ja"
+            and normalized(printed) == "0"
+        ):
+            state = "Aussage prüfen"
+    if len({unit_id(u) for u in (item.get("unit"), unit, m["unit"]) if u}) > 1:
         state = "Einheit prüfen"
     if item.get("pdf_state") == "conflict":
         state = "PDF-Konflikt"
-    if b.get("condition") and val is not None and state != "PDF-Konflikt":
-        # A quantified assertion is a separate task, even if the arithmetic is correct.
-        state = "Aussage prüfen"
     return {
         "key": m["key"],
         "printed": printed,
         "value": val,
-        "display": m["display"],
+        "display": str(val) if b.get("part") and val is not None else m["display"],
         "comparison": state,
         "difference": diff,
         "unit": unit,
@@ -320,7 +350,7 @@ def evaluate(item, b, m, recipe):
         else (
             "Beleg fehlt" if val is None else "Kennzahl aus Export · Einzelweg offen"
         ),
-        "replay": bool(recipe),
+        "replay": bool(recipe and recipe.get("verified", True)),
         "transform": b.get("transform", ""),
         "part": b.get("part", ""),
     }
@@ -421,7 +451,7 @@ def line(item, bindings, metrics, figures, recipes, decision):
 def compile_ledger(bundle, metrics, figures, recipes, inputs, code, issues):
     inv = bundle["inventory"]
     items = index(inv["items"])
-    bindings, invalid = read_bindings(inv, bundle["mapping"])
+    bindings, invalid = read_bindings(inv, bundle["mapping"], metrics)
     scope = stamp(
         [
             inv,
@@ -455,6 +485,12 @@ def compile_ledger(bundle, metrics, figures, recipes, inputs, code, issues):
     for warning in inv["warnings"]:
         allowed["warning:" + stamp(warning)] = {"checked"}
     for issue in issues:
+        if issue["key"] == "aborted_001" and not any(
+            b.get("key", "").startswith("crosscheck.aborted001_")
+            for links in bindings.values()
+            for b in links
+        ):
+            allowed["issue:aborted_001"] = {"unused"}
         if issue["key"] in ("methods_sources", "manual_pdf"):
             allowed["issue:" + issue["key"]] = {"checked"}
     allowed["final"] = {"final"}
@@ -522,6 +558,7 @@ def compile_ledger(bundle, metrics, figures, recipes, inputs, code, issues):
         inv["match"] == "paired"
         and {"docx", "pdf"} <= inv["sources"].keys()
         and rows
+        and checks
         and inputs
         and all(r.get("bytes") for r in inputs if r.get("series") != "optional")
         and checklist

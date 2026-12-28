@@ -89,7 +89,7 @@ def differences(root, rows, status, groups, checklist):
         [
             tr(
                 [
-                    e(x["section"]),
+                    e(x["section"]) + (" · nur Überschrift" if x.get("empty") else ""),
                     str(x["total"]),
                     str(x["assigned"]),
                     str(x["open"]),
@@ -140,6 +140,7 @@ def write(book, bundle, recipes, status):
                     "Beleg": c.get("evidence"),
                     "Prüfung": r["decision"],
                     "Hinweis": c.get("note"),
+                    "Bedingung": c.get("condition"),
                     "PDF": r["pdf_state"],
                 }
             )
@@ -184,6 +185,7 @@ def write(book, bundle, recipes, status):
         ("bildvergleich.csv", "Bildvergleich"),
         ("rechenwege.csv", "Rechenwege"),
         ("../digital/faelle.html", "Alle Fälle"),
+        ("../digital/abschnitte.csv", "Abschnitte"),
         ("../digital/inputs.csv", "Belege"),
         ("../digital/fehlende_belege.csv", "Fehlende Dateien"),
         ("status.json", "Prüfprotokoll"),

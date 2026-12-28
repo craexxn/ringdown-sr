@@ -272,3 +272,122 @@ def test_intervals_and_gaps(modules):
     )
     with pytest.raises(ValueError):
         proof_ledger.replay(dict(data, operation="rank.total", planned=2))
+
+
+def test_claim_cannot_change_units_or_mask_sign(modules):
+    l, _ = modules
+    bundle, metrics, *_ = example(l)
+    item = bundle["inventory"]["items"][0]
+    entry = bundle["mapping"]["bindings"][0]
+    metric = metrics["toy"]
+    assert (
+        l.evaluate(
+            dict(item, printed="−9"), dict(entry, condition="compare"), metric, None
+        )["comparison"]
+        == "abweichend"
+    )
+    assert (
+        l.evaluate(
+            dict(item, printed="9 %"),
+            dict(entry, unit="%"),
+            dict(metric, unit="pp"),
+            None,
+        )["comparison"]
+        == "Einheit prüfen"
+    )
+    assert (
+        l.evaluate(item, dict(entry, part="numerator"), dict(metric, value=None), None)[
+            "comparison"
+        ]
+        == "Beleg fehlt"
+    )
+    for v, expected in [(8, "Aussage prüfen"), (10, "abweichend")]:
+        result = l.evaluate(
+            dict(item, printed=str(v)),
+            dict(entry, condition="lower bound", relation="gt"),
+            metric,
+            None,
+        )
+        assert result["comparison"] == expected
+
+
+def test_revised_pdf_and_special_level_are_checked(modules):
+    l, _ = modules
+    bundle = example(l)[0]
+    inv = bundle["inventory"]
+    mapping = dict(bundle["mapping"], pdf="old")
+    assert l.read_bindings(inv, mapping)[1]
+    del inv["sources"]["pdf"]
+    assert not l.read_bindings(inv, mapping)[1]
+    item = {
+        "kind": "cell",
+        "printed": "1",
+        "headers": "K − O | Median",
+        "row_values": ["250 Hz", "4,9¹"],
+    }
+    entry = {"key": "white_ordinary.250.σ0,05.median_k"}
+    name = "signal_levels.signal_250_6ms.ratio"
+    assert not l.consistent(item, entry, {name: {"value": 7.5}})
+    assert l.consistent(item, entry, {name: {"value": 4.93}})
+
+
+def test_exclusion_requires_absent_timing_claim(modules):
+    l, _ = modules
+    args = example(l)
+    args[-1].append({"key": "aborted_001", "blocking": True})
+    args[0]["reviews"].clear()
+
+    def decide():
+        status = l.compile_ledger(*args)[2]
+        args[0]["reviews"] = [
+            {
+                "id": "issue:aborted_001",
+                "decision": "unused",
+                "scope": status["scope"],
+                "person": "Test",
+                "date": "2000-01-01",
+                "reason": "No claim",
+                "evidence": "Test",
+            }
+        ]
+        return l.compile_ledger(*args)[2]
+
+    assert not decide()["unresolved_issues"]
+    args[0]["mapping"]["bindings"][0]["key"] = "crosscheck.aborted001_h"
+    assert decide()["unresolved_issues"] == ["aborted_001"]
+
+
+def test_archive_readout_not_an_independent_computation(modules):
+    l, _ = modules
+    args = example(l)
+    args[3]["toy"]["verified"] = False
+    assert not l.compile_ledger(*args)[0][0]["closed"]
+
+
+def test_share_and_alias_are_separate_from_fit(modules):
+    l, _ = modules
+    from thesis_export.example_checks import replay
+
+    def compute(op, row):
+        rows = [row]
+        return replay(
+            {"operation": op, "planned": 1, "rows_sha256": l.stamp(rows), "rows": rows}
+        )
+
+    point = {
+        "t": [1.0, 2.0],
+        "truth": [1.0, 1.0],
+        "prediction": [4.0, 5.0],
+        "roots": [2.1],
+    }
+    assert compute("main_share", point) == pytest.approx(64)
+    assert compute("main_index", point) == 2
+    assert compute("main_offset", point) == pytest.approx(-0.1)
+    import math
+
+    data = {
+        "constants": [v.hex() for v in (0.0, 2 * math.pi * 19, 1.0, 1.0, 0.0)],
+        "fs": 8,
+    }
+    assert compute("alias", data) == pytest.approx(3)
+    assert compute("frequency", data) == pytest.approx(19)

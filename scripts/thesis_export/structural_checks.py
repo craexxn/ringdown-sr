@@ -4,7 +4,7 @@ import csv
 import gzip
 import json
 import math
-from collections import defaultdict
+from collections import Counter, defaultdict
 from fractions import Fraction
 
 from verify_hanford_metrics import axes
@@ -66,6 +66,8 @@ def replay(recipe):
         raise ValueError("Fehlende oder geänderte Fallbelege")
     index(rows, "use_id")
     op = recipe["operation"]
+    if op.startswith("count."):
+        return _aggregate(rows, op[6:])
     if op.startswith("domain."):
         counts = [_indicator(r, op.split(".")[1]) for r in rows]
         return sum(x for x in counts if x is not None)
@@ -266,6 +268,7 @@ def add(book, recipes):
     structure = index(book.datasets["structure"], "use_id")
     _windows(book, recipes, uses.values(), structure)
     matrix = [u for u in uses.values() if u["series"] == "matrix"]
+    _summaries(book, recipes, uses, structure)
     for row in _patterns(book, matrix, structure):
         u = uses[row["use_id"]]
         base = "shared_patterns." + row["match"]
@@ -327,3 +330,157 @@ def add(book, recipes):
             and key not in recipes
         ):
             raise ValueError("Fehlender Kontrollwert " + key)
+
+
+def _aggregate(rows, op):
+    if op == "sum":
+        return sum(r["value"] for r in rows)
+    counts = Counter(r["pattern"] for r in rows if r["pattern"])
+    if op == "distinct":
+        return len(counts)
+    if op == "twice":
+        return sum(n == 2 for n in counts.values())
+    if op == "additional":
+        common = {r["pattern"] for r in rows if r["group"].startswith("Erg.")}
+        return len(counts.keys() - common)
+    if op == "pct":
+        return 100 * max(counts.values()) / len(rows) if counts else None
+    groups = defaultdict(list)
+    for r in rows:
+        groups[r["group"]].append(r["pattern"])
+    if op == "unique":
+        return sum(
+            len(set(g) - {None}) == len(g) - g.count(None) for g in groups.values()
+        )
+    if op.startswith("groups_"):
+        return sum(len(set(g) - {None}) == int(op[7:]) for g in groups.values())
+    raise ValueError(op)
+
+
+def _summaries(book, recipes, uses, structure):
+    def register(key, rows, op="sum"):
+        rule = book.metrics[key]["rule"]
+        if op == "sum":
+            rule += " Die Beiträge in value summieren. Einzelfunde über use_id in digital/structure.csv prüfen."
+        else:
+            rule += " Leere Muster ausschließen. Bei Anteilen alle geplanten Fälle im Nenner belassen. Musterkennung aus dem geordneten Baum mit Konstantenplatzhaltern."
+        _put(
+            book,
+            recipes,
+            key,
+            "count." + op,
+            rows,
+            rule,
+            "Neu aggregiert aus Einzelbefunden",
+        )
+        if all(r["use_id"].startswith("main.") for r in rows):
+            recipes[key]["series"] = "main"
+
+    formulas = index(book.datasets["formulas"], "package_id")
+    patterns = defaultdict(list)
+    groups = defaultdict(list)
+    ranks = defaultdict(list)
+    for uid, u in uses.items():
+        common = u["series"] == "matrix"
+        if not common and not (u["series"] == "main" and u["hz"] == 250):
+            continue
+        s = structure[uid]
+        code = "Erg" if common else "002"
+        noise = {"ar1": "AR(1)", "white": "weiß"}[u["noise"]]
+        gid = f"{u['hz']}.{noise}.{s['level']}.{u['method']}"
+        name = f"{code}.{gid}.{u['ms']}"
+        tree = formulas[u["package_id"]]["tree"]
+        shape = _mask(tree) if tree else None
+        if shape != (json.loads(s["descriptor"]) if s["descriptor"] else None):
+            raise ValueError("Musterbeleg abweichend " + uid)
+        patterns[code].append(
+            {"use_id": uid, "group": name, "pattern": stamp(shape) if shape else None}
+        )
+        excluded = False
+        if s["determinant_256"]:
+            lo, hi = ref_bounds(json.loads(s["determinant_256"]))
+            excluded = lo <= hi and (hi < 0 or lo > 0)
+        if excluded != (s["posthoc_rank"] == "excluded"):
+            raise ValueError("Determinantenintervall abweichend " + uid)
+        ranks[code].append(
+            {
+                "use_id": uid,
+                "available": bool(tree),
+                "excluded": excluded,
+                "family": s["original_family"],
+                "reason": s["original_reason"],
+            }
+        )
+        if common:
+            groups[gid].append({"use_id": uid, "domain": s["original_domain"]})
+
+    for code, sub in patterns.items():
+        split = defaultdict(list)
+        for row in sub:
+            split[row["group"]].append(row)
+        for name, rows in split.items():
+            for col in ("distinct", "pct"):
+                register(f"patterns.{name}.{col}", rows, col)
+        suffix = "matrix" if code == "Erg" else "special"
+        register("patterns_unique_" + suffix, sub, "unique")
+        label = "Gemeinsame Pegel" if code == "Erg" else "Gesonderter Pegel"
+        for col in ("available", "excluded", "initially_open"):
+            values = [
+                dict(
+                    r,
+                    value=int(
+                        r[col]
+                        if col != "initially_open"
+                        else r["family"] == "unresolved" and r["excluded"]
+                    ),
+                )
+                for r in ranks[code]
+            ]
+            register(f"family_rank.{label}.{col}", values)
+    for op in ("distinct", "twice", "groups_10", "groups_28", "groups_29", "groups_30"):
+        register("patterns_" + op, patterns["Erg"], op)
+    register("patterns_additional", patterns["Erg"] + patterns["002"], "additional")
+    for gid, rows in groups.items():
+        for col in ("valid", "planned"):
+            register(
+                f"group_domains.{gid}.{col}",
+                [
+                    dict(
+                        r,
+                        value=int(
+                            col == "planned" or r["domain"] == "defined_everywhere"
+                        ),
+                    )
+                    for r in rows
+                ],
+            )
+    register(
+        "domain_unresolved",
+        [
+            dict(r, value=int(r["domain"] == "unresolved"))
+            for rows in groups.values()
+            for r in rows
+        ],
+    )
+    for reason in ("nonaffine_argument", "trigonometric_product_not_supported"):
+        register(
+            "family_" + reason,
+            [
+                dict(
+                    r, value=int(r["family"] == "unresolved" and r["reason"] == reason)
+                )
+                for r in ranks["Erg"]
+            ],
+        )
+    register(
+        "direct_term_count",
+        [
+            {
+                "use_id": r["use_id"],
+                "terms": r["direct_terms"],
+                "value": int(bool(r["direct_terms"])),
+            }
+            for r in structure.values()
+            if r["series"] == "matrix"
+        ],
+    )

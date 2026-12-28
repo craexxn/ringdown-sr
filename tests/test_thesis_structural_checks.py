@@ -138,3 +138,13 @@ def test_relative_norm_from_points_and_replay(checks, monkeypatch, tmp_path):
         checks._norms(tmp_path, dict(u, L25=1.01))
     with pytest.raises(ValueError, match="Zeitraster"):
         checks._norms(tmp_path, dict(u, package_sha256="changed"))
+
+
+def test_group_counts_keep_all_scheduled_slots(checks):
+    common = [{"group": "Erg.a", "pattern": v} for v in ("p", "p", None, None)]
+    separate = [{"group": "002.b", "pattern": v} for v in ("p", "q", None)]
+    assert checks._aggregate(common, "pct") == 50
+    assert checks._aggregate(common, "twice") == 1
+    assert checks._aggregate(common + separate, "additional") == 1
+    assert checks._aggregate(common + separate, "unique") == 1
+    assert checks._aggregate(common + separate, "groups_2") == 1
