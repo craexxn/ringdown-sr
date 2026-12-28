@@ -167,6 +167,7 @@ def check(root):
     def read(name):
         return json.loads((root / name).read_text(encoding="utf-8"))
 
+    require(not (root / "UNFERTIG").exists(), "Unfertiger Export")
     require(not (root / "SHA256SUMS").is_symlink(), "Prüfsummenliste")
     sums = manifest(root)
     require(
@@ -175,12 +176,19 @@ def check(root):
         "Dateibestand oder SHA-256",
     )
     status = read("pruefung/status.json")
-    require(
-        status["state"] == "partial"
-        and status["complete"] is False
-        and status["issues"],
-        "Prüfstatus",
-    )
+    from . import ledger, reading
+
+    if status.get("format") == ledger.FORMAT:
+        reading.validate(root, status, sums)
+    else:
+        require(
+            status.get("format") == "ringdown-sr-thesis-1"
+            and reading.BUNDLE not in sums
+            and status["state"] == "partial"
+            and status["complete"] is False
+            and status["issues"],
+            "Prüfstatus",
+        )
     inputs = read("digital/inputs.json")
     require(
         {

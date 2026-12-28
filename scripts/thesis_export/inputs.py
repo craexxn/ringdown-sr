@@ -60,9 +60,11 @@ FULL = {
 
 
 def check(path, expected):
-    if not path.is_file() or digest(path) != expected:
+    if not path.is_file():
+        raise ValueError(f"Datei fehlt · {path.name} · SHA-256 erwartet {expected}")
+    if digest(path) != expected:
         raise ValueError(
-            f"Fehlende Datei oder falscher SHA-256 für {path.name}. Erwartet {expected}"
+            f"Beschädigt oder falsch zugeordnet · {path.name} · SHA-256 erwartet {expected}"
         )
     return path
 
@@ -212,3 +214,47 @@ def check_plot(data, candidate, cid):
         or sum(r["grid"] == "main" for r in rows) != 1024
     ):
         raise ValueError("Incomplete plot grid")
+
+
+def preflight(root, optional):
+    """Report all expected paths, including missing and misfiled inputs together."""
+    from .pilot import PREFLIGHT, SHARED
+
+    required = {name: (sha, key) for key, (name, sha, *_) in INPUTS.items()}
+    files = {**required, **{name: (sha, "optional") for name, sha in optional.items()}}
+    passed = True
+    for name, (expected, series) in files.items():
+        path = root / name
+        try:
+            actual = digest(path) if path.is_file() else None
+        except OSError as exc:
+            print("Nicht lesbar", name, exc)
+            passed = False
+            continue
+        if actual and actual != expected:
+            state = "Beschädigt oder falsch zugeordnet"
+            passed = False
+        elif actual:
+            state = "geprüft"
+        elif series != "optional":
+            state = "Pflichtdatei fehlt"
+            passed = False
+        elif name in (PREFLIGHT, SHARED):
+            state = "optional für Vorlauf 002, eine der beiden Dateien genügt"
+        else:
+            state = "fehlt für Zusatznachweis"
+        print(state, series, name, expected)
+        if actual != expected:
+            if actual:
+                print("Ist", actual)
+            print(
+                "Manjaro · lokale Forschungsablage gemäß docs/results_index.md ·",
+                {
+                    "main": "Hauptserie, Übernahmen, Kosten und Referenzen",
+                    "matrix": "gemeinsame Pegel, Kovarianz, Paarvergleiche und Muster",
+                    "window": "Fenster, Raster und mathematische Nachweise",
+                    "h1": "Fallstudie, Originalkurven, Referenzen und Rangnachweise",
+                }.get(series, name.split(".")[0]),
+            )
+            print(f'cd "$eingaben" && echo "{expected}  {name}" | sha256sum --check -')
+    return passed

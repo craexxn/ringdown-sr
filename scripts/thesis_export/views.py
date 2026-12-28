@@ -48,7 +48,7 @@ def page(path, title, body, *, wide=False, search=False, front=False):
     nav = "" if front else a("../index.html", "Übersicht") + " · "
     content = f"""<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)}</title>
 <style>@page{{size:A4 {orientation};margin:18mm}}{CSS}</style></head>
-<body><header>{nav}RINGDOWN-SR　/　MASTERARBEIT　/　TEILAUSGABE</header><main><h1>{e(title)}</h1>{fil}{body}</main></body></html>"""
+<body><header>{nav}RINGDOWN-SR　/　MASTERARBEIT　/　PRÜFAUSGABE</header><main><h1>{e(title)}</h1>{fil}{body}</main></body></html>"""
     path.write_text(content, encoding="utf-8")
 
 
@@ -188,6 +188,13 @@ def audit_view(book):
             )
         )
     report = "<p>Die bestätigten Zuordnungen beziehen sich auf die dokumentierte Fassung. Bildinhalte und noch ungeklärte Fundstellen bleiben getrennt.</p>"
+    if hasattr(book, "review"):
+        report = (
+            a("start.html", "Eine Angabe selbst prüfen")
+            + " · "
+            + a("abweichungen.html", "Abweichungen und nächste Schritte")
+            + report
+        )
     report += (
         "<h2>Offene Nachweise</h2><ul>"
         + "".join(f"<li>{e(r['reason'])} {e(r['need'])}</li>" for r in book.issues)
@@ -315,6 +322,22 @@ def write(book, info):
         + a("pruefung/abgleich.html", "Prüfbericht")
         + "</aside>"
     )
+    if hasattr(book, "review"):
+        front = (
+            "<aside><h2>"
+            + a("pruefung/start.html", "Eine Angabe selbst prüfen")
+            + "</h2>"
+            + e(book.review["revision"])
+            + " · "
+            + (
+                "Fachliche Prüfung offen"
+                if not book.review["complete"]
+                else "Einzelprüfungen abgeschlossen"
+            )
+            + " · "
+            + a("pruefung/abweichungen.html", "Abweichungen und nächste Schritte")
+            + "</aside>"
+        )
     front += (
         "<nav>"
         + a("haupttext/textwerte.html", "Textwerte und Zellen")
