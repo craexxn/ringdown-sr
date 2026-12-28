@@ -5,13 +5,15 @@ Regression zur Rekonstruktion kurzer Ringdown-Signale.
 
 ## Projektstatus
 
-21.12.2026, Phase 7. Alle vier Versuchsserien sind abgeschlossen.
+28.12.2026, Phase 7. Alle vier Versuchsserien sind abgeschlossen.
 Der [lesende Export für die Masterarbeit](docs/thesis_export.md)
 erstellt Textwerte, editierbare Tabellen, Abbildungen und einen Fallindex.
 Für die acht technischen Worker des Laufs 002 genügt der
 [einzeln geprüfte Vorlaufbericht](docs/thesis_export.md#technischen-vorlauf-002-lokal-einbinden).
-Der Abgleich des Word-Entwurfs ist eine Teilauswertung. Für Tabelle 14
-ist die Zuordnung der Methoden im Manuskript zu prüfen.
+Die Zuordnung der Weißrauschspalten vom 21.12. gilt nur für die damalige
+Fassung. Der [nachträgliche Manuskriptabgleich](docs/thesis_export.md)
+trennt Fundstellen, unabhängige Rechnungen und fachliche Sichtprüfung.
+Die Schlussfassung steht noch aus.
 
 Die [Gesamtauswertung](docs/study_synthesis.md) verbindet die Befunde zu
 Gewichtung, Hintergrunddauer, Rauschpegel, Suchfenster und Formelstruktur.

@@ -3,8 +3,23 @@
 [Phase 7](ringdown_recovery_roadmap.md) · [Gesamtauswertung](study_synthesis.md) · [Belege](results_index.md)
 
 Der Export liest die abgeschlossenen Versuche. Er startet keine Suchen,
-passt keine Formel an und ändert weder Originale noch Word-Datei. Die
-Ergebnisdarstellung bleibt eine **Teilausgabe**. Die erfasste Arbeitsfassung
+passt keine Formel an und ändert weder Originale noch Word-Datei.
+
+## Nachträgliche Prüfung ab 28.12.2026
+
+Der Prüfzeitpunkt liegt nach Durchführung, ursprünglicher Auswertung und
+Niederschrift des jeweiligen Entwurfs. Die Verweise im Ergebnisindex führen
+zu den früheren Befunden und zu den späteren mathematischen Nachweisen.
+Für jede Fassung werden Fundstellen zuerst unabhängig von den Kennzahlen
+erfasst. Lokale Zuordnungen brauchen einen fachlichen Schlüssel und den
+Kontext der konkreten Fundstelle. Die Übereinstimmung zweier Druckwerte
+begründet keine Zuordnung. Listen aus einer Tabellenkalkulation dienen
+nur der Arbeitsorganisation. Manuskripte, Arbeitslisten, Zuordnungen und
+Prüfausgaben bleiben außerhalb des Repositorys.
+
+## Historischer PDF-Abgleich aus PR 129
+
+Die Ergebnisdarstellung vom 21.12. bleibt eine **Teilausgabe**. Die erfasste Arbeitsfassung
 vom 21.12.2026 liegt als PDF aus Word 365 mit 68 physischen Seiten vor.
 Ihr SHA-256 ist `a3aaa79d46b4ee9d8b89038d7bdec0fc53196dba6d24686edd88b50349f374ac`.
 Der Dateiname wird lokal im Prüfprotokoll gespeichert. Für eine andere

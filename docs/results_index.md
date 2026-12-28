@@ -1,6 +1,6 @@
 # Ergebnisindex und Archivierungsstand
 
-Stand 21.12.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
+Stand 28.12.2026. Zentraler Wegweiser zu den belegten Versuchen und ihren
 nachträglichen Bewertungen. [Ablagerichtlinie](results_archiving.md)
 Serien sind die Indexeinheit, ihre Zellen/Wiederholungen bleiben im Originalbericht.
 Die Aufstellung ist keine Behauptung, dass alle jemals lokal erzeugten Ergebnisse
@@ -40,7 +40,10 @@ vier Transfers, die Messdaten und verfügbare Zusatzbelege. Der
 Zellabgleich der Fassung vom 21.12.2026 zeigt bei Tabelle 14 eine
 Abweichung der Zuordnung zu den Methoden. Der Export weist sie getrennt
 von Rundungen und fehlenden Pilotbelegen aus. Er verändert die
-Originalberichte nicht. Die lokalen Ausgaben sind kein Sicherungsnachweis.
+Originalberichte nicht. Die Prüfung weiterer Fassungen ab 28.12.2026
+verwendet ein eigenes lokales Fundstellenverzeichnis. Historische
+Druckabweichungen werden nicht auf spätere Fassungen übertragen.
+Die lokalen Ausgaben sind kein Sicherungsnachweis.
 
 **Archivierung offen:** Dauerhafte Ablage und eine geprüfte zweite Kopie sind
 hier noch nicht bestätigt. Lokal verfügbare Arbeitskopien werden nicht als
