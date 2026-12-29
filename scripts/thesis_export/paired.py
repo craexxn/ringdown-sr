@@ -516,16 +516,20 @@ def _main_tables(book, groups, summaries, pairs):
         ("ar1", "K", 13, 48, "estimated_known"),
         ("white", "O", 14, 49, "white_ordinary"),
     ]:
-        title = (
-            "Geschätzte Gewichtung gegenüber K unter AR(1)"
-            if ref == "K"
-            else "Geschätzte Gewichtung gegenüber O bei weißem Rauschen"
-        )
+        # Only the historical attested PDF populates book.pdf_pages.
+        arms = ESTIMATES
+        if ref == "K":
+            title = "Geschätzte Gewichtung gegenüber K unter AR(1)"
+        elif book.pdf_pages:
+            title = "Geschätzte Gewichtung gegenüber O bei weißem Rauschen"
+        else:
+            title = "Gewichtete Varianten gegenüber O bei weißem Rauschen"
+            arms = ("K", *ESTIMATES)
         rows = []
         labels = {"id": "Hz.Pegel"}
         for hz, level in (*product(FREQUENCIES, LEVELS), (250, SIGMA)):
             row = {"id": f"{hz}.{LEVEL_LABELS[level]}"}
-            for arm in ESTIMATES:
+            for arm in arms:
                 s = summaries.get((hz, model, level, f"{arm}-{ref}"))
                 for column, caption in (("median", "Median"), ("decrease", "< 0")):
                     name = f"{column}_{arm.lower()}"

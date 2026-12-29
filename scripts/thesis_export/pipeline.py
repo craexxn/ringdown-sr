@@ -22,6 +22,7 @@ from . import (
     paired,
     paired_check,
     preparation,
+    reading,
     style,
     verify,
     views,
@@ -39,7 +40,11 @@ def provenance():
         ).strip()
 
     files = [
-        *sorted(Path(__file__).parent.glob("*.py")),
+        *(
+            p
+            for p in Path(__file__).parent.iterdir()
+            if p.suffix in (".py", ".js", ".css")
+        ),
         ROOT / "scripts/export_thesis.py",
         ROOT / "uv.lock",
         ROOT / "docs/results_index.md",
@@ -69,7 +74,7 @@ def provenance():
     }
 
 
-def run(source, pdf, output):
+def run(source, pdf, output, *, docx=None, bindings=None, reviews=None, previous=None):
     code = provenance()
     if output.exists() or output.is_symlink():
         raise FileExistsError(output)
@@ -79,7 +84,19 @@ def run(source, pdf, output):
     (output / "UNFERTIG").write_text("Noch kein vollständiger technischer Export.\n")
     style.configure()
     book = Book(output)
-    pages, info = manuscript.read_pdf(book, pdf)
+    legacy = (
+        pdf
+        and not any((docx, bindings, reviews, previous))
+        and digest(pdf) == inputs.MANUSCRIPT
+    )
+    if legacy:
+        pages, info = manuscript.read_pdf(book, pdf)
+    else:
+        print("Manuskriptinventar vor der Ergebnisrechnung", flush=True)
+        bundle = reading.begin(output, docx, pdf, bindings, reviews)
+        inv = bundle["inventory"]
+        info = inv["sources"].get("docx", inv["sources"].get("pdf", {}))
+        print(inv["match"], len(inv["items"]), "Fundstellen", flush=True)
     print("Transfer- und Versionsprüfung", flush=True)
     reports = inputs.load(
         source,
@@ -115,8 +132,12 @@ def run(source, pdf, output):
     views.bind_cases(book, original, generated)
     print("Fundstellen und Ausgabe", flush=True)
     manuscript.add_examples(book)
-    counts = manuscript.compare(book)
-    manuscript.locate(book, pages)
+    if legacy:
+        counts = manuscript.compare(book)
+        manuscript.locate(book, pages)
+    else:
+        status, recipes = reading.build(book, reports, bundle, code, previous)
+        book.review = status
     book.data(
         "metrics",
         list(book.metrics.values()),
@@ -128,34 +149,48 @@ def run(source, pdf, output):
         "Offene Punkte und fehlende Nachweise. Auch manuelle Prüfungen separat erfassen.",
     )
     views.write(book, info)
-    if info and digest(pdf) != info["sha256"]:
+    if legacy and digest(pdf) != info["sha256"]:
         raise ValueError("PDF changed during export")
     if provenance() != code:
         raise ValueError("Code changed during export")
-    status = {
-        "format": "ringdown-sr-thesis-1",
-        "state": "partial",
-        "complete": False,
-        "technical": "generated",
-        "scientific": "Kontrollen der verfügbaren Quellen bestanden. Kein erneuter Auswahlwettbewerb.",
-        "archive_copies": "nicht bestätigt",
-        "manuscript": info,
-        "code": code,
-        "tables": len(book.tables),
-        "figures": len(book.figures),
-        "metrics": len(book.metrics),
-        "uses": len(book.datasets["uses"]),
-        "packages": len(book.datasets["packages"]),
-        "comparisons": counts,
-        "cells": len(book.cells),
-        "locations_by_kind": Counter(r["kind"] for r in book.datasets["locations"]),
-        "issues": book.issues,
-    }
+    if legacy:
+        status = {
+            "format": "ringdown-sr-thesis-1",
+            "state": "partial",
+            "complete": False,
+            "technical": "generated",
+            "scientific": "Kontrollen der verfügbaren Quellen bestanden. Kein erneuter Auswahlwettbewerb.",
+            "archive_copies": "nicht bestätigt",
+            "manuscript": info,
+            "code": code,
+            "tables": len(book.tables),
+            "figures": len(book.figures),
+            "metrics": len(book.metrics),
+            "uses": len(book.datasets["uses"]),
+            "packages": len(book.datasets["packages"]),
+            "comparisons": counts,
+            "cells": len(book.cells),
+            "locations_by_kind": Counter(r["kind"] for r in book.datasets["locations"]),
+            "issues": book.issues,
+        }
+    else:
+        from . import reader_views
+
+        for name, path in (("docx", docx), ("pdf", pdf)):
+            if path and digest(path) != inv["sources"][name]["sha256"]:
+                raise ValueError("Dokument im Lauf verändert")
+        status = reading.derived_status(
+            status, book.metrics, book.figures, book.tables, book.datasets["uses"]
+        )
+        reader_views.write(book, bundle, recipes, status)
+        files = verify.manifest(output)
+        files.pop("UNFERTIG")
+        dump(output / "pruefung/pruefdateien.json", files)
     dump(output / "pruefung" / "status.json", status)
     (output / "UNFERTIG").unlink()
     verify.seal(output)
     n = len(verify.check(output))
     print(
-        f"Technisch verifizierte Teilausgabe · {n} Dateien · {output}/index.html · Gesamtfreigabe offen",
+        f"Technisch verifiziert · {n} Dateien · {output}/index.html · {status['state']}",
         flush=True,
     )

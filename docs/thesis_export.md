@@ -3,8 +3,23 @@
 [Phase 7](ringdown_recovery_roadmap.md) · [Gesamtauswertung](study_synthesis.md) · [Belege](results_index.md)
 
 Der Export liest die abgeschlossenen Versuche. Er startet keine Suchen,
-passt keine Formel an und ändert weder Originale noch Word-Datei. Die
-Ergebnisdarstellung bleibt eine **Teilausgabe**. Die erfasste Arbeitsfassung
+passt keine Formel an und ändert weder Originale noch Word-Datei.
+
+## Nachträgliche Prüfung ab 28.12.2026
+
+Der Prüfzeitpunkt liegt nach Durchführung, ursprünglicher Auswertung und
+Niederschrift des jeweiligen Entwurfs. Die Verweise im Ergebnisindex führen
+zu den früheren Befunden und zu den späteren mathematischen Nachweisen.
+Für jede Fassung werden Fundstellen zuerst unabhängig von den Kennzahlen
+erfasst. Lokale Zuordnungen brauchen einen fachlichen Schlüssel und den
+Kontext der konkreten Fundstelle. Die Übereinstimmung zweier Druckwerte
+begründet keine Zuordnung. Listen aus einer Tabellenkalkulation dienen
+nur der Arbeitsorganisation. Manuskripte, Arbeitslisten, Zuordnungen und
+Prüfausgaben bleiben außerhalb des Repositorys.
+
+## Historischer PDF-Abgleich aus PR 129
+
+Die Ergebnisdarstellung vom 21.12. bleibt eine **Teilausgabe**. Die erfasste Arbeitsfassung
 vom 21.12.2026 liegt als PDF aus Word 365 mit 68 physischen Seiten vor.
 Ihr SHA-256 ist `a3aaa79d46b4ee9d8b89038d7bdec0fc53196dba6d24686edd88b50349f374ac`.
 Der Dateiname wird lokal im Prüfprotokoll gespeichert. Für eine andere
@@ -121,35 +136,223 @@ Dauer fehlen die Originalzeitbelege. Der SHA-256 des dort genannten
 keine gerundete Zeit aus der Arbeit. Hier ist ein separater Quellenabgleich
 vor Erweiterung des Lesers erforderlich.
 
-## Aufruf und Prüfung
+## Den eigenen Entwurf abgleichen
 
-Die Pfade einmalig an die lokale Ablage anpassen. Für den Papierstand
-eine PDF-Datei bereitstellen. Ohne `--manuscript` ist die Ergebnisrechnung
-ebenfalls möglich. Einen neuen Zielordner verwenden.
+Die nachträgliche Prüfung erweitert die Teilausgabe aus PR 129. Die beiden
+Abläufe und ihre Befunde bleiben getrennt. Der [Ergebnisindex](results_index.md)
+belegt den ursprünglichen Ausführungszeitpunkt je Serie. Die Spalten
+`execution` und `controller` in `digital/inputs.csv` sowie der Prüfstand
+`code.commit` in `pruefung/status.json` unterscheiden Ausführung, Steuerung
+und Nachrechnung. Die Fassung wird über Dateiname und SHA-256 bezeichnet.
+Das Datum der Niederschrift und das Prüfdatum zusammen mit dem jeweiligen
+lokalen Bericht ablegen. Ein Zeitstempel im Word-Paket belegt keine
+wissenschaftliche Entscheidung.
+
+### Erster Durchgang auf Manjaro
+
+Im Git-Arbeitsverzeichnis mit Bash, uv, Git, Poppler und einem frischen
+Ziel arbeiten. Die [Eingaben](#eingaben-auf-manjaro) bleiben unverändert.
+`--check-inputs` prüft alle registrierten Identitäten und nennt fehlende
+bzw. falsch zugeordnete Dateien getrennt. Bei einer fehlerhaften oder
+fehlenden Pflichtdatei erst die konkret betroffene Datei aus der Ablage
+wiederherstellen. Der Export mit vier Transfers funktioniert ohne
+Zusatzarchive, der Nachweisumfang verringert sich entsprechend.
 
 ```bash
-set -euo pipefail
-eingaben="$HOME/Ringdown/Belege"
-pdf="$HOME/Ringdown/Masterarbeit.pdf"
-ausgabe="$HOME/Ringdown/Ausgabe-$(date -u +%Y%m%dT%H%M%SZ)"
+arbeit="${RINGDOWN_ARBEIT:-$HOME/Ringdown/Manuskript}"
+eingaben="${RINGDOWN_BELEGE:-$HOME/Ringdown/Belege}"
+docx="$arbeit/Masterarbeit.docx"
+pdf="$arbeit/Masterarbeit.pdf"
 exporter=(uv run --locked --python 3.12.14 python scripts/export_thesis.py)
+lauf=$(mktemp -d "$HOME/Ringdown/Pruefung-XXXXXXXX")
+ausgabe="$lauf/Ausgabe"
 "${exporter[@]}" --input "$eingaben" --check-inputs
-"${exporter[@]}" --input "$eingaben" --manuscript "$pdf" --output "$ausgabe" --repeat "$ausgabe-zweitlauf"
-"${exporter[@]}" --verify "$ausgabe"
-"${exporter[@]}" --compare "$ausgabe" "$ausgabe-zweitlauf"
+"${exporter[@]}" --docx "$docx" --manuscript "$pdf" --inventory "$lauf/Inventar"
 ```
 
-Der zweite Befehl erzeugt und prüft das gesamte verfügbare Material
-zweimal. Im Schreiballtag genügt der Aufruf ohne `--repeat`. Die
-Eingabeprüfung prüft Dateiidentitäten. Die fachliche Gegenrechnung
-läuft bei der Erzeugung. `--verify` kontrolliert danach den exakten
-Bestand, SHA-256, Identitäten, Fallzuordnung und Kontrollzahlen lesend.
-`--compare` vergleicht alle Dateihashes einschließlich Grafiken und
-Protokollen. Der getrennte Aufruf
-`"${exporter[@]}" --require-complete "$ausgabe"` liefert bei der
-Teilausgabe ausdrücklich Exitcode 2. Ein technischer Fehler endet
-ungleich null. Ein Ordner mit `UNFERTIG` oder ohne verifizierbare
-`SHA256SUMS` ist nicht als Ergebnis zu verwenden.
+Zuerst in `Inventar/fundstellen.csv` Kapitel, Absatz und Text, Tabellenkopf,
+Zeile und Spalte bzw. Bild mit Word vergleichen. Die physische PDF-Seite
+zählt ab dem Deckblatt. Das Inventar entsteht vor der Berechnung, auch
+ohne ein einziges Archiv. Zum Hinzufügen der fachlichen Bezüge die
+Vorlage `Inventar/zuordnung.json` außerhalb des Git-Baums als
+`$arbeit/zuordnung.json` bearbeiten. Eine bereits geprüfte Zuordnung für
+genau diese Fassung kann direkt verwendet werden. Ohne Zuordnung die
+Option `--bindings` weglassen. Die Kennzahlen und Einzelrechner stehen
+trotzdem zur Verfügung. Bloße Kandidaten bleiben offen.
+
+```bash
+optionen=(--input "$eingaben" --docx "$docx" --manuscript "$pdf" --bindings "$arbeit/zuordnung.json")
+"${exporter[@]}" "${optionen[@]}" --output "$ausgabe" --repeat "$lauf/Gegenprobe"
+"${exporter[@]}" --verify "$ausgabe"
+"${exporter[@]}" --compare "$ausgabe" "$lauf/Gegenprobe"
+"${exporter[@]}" --inspect "$ausgabe" --key 'white_ordinary.200.Ref.median_e64'
+"${exporter[@]}" --inspect "$ausgabe" --key 'window_delta.200.AR1.negative'
+"${exporter[@]}" --inspect "$ausgabe" --key 'h1.rank.before'
+"${exporter[@]}" --require-complete "$ausgabe"
+```
+
+`index.html` lokal öffnen und **Eine Angabe selbst prüfen** wählen.
+Die [drei vollständigen Beispiele](thesis_recalculation.md) zeigen
+Einzelrechnung, Tabellenkalkulation und Gegenprüfung. Die Suche erfasst
+Wortlaut, Kennung, Fall, Tabelle und Abbildung. In der Detailansicht die
+Lesestelle mit dem PDF vergleichen. In `pruefung/checkliste.csv`
+(UTF-8, Semikolon als Feldtrenner) sind auch nicht verknüpfte Angaben
+enthalten. Kombinationszellen haben mehrere Zeilen. Die CSV-Dateien in
+`pruefung/einzelwerte` und `digital` verwenden Komma als Feldtrenner und
+Dezimalpunkt. Textspalten beim Import als Text markieren, insbesondere
+Brüche, Datumsangaben und Formeln. JSON bewahrt die Datentypen.
+
+Im Schreiballtag genügt eine Ausgabe ohne `--repeat`. `--verify` kontrolliert
+technische Integrität, die registrierten Quellen und die erneute Ableitung
+von Fundstellen, Vergleichen, Rechenwegen und Status. Das ist keine
+digitale Signatur. Bei Verdacht auf einen vollständig neu konstruierten
+Belegbestand die Originale gegen den unabhängigen Index prüfen und die
+Ausgabe mit vertrauenswürdigem Code neu erzeugen. `--compare` vergleicht
+den gesamten Bestand zweier getrennter Ausgaben unter gleicher Umgebung.
+Ein bytegleicher Export ist eine Reproduzierbarkeitskontrolle.
+`--inspect` führt die jeweilige Einzelrechnung aus den gebundenen
+Operanden erneut aus. Es akzeptiert auch die Fundstellen-ID. Status 2
+bezeichnet einen fachlich offenen Befund, Status 1 einen technischen
+Fehler. Bei ungültiger Befehlszeile zeigt die Argumentprüfung die
+Benutzung. `UNFERTIG` und eine fehlende oder widersprüchliche
+Prüfsummenliste schließen die Verwendung aus.
+
+### Fundstellen und Prüfvermerke
+
+Aus einer Word-Datei lassen sich auch ohne PDF Tabellen, Text, Fußnoten,
+Formeln und eingebettete Bilder untersuchen. Ohne Word liefert das PDF
+Seitenkandidaten mit weniger Struktur. Ohne Dokumente bleibt die fachliche
+Auswertung möglich. Für die Schlussprüfung sind beide Dateien nötig.
+Die automatische Zuordnung setzt übereinstimmende längere Textanker
+(mindestens vier Fünftel der geprüften längeren Standardabsätze) und
+keinen erkannten Widerspruch voraus. Das ist eine Heuristik. Abweichende
+Umbrüche, Formelsatz, PDF-Schriften, Vektoren und nicht eindeutig
+lokalisierte Stellen brauchen Sichtkontrolle. Die PDF-Seitenbilder dienen
+der Prüfung der sichtbaren Fassung. Word- und neu erzeugte Bilder werden
+mit Bildgröße, Dateihash, Pixelvergleich und Prüffrage gegenübergestellt.
+Auch pixelgleiche Abbildungen fachlich einschließlich Teilbildern, Achsen,
+Einheiten und Rechten kontrollieren. Der Erzeugungsbefehl ist der
+Exportaufruf oben. Der jeweilige Plot verweist auf Auswahlregel und
+`digital/plot_*.csv`. Die Originalbäume stehen in `digital/formulas.json`.
+
+Die folgenden Felder sind eine künstliche Illustration. Die tatsächliche
+Zuordnungsdatei benötigt den Hash aus dem Inventar. `id` und `anchor`
+stammen aus derselben Zeile, `key` aus `digital/metrics.json`.
+
+```json
+{
+  "docx": "<SHA-256>",
+  "bindings": [
+    {"id": "<Fundstelle>", "anchor": "<Kontext>", "key": "<Kennzahl>"}
+  ],
+  "additions": []
+}
+```
+
+- Der Kontext umfasst unter anderem Abschnitt, Wortlaut, explizite
+  Überschriften, Zeilenwerte, Einheit und Bildidentität. Bei Kombinationszellen
+  zwei Einträge mit `transform` gleich `left` bzw. `right` anlegen. Für
+  separat gedruckte Bruchbestandteile gilt `part` gleich `numerator` oder
+  `denominator`. `footnote` kennzeichnet nur eine Fußnotenmarke,
+  `minus` mit begründender `note` eine binäre Subtraktion vor einer
+  positiven Konstante. `na` bleibt auf tatsächlich ungeplante Zellen
+  beschränkt. `unit` ergänzt fehlende Einheiten. Prozent und Prozentpunkte
+  sind verschieden.
+- Für Bilder statt `key` die Felder `plot`, `image_sha256` und `panels`
+  mit fachlichem Bezug, eingebetteter Bildidentität und Teilbildzuordnung
+  eintragen. Das Bild allein belegt keine Übereinstimmung der Achsen.
+  Bei Wortbehauptungen beschreibt `condition` die zu prüfende Aussage.
+  Für eine strikte untere Schranke ist `relation` gleich `gt` erforderlich,
+  für den Einschluss von null `contains_zero`. Vorzeichen, Bruchteile und
+  Zählwerte werden getrennt von der Druckrundung geprüft. Gleitkommazahlen
+  werden für die Druckprüfung auf die aus Mantisse und Exponent gelesene
+  Dezimalstelle gerundet. Bei einem exakten Gleichstand gilt die gerade
+  Endziffer. Abweichende Druckkonventionen, gerundete Null und unklare
+  Lesarten manuell untersuchen.
+- Übersehene Stellen in `additions` mit eigener eindeutiger `id`, `section`
+  aus dem Inventar, `text`, `printed`, `reason`, `person`, `date`,
+  `evidence` und `source` (Dokumenthash) ergänzen. Nach dem Export die
+  Kennung samt Anker aus der Prüfliste zuordnen. Das optionale Feld
+  `worklist` enthält lokale Hinweise einer Tabellenkalkulation und wird
+  getrennt in `digital/arbeitsliste.csv` ausgegeben. Daraus fließen keine
+  Zahlen in die Rechnung ein.
+
+Nach Prüfung im eigenen Namen kann eine **separate lokale JSON-Liste**
+über `--reviews "$arbeit/vermerke.json"` eingebunden werden. Jeder
+Eintrag enthält `id`, `scope` aus `pruefung/status.json`, `decision`,
+`person`, `date` im Format JJJJ-MM-TT, `reason` und `evidence`. Den
+konkreten Beleg mit Pfad, Version und eigener Rechnung benennen. Keine
+Prüfung wird automatisch im Namen einer Person abgezeichnet.
+
+| Kennung | Entscheidung | Erforderliche Prüfung |
+| --- | --- | --- |
+| ungebundene Stelle | `exclude` | begründete Ausnahme, etwa literarische Quelle, rein redaktionelle Zahl oder kontrollierter Verweis |
+| gebundenes Bild | `visual` | inhaltliche und visuelle Kontrolle einschließlich Teilbildern |
+| Aussage | `confirmed` | zusätzlich `population`, `counterexamples` und `limitations`, mit belastbarem Rechenweg |
+| Zahl ohne separaten Rechner | `recalculated` | zusätzlich `operands`, `method`, `results` als Objekt mit Kennzahlen und ungerundeten Ergebnissen der externen Gegenrechnung |
+| `section:` gefolgt vom Abschnitt | `checked` | Vollständigkeit prüfen, auch Überschriften ohne Inhalt |
+| Kennung aus `warning_ids` oder `issue:methods_sources` | `checked` | jeweiliger Lesebefund oder Prüfung an der Originalquelle |
+| `issue:aborted_001` | `unused` | nur nach belegter Nichtverwendung der offenen Zeitangabe, fehlende Zeit bleibt unbekannt |
+| `backup` | `backup` | unabhängige Kopie gesondert nachgewiesen |
+| `final` | `final` | persönliche Feststellung der Schlussfassung |
+
+Die Bestätigungen sind an Dokumente, Zuordnungen, Belege, Rechenregeln,
+Code und Umgebung gebunden. Die Statusdatei zählt Fundstellen und
+unterschiedliche Kennzahlen, Abweichungen und Rechentiefe getrennt.
+Ein verglichener Bericht kann trotz passendem Druckwert offen bleiben.
+Für `--require-complete` müssen alle Einzelstellen und Abschnittskontrollen
+abgeschlossen, alle erforderlichen Belege und Warnungen geklärt, beide
+Fassungen zugeordnet und die Schlussfassung benannt sein. Veraltete
+Vermerke und unklare Zuordnungen sperren den Abschluss. Die unabhängige
+Archivkopie ist ein eigener Sicherungsstand. Die historische Ausgabe
+aus PR 129 bleibt fachlich offen.
+
+### Korrektur oder nächste Fassung
+
+Den früheren Ordner mit den ursprünglichen Dokumenten und Vermerken
+aufbewahren. In `pruefung/abweichungen.html` alle betroffenen Verwendungen
+und die ungerundeten Operanden prüfen. Nach eigener Änderung der Arbeit
+die Word-Felder aktualisieren und das PDF neu erzeugen.
+
+```bash
+vorher="$ausgabe"
+neu=$(mktemp -d "$HOME/Ringdown/Revision-XXXXXXXX")
+"${exporter[@]}" --docx "$docx" --manuscript "$pdf" --previous "$vorher" --inventory "$neu/Inventar"
+```
+
+In `pruefvorschlaege.json` stehen frühere Zuordnungen mit einem
+Kontextvergleich, soweit vorhanden. Nach Kontrolle nur zutreffende
+Einträge in die neue `zuordnung.json` übertragen, neue und geänderte
+Stellen ergänzen. Keine früheren Prüfvermerke übernehmen.
+
+```bash
+"${exporter[@]}" --input "$eingaben" --docx "$docx" --manuscript "$pdf" \
+  --bindings "$neu/Inventar/zuordnung.json" --previous "$vorher" --output "$neu/Ausgabe"
+"${exporter[@]}" --verify "$neu/Ausgabe"
+```
+
+`digital/revision.csv` unterscheidet neue, entfallene, geänderte und
+verschobene Vorkommen sowie behobene und verbleibende Befunde. Ändert
+Word eine Absatzkennung oder die Tokenposition, kann eine Verschiebung
+als Entfall und Neuzugang erscheinen. Das Paar manuell prüfen.
+Ein Altbericht ohne Word-Anker erlaubt nur den Vergleich fachlicher
+Schlüssel. Die damalige Spaltenverschiebung darf nur anhand der sichtbaren
+neuen Köpfe, des gesonderten Pegels und der einzelnen Blöcke beurteilt
+werden.
+
+### Technische Gegenproben
+
+Alle Testdokumente in Git sind künstlich. Die folgenden Tests sind
+über `uv run --locked pytest -q tests/test_thesis_*.py` ausführbar.
+
+| Tests unter `tests/` | Abgedeckte Gegenbeispiele |
+| --- | --- |
+| `test_thesis_word.py` | verbundene Zellen, Kopfwechsel, Vorzeichen, fehlende oder geänderte Fassung, Felder, Noten und Formelzeichen |
+| `test_thesis_ledger.py` | vollständiger kleiner Erfolgsfall, neue Aussage, fehlende Belege, falsches Bild, alter Vermerk, Einheiten, Nenner, Grenzen der Rundung und nachträglich neu versiegelter falscher Status |
+| `test_thesis_operands.py` | zufällig gleiche Werte bei vertauschter Methode oder vertauschtem Pegel, verschobene Operanden bei gleicher Differenz, doppelte Fälle, fehlende Partner, Kontrollraster und Informationsanteil |
+| `test_thesis_plan_checks.py`, `test_thesis_pilot_checks.py`, `test_thesis_contrast_checks.py` | Planwerte, Pilotkriterien, Intervall und Einzelkontraste |
+| `test_thesis_structural_checks.py`, `test_thesis_hanford_figures.py`, `test_thesis_extra_cells.py` | geordnete Bäume, Struktur, Definitionslücken, Bildbezug und Gruppennenner |
+
 
 ## Weg vom Text zu den Belegen
 
@@ -216,6 +419,9 @@ etwa 256 × Maschinenpräzision × max(1, |x|, |y|) für die unabhängigen
 skalaren H1- und Fensterrechnungen. Direkte LU-Gegenrechnungen bleiben
 separate Diagnosen. Die PDF-Druckprüfung verwendet die tatsächlich
 angegebene Dezimalstelle, einschließlich des Exponenten.
+
+**Historische Fassung vom 21.12.2026**
+
 Im Weißrauschvergleich der Tabelle 14 (PDF-Seite 49, Druckseite 43)
 passen die drei Spalten des Entwurfs bei Druckpräzision zu K − O,
 E64 − O und E512 − O. Die Überschriften verlangen E64 − O, E512 − O
@@ -245,4 +451,7 @@ Leseregeln für geänderte Tabellen und Texte. Den Hash allein
 auszutauschen genügt nicht. `Book.cell` nimmt nur Vergleichswerte auf.
 Für fehlende Belege `Book.issue` mit genauem Prüfbedarf verwenden.
 Die gemeinsame Darstellung liegt in `style.py`, Ausgabe und Prüflogik
-in `views.py`, `manuscript.py` und `verify.py`.
+in `views.py`, `reader_views.py`, `reader.js`, `ledger.py` und `verify.py`.
+Die historische PDF-Zuordnung bleibt in `manuscript.py`. Neue Rechenwege
+in `reading.build` und `reading.recalc` registrieren. Die einzelnen
+Operanden und unabhängigen Tests dabei gemeinsam mit der Regel ergänzen.
